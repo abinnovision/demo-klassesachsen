@@ -1,0 +1,80 @@
+# Dependencies
+node_modules/
+
+# Build outputs
+dist/
+out/
+.next/
+.turbo/
+
+# Generated files
+gen/
+*.generated.ts
+*.gen.ts
+*.tsbuildinfo
+
+# PWA dev output
+dev-dist/
+
+# Test coverage
+coverage/
+
+# Playwright output
+playwright-report/
+test-results/
+blob-report/
+
+# Software bill of materials
+sbom.json
+
+# Environment files
+.env
+.env.local
+.env.development
+.env.test
+.env.production
+!.env.example
+
+# IDE
+.vscode/*
+!.vscode/settings.json
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Yarn
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/sdks
+!.yarn/versions
+.pnp.*
+
+# Docker
+docker-compose.override.yml
+
+# Logs
+*.log
+pino-pretty.log
+
+# Secrets
+secrets/
+*.secret.yaml
+
+# Local (personal scripts, notes, scratch files)
+.local/
+.claude/settings.local.json
+
+.omc/
+.tanstack/
+.omo/
+.slim/
+.codegraph/
+.context/
+
+CLAUDE.md

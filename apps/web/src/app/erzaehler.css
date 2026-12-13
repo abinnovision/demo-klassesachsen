@@ -1,0 +1,254 @@
+/* Erzählerfigur Doro und ihre Sprechblase. */
+
+.erzaehler {
+	container-type: inline-size;
+	margin: 0 0 var(--abstand-5);
+}
+
+.erzaehler-innen {
+	display: flex;
+	align-items: flex-end;
+	gap: var(--abstand-2);
+}
+
+.erzaehler-figur {
+	flex: none;
+	width: 6rem;
+	margin-bottom: -0.25rem;
+}
+
+.erzaehler-klein .erzaehler-figur {
+	width: 4.25rem;
+}
+
+.erzaehler-blase {
+	position: relative;
+	flex: 1;
+	min-width: 0;
+	margin-bottom: 1.25rem;
+	padding: var(--abstand-3) var(--abstand-4) var(--abstand-4);
+	background: var(--farbe-flaeche);
+	border: var(--rahmen-breite) solid var(--farbe-linie);
+	border-radius: var(--radius-gross);
+	box-shadow: 0 0.25rem 0 rgb(42 33 27 / 0.12);
+}
+
+.erzaehler-klein .erzaehler-blase {
+	margin-bottom: 0.75rem;
+	padding: var(--abstand-2) var(--abstand-3) var(--abstand-3);
+}
+
+/* Spitze der Sprechblase zur Figur */
+.erzaehler-blase::before {
+	content: "";
+	position: absolute;
+	left: -0.72rem;
+	bottom: 1.1rem;
+	width: 1.2rem;
+	height: 1.2rem;
+	background: var(--farbe-flaeche);
+	border-left: var(--rahmen-breite) solid var(--farbe-linie);
+	border-bottom: var(--rahmen-breite) solid var(--farbe-linie);
+	border-bottom-left-radius: 0.25rem;
+	transform: rotate(45deg) skew(8deg, 8deg);
+}
+
+.erzaehler-name {
+	display: inline-block;
+	margin: 0 0 var(--abstand-1);
+	font-family: var(--schrift-titel);
+	font-weight: 600;
+	font-size: var(--groesse-klein);
+	line-height: 1.3;
+	color: var(--farbe-akzent);
+}
+
+.erzaehler-blase .erzaehler-textblock {
+	margin: 0;
+}
+
+.erzaehler-text {
+	margin: 0;
+	font-size: 1.0625rem;
+	line-height: 1.5;
+}
+
+.erzaehler-zusatz {
+	margin-top: var(--abstand-3);
+}
+
+/*
+  Wenig Platz (schmale Spalte, 200 % Schrift): Die Blase fiele unter etwa 12rem.
+  Dann steht Doro über der Blase, die Spitze zeigt nach oben. Gilt überall, wo <Erzaehler> steht.
+*/
+@container (max-width: 19rem) {
+	.erzaehler-innen {
+		flex-direction: column;
+		align-items: flex-start;
+		gap: var(--abstand-3);
+	}
+
+	.erzaehler-figur {
+		margin: 0 0 0 0.5rem;
+	}
+
+	.erzaehler-blase,
+	.erzaehler-klein .erzaehler-blase {
+		align-self: stretch;
+		margin-bottom: 0;
+	}
+
+	.erzaehler-blase::before {
+		left: 2rem;
+		top: -0.72rem;
+		bottom: auto;
+		transform: rotate(135deg) skew(8deg, 8deg);
+	}
+}
+
+/* Die Figur */
+
+.dohle {
+	display: block;
+	width: 100%;
+	height: auto;
+	overflow: visible;
+}
+
+.dohle-fluegel {
+	transform-box: view-box;
+	transform-origin: 52px 72px;
+	animation: dohle-winken 0.8s ease-in-out 3;
+}
+
+.dohle-freut-sich .dohle-koerper {
+	animation: dohle-huepfen 0.5s ease-out 2;
+}
+
+.dohle-staunt .dohle-ausruf {
+	transform-box: fill-box;
+	transform-origin: 50% 100%;
+	animation: dohle-ploppen 0.4s ease-out 1;
+}
+
+@keyframes dohle-winken {
+	0%,
+	100% {
+		transform: rotate(0deg);
+	}
+
+	50% {
+		transform: rotate(-16deg);
+	}
+}
+
+@keyframes dohle-huepfen {
+	0%,
+	100% {
+		transform: translateY(0);
+	}
+
+	40% {
+		transform: translateY(-6px);
+	}
+}
+
+@keyframes dohle-ploppen {
+	0% {
+		transform: scale(0.4);
+		opacity: 0;
+	}
+
+	100% {
+		transform: scale(1);
+		opacity: 1;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.dohle-fluegel,
+	.dohle-freut-sich .dohle-koerper,
+	.dohle-staunt .dohle-ausruf {
+		animation: none;
+	}
+}
+
+/*
+  Darstellung "forschen" (Klasse 6 bis 8): Doro als Randnotiz.
+  Kleine Figur im Kreis wie ein Autorenbild, daneben eine schmale Notiz mit Strich am Rand,
+  keine Sprechblase, keine Bewegung. Gleiche Struktur wie oben, nur andere Form.
+*/
+.erzaehler-notiz {
+	margin-bottom: var(--abstand-4);
+}
+
+.erzaehler-notiz .erzaehler-innen {
+	flex-direction: row;
+	align-items: flex-start;
+	gap: var(--abstand-3);
+}
+
+.erzaehler-notiz .erzaehler-figur,
+.erzaehler-notiz.erzaehler-klein .erzaehler-figur {
+	width: 2.75rem;
+	height: 2.75rem;
+	margin: 0.125rem 0 0;
+	padding: 0.25rem 0.1875rem 0.0625rem 0.0625rem;
+	overflow: hidden;
+	background: var(--farbe-sand-hell);
+	border: var(--rahmen-breite) solid var(--farbe-rahmen-leise);
+	border-radius: 50%;
+}
+
+.erzaehler-notiz .erzaehler-blase,
+.erzaehler-notiz.erzaehler-klein .erzaehler-blase {
+	align-self: auto;
+	margin: 0;
+	padding: 0.125rem 0 0.125rem var(--abstand-3);
+	background: none;
+	border: 0;
+	border-left: 0.1875rem solid var(--farbe-akzent);
+	border-radius: 0;
+	box-shadow: none;
+}
+
+.erzaehler-notiz .erzaehler-blase::before {
+	display: none;
+}
+
+.erzaehler-notiz .erzaehler-name {
+	margin-bottom: 0.125rem;
+	font-family: var(--schrift);
+	font-size: 0.8125rem;
+	font-weight: 800;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+}
+
+.erzaehler-notiz .erzaehler-text {
+	font-size: 1rem;
+	line-height: 1.5;
+}
+
+.erzaehler-notiz .erzaehler-zusatz {
+	margin-top: var(--abstand-2);
+}
+
+/* Auch bei wenig Platz bleibt die kleine Figur neben der Notiz; erst ganz schmal entfällt sie. */
+@container (max-width: 19rem) {
+	.erzaehler-notiz .erzaehler-innen {
+		flex-direction: row;
+	}
+}
+
+@container (max-width: 12rem) {
+	.erzaehler-notiz .erzaehler-figur,
+	.erzaehler-notiz.erzaehler-klein .erzaehler-figur {
+		display: none;
+	}
+}
+
+.dohle-zurueckhaltend,
+.dohle-zurueckhaltend * {
+	animation: none !important;
+}

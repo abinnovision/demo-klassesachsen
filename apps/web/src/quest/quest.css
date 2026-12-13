@@ -1,0 +1,1718 @@
+/* Styles des Quest-Ablaufs. Farben nur über Variablen: die der Basis (src/app/theme.css) und wenige
+   eigene Illustrationsfarben mit dem Präfix --quest-, die im Modus "hoher Kontrast" schwarz/weiß werden. */
+
+:root {
+	--quest-papier: #fffdf6;
+	--quest-land: #eaf3df;
+	--quest-wasser: #8cc4e8;
+	--quest-wiese: #b9d99a;
+	--quest-fels: #e2c48f;
+	--quest-fenster: #3d5d7a;
+	--quest-holz: #c98a4b;
+	--quest-holz-dunkel: #8a5a2e;
+	--quest-gold: #f0c048;
+	--quest-strahl: #ffe7a3;
+	--quest-schatten: rgb(42 33 27 / 0.12);
+}
+
+:root[data-kontrast="hoch"] {
+	--quest-papier: #ffffff;
+	--quest-land: #ffffff;
+	--quest-wasser: #ffffff;
+	--quest-wiese: #ffffff;
+	--quest-fels: #ffffff;
+	--quest-fenster: #000000;
+	--quest-holz: #ffffff;
+	--quest-holz-dunkel: #000000;
+	--quest-gold: #ffffff;
+	--quest-strahl: #ffffff;
+	--quest-schatten: transparent;
+}
+
+/* Flächen der Illustrationen (Bilder.tsx) */
+
+.ill-papier {
+	fill: var(--quest-papier);
+}
+.ill-sand {
+	fill: var(--farbe-sand);
+}
+.ill-sand-hell {
+	fill: var(--farbe-sand-hell);
+}
+.ill-dach {
+	fill: var(--farbe-akzent);
+}
+.ill-linie-flaeche {
+	fill: var(--farbe-linie);
+}
+.ill-holz {
+	fill: var(--quest-holz);
+}
+.ill-holz-linie {
+	stroke: var(--quest-holz-dunkel);
+}
+.ill-band {
+	stroke: var(--quest-holz-dunkel);
+}
+.ill-schloss {
+	fill: var(--quest-gold);
+}
+.ill-sonne {
+	fill: var(--quest-gold);
+}
+.ill-fahne {
+	fill: var(--farbe-akzent-hell);
+}
+.ill-wasser {
+	fill: var(--quest-wasser);
+}
+.ill-welle {
+	stroke: var(--farbe-flaeche);
+}
+.ill-glanz {
+	stroke: var(--farbe-flaeche);
+}
+.ill-himmel {
+	fill: var(--farbe-primaer-hell);
+}
+.ill-wiese {
+	fill: var(--quest-wiese);
+}
+.ill-reben {
+	stroke: var(--farbe-wald);
+}
+.ill-fels {
+	fill: var(--quest-fels);
+}
+.ill-fenster {
+	fill: var(--quest-fenster);
+}
+.ill-tafel {
+	fill: var(--farbe-wald);
+}
+.ill-kreide {
+	stroke: var(--farbe-flaeche);
+}
+.ill-licht {
+	fill: var(--farbe-hinweis-hell);
+}
+.ill-strahl {
+	fill: var(--quest-strahl);
+}
+.ill-siegel-innen {
+	fill: var(--farbe-akzent-hell);
+}
+
+:root[data-kontrast="hoch"] .ill-welle,
+:root[data-kontrast="hoch"] .ill-glanz {
+	stroke: #000000;
+}
+
+/* ---------- Karte ---------- */
+
+.karte {
+	margin: 0 0 var(--abstand-4);
+}
+
+.karte-flaeche {
+	display: block;
+	width: 100%;
+	max-width: 36rem;
+	height: auto;
+	margin: 0 auto var(--abstand-2);
+}
+
+.karte-papier {
+	fill: var(--quest-papier);
+	stroke: var(--farbe-rahmen-leise);
+	stroke-width: 3;
+}
+
+.karte-schatten {
+	fill: var(--quest-schatten);
+}
+
+.karte-umriss {
+	fill: var(--quest-land);
+	stroke: var(--farbe-linie);
+	stroke-width: 3;
+}
+
+.karte-huegel {
+	fill: var(--farbe-sand);
+	stroke: var(--farbe-linie);
+	stroke-width: 2.5;
+}
+
+.karte-baum path {
+	stroke: var(--quest-holz-dunkel);
+	stroke-width: 3;
+}
+
+.karte-baum circle {
+	fill: var(--farbe-wald);
+	stroke: var(--farbe-linie);
+	stroke-width: 2.5;
+}
+
+:root[data-kontrast="hoch"] .karte-baum circle {
+	fill: #ffffff;
+}
+
+.karte-fluss-rand {
+	fill: none;
+	stroke: var(--farbe-linie);
+	stroke-width: 11;
+}
+
+.karte-fluss {
+	fill: none;
+	stroke: var(--quest-wasser);
+	stroke-width: 6;
+}
+
+.karte-fluss-name {
+	fill: var(--farbe-primaer-dunkel);
+	font-family: var(--schrift-titel);
+	font-size: 15px;
+	font-weight: 600;
+	font-style: italic;
+}
+
+.kompass {
+	opacity: 0.9;
+}
+
+.karte-bald text {
+	fill: var(--farbe-text-leise);
+	font-size: 14px;
+	font-weight: 800;
+	paint-order: stroke;
+	stroke: var(--quest-papier);
+	stroke-width: 4px;
+	stroke-linejoin: round;
+}
+
+.karte-marker {
+	cursor: pointer;
+}
+
+.karte-marker:focus {
+	outline: none;
+}
+
+.karte-marker-flaeche {
+	fill: transparent;
+}
+
+.karte-marker-fokus {
+	fill: none;
+	stroke: transparent;
+	stroke-width: 5;
+}
+
+.karte-marker:focus-visible .karte-marker-fokus,
+.karte-marker:hover .karte-marker-fokus {
+	stroke: var(--farbe-fokus);
+}
+
+.karte-marker-plakette {
+	fill: var(--farbe-flaeche);
+	stroke: var(--farbe-linie);
+	stroke-width: 3;
+}
+
+.karte-marker-ort {
+	fill: var(--farbe-akzent);
+	stroke: var(--farbe-linie);
+	stroke-width: 2.5;
+}
+
+.karte-marker-text {
+	fill: var(--farbe-text);
+	font-family: var(--schrift-titel);
+	font-size: 18px;
+	font-weight: 600;
+	paint-order: stroke;
+	stroke: var(--farbe-flaeche);
+	stroke-width: 6px;
+	stroke-linejoin: round;
+	text-decoration: underline;
+}
+
+/* Ortsliste als Kacheln */
+
+.ortsliste {
+	list-style: none;
+	padding: 0;
+	margin: 0 0 var(--abstand-4);
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: var(--abstand-3);
+}
+
+.ort-kachel {
+	position: relative;
+	display: flex;
+	align-items: center;
+	gap: var(--abstand-3);
+	padding: var(--abstand-3) var(--abstand-4);
+	background: var(--farbe-flaeche);
+	border: var(--rahmen-breite) solid var(--farbe-linie);
+	border-radius: var(--radius-gross);
+	box-shadow: var(--schatten);
+}
+
+.ort-kachel-bild {
+	flex: none;
+	width: 3.5rem;
+}
+
+.ort-kachel-bild svg {
+	display: block;
+	width: 100%;
+	height: auto;
+}
+
+.ort-kachel-text {
+	flex: 1;
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+
+.ort-kachel-link,
+.ort-kachel-name {
+	display: block;
+	font-family: var(--schrift-titel);
+	font-size: 1.25rem;
+	font-weight: 600;
+	line-height: 1.25;
+}
+
+/* Die ganze Kachel ist die Klickfläche des Links. */
+.ort-kachel-link::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	border-radius: var(--radius-gross);
+}
+
+.ort-kachel-link:focus-visible {
+	outline: none;
+}
+
+.ort-kachel-link:focus-visible::after {
+	outline: var(--fokus-breite) solid var(--farbe-fokus);
+	outline-offset: 3px;
+}
+
+.ort-kachel:hover {
+	background: var(--farbe-primaer-hell);
+}
+
+.ort-kachel-info {
+	display: block;
+	margin-top: var(--abstand-1);
+	font-size: var(--groesse-klein);
+	color: var(--farbe-text-leise);
+}
+
+.ort-kachel-pfeil {
+	flex: none;
+	font-size: 2rem;
+	line-height: 1;
+	color: var(--farbe-primaer);
+}
+
+.ort-kachel-bald {
+	background: transparent;
+	border-style: dashed;
+	border-color: var(--farbe-rahmen);
+	box-shadow: none;
+}
+
+.ort-kachel-bald:hover {
+	background: transparent;
+}
+
+.ort-kachel-bald .ort-kachel-name {
+	color: var(--farbe-text-leise);
+}
+
+/* ---------- Ort ---------- */
+
+.ort-bild {
+	max-width: 15rem;
+	margin: 0 0 var(--abstand-3);
+}
+
+.burg-bild {
+	display: block;
+	width: 100%;
+	height: auto;
+}
+
+/* Ein Hauptknopf: erste offene Station (bzw. "Station bestätigen" vor Ort) oder Abschluss */
+.ort-start {
+	margin: var(--abstand-4) 0 var(--abstand-6);
+}
+
+.wege .ort-start {
+	margin-bottom: 0;
+}
+
+.ort-start .knopf {
+	width: 100%;
+	max-width: 24rem;
+}
+
+/* Questpfad, kompakt */
+
+.questpfad {
+	list-style: none;
+	padding: 0;
+	margin: 0 0 var(--abstand-5);
+}
+
+.pfad-schritt {
+	position: relative;
+	display: grid;
+	grid-template-columns: 2.5rem minmax(0, 1fr);
+	gap: 0 var(--abstand-3);
+	padding-bottom: var(--abstand-3);
+}
+
+/* Gestrichelter Weg zwischen den Nummern */
+.pfad-schritt:not(:last-child)::before {
+	content: "";
+	position: absolute;
+	left: calc(1.25rem - 2px);
+	top: 2.5rem;
+	bottom: 0;
+	border-left: 4px dashed var(--farbe-rahmen);
+}
+
+.pfad-nummer {
+	display: grid;
+	place-items: center;
+	width: 2.5rem;
+	height: 2.5rem;
+	border-radius: 50%;
+	border: 3px solid var(--farbe-linie);
+	background: var(--farbe-sand);
+	color: var(--farbe-text);
+	font-family: var(--schrift-titel);
+	font-size: 1.125rem;
+	font-weight: 700;
+}
+
+.pfad-erledigt .pfad-nummer {
+	background: var(--farbe-erfolg);
+	color: #ffffff;
+}
+
+:root[data-kontrast="hoch"] .pfad-erledigt .pfad-nummer {
+	background: #000000;
+}
+
+.pfad-karte {
+	position: relative;
+	padding: var(--abstand-2) var(--abstand-3);
+	background: var(--farbe-flaeche);
+	border: var(--rahmen-breite) solid var(--farbe-rahmen-leise);
+	border-radius: var(--radius);
+}
+
+.pfad-naechste .pfad-karte {
+	border-color: var(--farbe-linie);
+	box-shadow: var(--schatten);
+}
+
+.pfad-erledigt .pfad-karte {
+	border-color: var(--farbe-erfolg);
+}
+
+.pfad-kopf {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: space-between;
+	gap: 0 var(--abstand-2);
+	margin: 0;
+	font-size: var(--groesse-klein);
+	font-weight: 700;
+	color: var(--farbe-text-leise);
+}
+
+.pfad-status-erledigt {
+	color: var(--farbe-erfolg);
+}
+
+.pfad-status-erledigt::before {
+	content: "✓ ";
+}
+
+.pfad-titel {
+	margin: 0;
+	font-size: 1.125rem;
+}
+
+/* Die ganze Pfad-Karte ist die Klickfläche des Links zur Station. */
+.pfad-titel a::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	border-radius: var(--radius);
+}
+
+.pfad-titel a:focus-visible {
+	outline: none;
+}
+
+.pfad-titel a:focus-visible::after {
+	outline: var(--fokus-breite) solid var(--farbe-fokus);
+	outline-offset: 3px;
+}
+
+.pfad-karte:hover {
+	background: var(--farbe-primaer-hell);
+}
+
+.pfad-item {
+	display: flex;
+	align-items: center;
+	gap: var(--abstand-2);
+	margin: var(--abstand-1) 0 0;
+	font-size: var(--groesse-klein);
+	font-weight: 700;
+}
+
+.pfad-item > span:last-child,
+.station-fund > span:last-child {
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+
+.pfad-item-symbol {
+	flex: none;
+	width: 2rem;
+}
+
+/* Wo spielt ihr? Kompakt vor dem Start, denn die Wahl ändert den Ablauf */
+
+.wege {
+	margin: var(--abstand-4) 0 var(--abstand-6);
+}
+
+.wege-titel {
+	margin: 0 0 var(--abstand-2);
+	font-size: 1.0625rem;
+}
+
+.wege-umschalter {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--abstand-2);
+	margin-bottom: var(--abstand-2);
+}
+
+.weg {
+	font-size: var(--groesse-klein);
+	color: var(--farbe-text-leise);
+}
+
+.weg .textblock {
+	margin-bottom: var(--abstand-2);
+}
+
+.knopf.wege-knopf {
+	flex: 1 1 auto;
+	justify-content: flex-start;
+	overflow-wrap: normal;
+	border-color: var(--farbe-rahmen);
+	color: var(--farbe-text);
+	box-shadow: none;
+	font-weight: 700;
+	text-align: left;
+}
+
+/* Gewählt: Rahmen in Blau, heller Grund und Haken (nicht nur Farbe) */
+.knopf.wege-knopf[aria-pressed="true"] {
+	border-color: var(--farbe-primaer);
+	background: var(--farbe-primaer-hell);
+	box-shadow: inset 0 0 0 2px var(--farbe-primaer);
+	color: var(--farbe-primaer-dunkel);
+	font-weight: 800;
+}
+
+.knopf.wege-knopf[aria-pressed="true"]::after {
+	content: "✓";
+	margin-left: auto;
+}
+
+.weg > :last-child {
+	margin-bottom: 0;
+}
+
+.qr-video {
+	display: block;
+	width: 100%;
+	max-width: 24rem;
+	aspect-ratio: 4 / 3;
+	object-fit: cover;
+	background: var(--farbe-text);
+	border: var(--rahmen-breite) solid var(--farbe-rahmen);
+	border-radius: var(--radius);
+	margin: 0 0 var(--abstand-3);
+}
+
+.qr-video[hidden] {
+	display: none;
+}
+
+.qr-ansage:empty,
+.qr .fehler:empty {
+	margin: 0;
+}
+
+/* ---------- Station ---------- */
+
+/*
+  Eine Zeile unter der Überschrift: "Fundstück: Baustein · Wer tippt: Navigation  Rolle ändern".
+  Bricht bei wenig Platz um; "Rolle ändern" ist ein kleiner Link-Knopf mit 44 px Bedienfläche.
+*/
+.rollen {
+	margin: calc(-1 * var(--abstand-2)) 0 var(--abstand-2);
+}
+
+.station-zeile {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0 var(--abstand-3);
+	font-size: var(--groesse-klein);
+	font-weight: 800;
+	line-height: 1.35;
+}
+
+.station-fund {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--abstand-1);
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+
+.station-fund-symbol {
+	flex: none;
+	width: 1.75rem;
+}
+
+.rollen-stand {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--abstand-1);
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+
+.station-zeile .rolle-symbol {
+	width: 1.5rem;
+}
+
+/* Kleiner Knopf, der wie ein Link aussieht (Nebenaktion), Bedienfläche trotzdem 44 px hoch */
+.station-link-knopf {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--abstand-1);
+	min-height: var(--bedienflaeche);
+	margin: 0;
+	padding: 0 var(--abstand-1);
+	border: 0;
+	border-radius: var(--radius);
+	background: none;
+	color: var(--farbe-primaer);
+	font: inherit;
+	font-weight: 800;
+	text-decoration: underline;
+	text-decoration-thickness: 0.08em;
+	text-underline-offset: 0.2em;
+	cursor: pointer;
+}
+
+.station-link-knopf:hover {
+	color: var(--farbe-primaer-dunkel);
+	text-decoration-thickness: 0.15em;
+}
+
+.station-anleitung {
+	margin-bottom: var(--abstand-3);
+	font-size: 1.0625rem;
+	font-weight: 600;
+}
+
+.station-anleitung .textblock {
+	margin-bottom: 0;
+}
+
+/* Anleitung in "entdecken": Doro klein, eine Blase mit dem einen Satz, ohne Namensschild */
+.station-doro .erzaehler {
+	margin-bottom: var(--abstand-3);
+}
+
+.station-doro .erzaehler-figur {
+	width: 3.25rem;
+}
+
+.station-doro .erzaehler-name {
+	display: none;
+}
+
+.station-doro .erzaehler-blase {
+	margin-bottom: 0.5rem;
+	padding: var(--abstand-2) var(--abstand-3);
+}
+
+.station-doro .erzaehler-text {
+	font-size: 1rem;
+	line-height: 1.4;
+}
+
+.station-doro .erzaehler-blase::before {
+	bottom: 0.75rem;
+}
+
+.rollen-aendern::after {
+	content: "▾";
+	transition: transform var(--dauer) ease-out;
+}
+
+.rollen-aendern[aria-expanded="true"]::after {
+	transform: rotate(180deg);
+}
+
+.rollen-auswahl {
+	margin-top: var(--abstand-2);
+	padding: var(--abstand-3);
+	background: var(--farbe-sand-hell);
+	border: var(--rahmen-breite) solid var(--farbe-rahmen-leise);
+	border-radius: var(--radius);
+}
+
+.rollen-auswahl[hidden] {
+	display: none;
+}
+
+.rollen-hinweis {
+	margin: 0 0 var(--abstand-2);
+	font-size: var(--groesse-klein);
+	color: var(--farbe-text-leise);
+}
+
+.rollen-wahl {
+	margin: 0;
+	padding: 0;
+	border: 0;
+	min-width: 0;
+}
+
+.rollen-wahl legend {
+	margin-bottom: var(--abstand-2);
+	padding: 0;
+	font-weight: 800;
+}
+
+.rollen-liste {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: var(--abstand-2);
+}
+
+.rolle {
+	position: relative;
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr);
+	align-items: center;
+	gap: var(--abstand-1) var(--abstand-3);
+	padding: var(--abstand-2) var(--abstand-3);
+	background: var(--farbe-flaeche);
+	border: var(--rahmen-breite) solid var(--farbe-rahmen-leise);
+	border-radius: var(--radius);
+}
+
+.rolle input,
+.rolle-ohne input {
+	width: 1.375rem;
+	height: 1.375rem;
+	margin: 0;
+	accent-color: var(--farbe-primaer);
+}
+
+.rolle-name {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--abstand-1) var(--abstand-2);
+	min-width: 0;
+	font-weight: 800;
+	overflow-wrap: anywhere;
+	cursor: pointer;
+}
+
+.rolle-symbol {
+	flex: none;
+	width: 2rem;
+}
+
+.rollen-symbol {
+	display: block;
+	width: 100%;
+	height: auto;
+}
+
+/* Die ganze Rollen-Kachel wählt die Rolle aus. */
+.rolle-name::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	border-radius: var(--radius);
+}
+
+.rolle-aufgabe {
+	grid-column: 2;
+	margin: 0;
+	font-size: var(--groesse-klein);
+	overflow-wrap: anywhere;
+}
+
+.rolle-gewaehlt {
+	border-color: var(--farbe-primaer);
+	background: var(--farbe-primaer-hell);
+	box-shadow: inset 0 0 0 1px var(--farbe-primaer);
+}
+
+.rolle-am-geraet {
+	display: inline-block;
+	padding: 0 var(--abstand-2);
+	border-radius: 999px;
+	background: var(--farbe-primaer);
+	color: var(--farbe-auf-primaer);
+	font-size: var(--groesse-klein);
+	font-weight: 800;
+	vertical-align: middle;
+}
+
+.rolle:focus-within {
+	outline: var(--fokus-breite) solid var(--farbe-fokus);
+	outline-offset: 2px;
+}
+
+.rolle-ohne {
+	display: flex;
+	align-items: center;
+	gap: var(--abstand-2);
+	min-height: var(--bedienflaeche);
+	margin-top: var(--abstand-2);
+	padding: 0 var(--abstand-3);
+}
+
+.rolle-ohne label {
+	display: flex;
+	align-items: center;
+	min-height: var(--bedienflaeche);
+	font-weight: 700;
+	cursor: pointer;
+}
+
+@media (min-width: 48rem) {
+	.rollen-liste {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+	}
+
+	.rolle {
+		align-content: start;
+	}
+}
+
+.minigame {
+	margin: var(--abstand-3) 0 var(--abstand-5);
+}
+
+/* Nach dem Ende: Ergebnis mit dem Lerninhalt unter dem Fund, der Hauptknopf danach */
+.minigame-ergebnis {
+	margin: var(--abstand-4) 0 var(--abstand-4);
+}
+
+.station-weiter {
+	margin: 0 0 var(--abstand-5);
+}
+
+/* Belohnung: kompakt oben (Symbol und eine Überschrift mit dem Namen), ohne eigenen Knopf */
+
+.kasten.belohnung {
+	display: flex;
+	align-items: center;
+	gap: var(--abstand-3) var(--abstand-4);
+	padding: var(--abstand-3) var(--abstand-4);
+	/* Die Strahlen dürfen beim Einblenden nicht über den Rand ragen. */
+	overflow: clip;
+	border-color: var(--farbe-erfolg);
+	border-width: 3px;
+	background: var(--farbe-erfolg-hell);
+	border-radius: var(--radius-gross);
+}
+
+.belohnung h2 {
+	flex: 1 1 0;
+	min-width: 0;
+	margin: 0;
+	overflow-wrap: anywhere;
+}
+
+.belohnung h2:focus {
+	outline: none;
+}
+
+.belohnung h2:focus-visible {
+	outline: var(--fokus-breite) solid var(--farbe-fokus);
+	outline-offset: 4px;
+}
+
+.belohnung-titel {
+	display: block;
+	font-size: 1.0625rem;
+	line-height: 1.3;
+}
+
+.belohnung-name {
+	display: block;
+	font-size: 1.5rem;
+	line-height: 1.2;
+}
+
+.belohnung-symbol {
+	position: relative;
+	flex: none;
+	width: 4.5rem;
+	aspect-ratio: 1;
+}
+
+.belohnung-licht {
+	position: absolute;
+	inset: -0.75rem;
+	animation: quest-licht 600ms ease-out both;
+}
+
+.strahlen {
+	display: block;
+	width: 100%;
+	height: 100%;
+}
+
+.belohnung-item {
+	position: absolute;
+	inset: 8%;
+	animation: quest-item 500ms ease-out both;
+}
+
+.belohnung-item svg {
+	display: block;
+	width: 100%;
+	height: 100%;
+}
+
+:root[data-kontrast="hoch"] .belohnung-licht {
+	display: none;
+}
+
+@keyframes quest-licht {
+	from {
+		opacity: 0;
+		transform: scale(0.4) rotate(-30deg);
+	}
+	to {
+		opacity: 1;
+		transform: none;
+	}
+}
+
+@keyframes quest-item {
+	0% {
+		opacity: 0;
+		transform: scale(0.3);
+	}
+	70% {
+		opacity: 1;
+		transform: scale(1.08);
+	}
+	100% {
+		opacity: 1;
+		transform: scale(1);
+	}
+}
+
+/* ---------- Abschluss: Urkunde ---------- */
+
+.urkunde {
+	/* Der Stempel des Siegels darf beim Einblenden nicht über den Rand ragen. */
+	overflow: clip;
+	margin: 0 0 var(--abstand-3);
+	padding: 0.5rem;
+	background: var(--farbe-sand);
+	border: 3px solid var(--farbe-linie);
+	border-radius: var(--radius-gross);
+	box-shadow: var(--schatten);
+}
+
+.urkunde-innen {
+	padding: var(--abstand-5) min(var(--abstand-4), 3vw);
+	overflow-wrap: anywhere;
+	background: var(--quest-papier);
+	border: 4px double var(--farbe-akzent);
+	border-radius: calc(var(--radius-gross) - 0.375rem);
+	text-align: center;
+}
+
+.urkunde-titel {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	margin: 0;
+}
+
+.urkunde-titel-wort {
+	font-size: min(2.5rem, 13vw);
+	letter-spacing: 0.08em;
+	color: var(--farbe-akzent);
+	line-height: 1.1;
+}
+
+.urkunde-fuer {
+	font-family: var(--schrift);
+	font-size: 1.0625rem;
+	font-weight: 700;
+	color: var(--farbe-text-leise);
+}
+
+.urkunde-bestaetigt {
+	margin: var(--abstand-5) 0 0;
+	color: var(--farbe-text-leise);
+}
+
+.urkunde-team {
+	display: inline-block;
+	max-width: 100%;
+	margin: var(--abstand-1) 0 var(--abstand-2);
+	padding: 0 var(--abstand-4) var(--abstand-1);
+	border-bottom: 2px solid var(--farbe-linie);
+	font-family: var(--schrift-titel);
+	font-size: min(1.75rem, 9vw);
+	font-weight: 600;
+	overflow-wrap: anywhere;
+}
+
+.urkunde-satz {
+	font-weight: 700;
+}
+
+.urkunde-funde-titel {
+	margin: var(--abstand-4) 0 var(--abstand-2);
+	font-size: 1.0625rem;
+}
+
+.urkunde-funde {
+	list-style: none;
+	padding: 0;
+	margin: 0;
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: var(--abstand-3) var(--abstand-2);
+}
+
+.urkunde-fund {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: var(--abstand-1);
+	flex: none;
+	min-width: 5.25rem;
+	max-width: min(8rem, 100%);
+	font-size: var(--groesse-klein);
+	font-weight: 800;
+	overflow-wrap: break-word;
+}
+
+.urkunde-fund-offen {
+	color: var(--farbe-text-leise);
+	font-weight: 600;
+}
+
+.urkunde-fund-symbol {
+	width: 3.5rem;
+}
+
+.urkunde-fuss {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-end;
+	justify-content: space-between;
+	gap: var(--abstand-3) var(--abstand-4);
+	margin-top: var(--abstand-4);
+}
+
+.urkunde-datum,
+.urkunde-unterschrift {
+	flex: 1 1 7rem;
+	margin: 0;
+	font-size: var(--groesse-klein);
+}
+
+.urkunde-datum {
+	text-align: left;
+	font-weight: 700;
+}
+
+.urkunde-siegel {
+	flex: 0 0 100%;
+	order: -1;
+	display: flex;
+	justify-content: center;
+}
+
+.urkunde-siegel .siegel {
+	width: 6.5rem;
+	max-width: 100%;
+	animation: quest-siegel 450ms 150ms ease-out both;
+}
+
+.siegel {
+	display: block;
+	width: 100%;
+	height: auto;
+}
+
+.siegel-punkte {
+	stroke: var(--farbe-akzent);
+}
+
+.urkunde-unterschrift {
+	text-align: right;
+}
+
+.urkunde-signatur {
+	display: block;
+	font-family: var(--schrift-titel);
+	font-size: 1.75rem;
+	font-weight: 500;
+	color: var(--farbe-primaer-dunkel);
+	transform: rotate(-4deg);
+}
+
+.urkunde-unterschrift-name {
+	display: block;
+	padding-top: var(--abstand-1);
+	border-top: 2px solid var(--farbe-linie);
+}
+
+.urkunde-kennzeichnung {
+	margin: var(--abstand-4) 0 0;
+	font-size: 0.8125rem;
+	color: var(--farbe-text-leise);
+}
+
+.nur-druck {
+	display: none;
+}
+
+@keyframes quest-siegel {
+	from {
+		opacity: 0;
+		transform: scale(1.6) rotate(-20deg);
+	}
+	to {
+		opacity: 1;
+		transform: rotate(-8deg);
+	}
+}
+
+/* Daten löschen: unauffällig ganz unten, ein Satz und ein Text-Knopf; die Rückfrage erscheint an derselben Stelle. */
+
+.daten-loeschen {
+	margin: var(--abstand-6) 0 var(--abstand-4);
+	padding-top: var(--abstand-3);
+	border-top: var(--rahmen-breite) solid var(--farbe-rahmen-leise);
+	font-size: var(--groesse-klein);
+	color: var(--farbe-text-leise);
+}
+
+.daten-zeile {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	column-gap: var(--abstand-2);
+	margin: 0;
+}
+
+.station-link-knopf.daten-link {
+	padding: 0;
+	color: var(--farbe-text-leise);
+	font-weight: 700;
+}
+
+.station-link-knopf.daten-link:hover {
+	color: var(--farbe-text);
+}
+
+.daten-rueckfrage {
+	color: var(--farbe-text);
+}
+
+.daten-rueckfrage .knopf-reihe {
+	margin-bottom: 0;
+}
+
+.knopf.knopf-warnung {
+	border-color: var(--farbe-fehler);
+	color: var(--farbe-fehler);
+	box-shadow: none;
+}
+
+.knopf.knopf-warnung:hover {
+	background: var(--farbe-fehler);
+	color: #ffffff;
+}
+
+:root[data-kontrast="hoch"] .knopf.knopf-warnung:hover {
+	background: #000000;
+}
+
+.daten-frage {
+	font-weight: 800;
+}
+
+.daten-loeschen .erfolg:empty {
+	margin: 0;
+}
+
+/* ==========================================================================
+   Darstellung "forschen" (Klasse 6 bis 8): sachlicher, wie ein guter Museumsplan
+   oder ein Jugendmagazin. Gleiche Inhalte und Bedienung, ruhigere Formen und Farben,
+   weniger Illustration. Alle Regeln hängen an :root[data-alter='forschen'].
+   ========================================================================== */
+
+:root[data-alter="forschen"]:not([data-kontrast="hoch"]) {
+	--quest-papier: #ffffff;
+	--quest-land: #f4f1ea;
+	--quest-wasser: #8fbad8;
+	--quest-karte-linie: #ddd5c6;
+	--quest-karte-hoehe: #c2ad86;
+	--quest-karte-wald: #b5cfa9;
+}
+
+:root[data-alter="forschen"][data-kontrast="hoch"] {
+	--quest-karte-linie: #000000;
+	--quest-karte-hoehe: #000000;
+	--quest-karte-wald: #ffffff;
+}
+
+/* ---------- Karte als Lagekarte ---------- */
+
+:root[data-alter="forschen"] .karte-papier {
+	stroke-width: 1.5;
+}
+
+:root[data-alter="forschen"] .karte-gradnetz path {
+	fill: none;
+	stroke: var(--quest-karte-linie);
+	stroke-width: 1;
+	stroke-dasharray: 2 4;
+}
+
+:root[data-alter="forschen"] .karte-gradnetz-text text {
+	fill: var(--farbe-text-leise);
+	paint-order: stroke;
+	stroke: var(--quest-papier);
+	stroke-width: 3px;
+	stroke-linejoin: round;
+	font-family: var(--schrift);
+	font-size: 10px;
+	font-weight: 600;
+}
+
+:root[data-alter="forschen"] .karte-umriss {
+	fill: var(--quest-land);
+	stroke: var(--farbe-text-leise);
+	stroke-width: 1.5;
+	stroke-dasharray: 9 3 2 3;
+}
+
+:root[data-alter="forschen"] .karte-hoehenlinie path {
+	fill: none;
+	stroke: var(--quest-karte-hoehe);
+	stroke-width: 1.25;
+}
+
+:root[data-alter="forschen"] .karte-wald {
+	fill: var(--quest-karte-wald);
+}
+
+:root[data-alter="forschen"][data-kontrast="hoch"] .karte-wald {
+	stroke: #000000;
+	stroke-width: 1;
+}
+
+:root[data-alter="forschen"] .karte-fluss {
+	stroke: var(--quest-wasser);
+	stroke-width: 4;
+}
+
+:root[data-alter="forschen"][data-kontrast="hoch"] .karte-fluss {
+	stroke: #000000;
+	stroke-width: 3;
+}
+
+:root[data-alter="forschen"] .karte-fluss-name {
+	font-family: var(--schrift);
+	font-size: 13px;
+	font-weight: 700;
+	letter-spacing: 0.12em;
+}
+
+.nordpfeil-spitze {
+	fill: var(--farbe-text);
+}
+
+.nordpfeil text {
+	fill: var(--farbe-text);
+	font-family: var(--schrift);
+	font-size: 12px;
+	font-weight: 800;
+}
+
+.gesperrt-kreis {
+	fill: var(--farbe-flaeche);
+	stroke: var(--farbe-text-leise);
+	stroke-width: 1.5;
+	stroke-dasharray: 3 2.5;
+}
+
+.gesperrt-buegel {
+	fill: none;
+	stroke: var(--farbe-text-leise);
+	stroke-width: 1.6;
+	stroke-linecap: round;
+}
+
+.gesperrt-schloss {
+	fill: var(--farbe-text-leise);
+}
+
+:root[data-alter="forschen"] .karte-bald text {
+	font-family: var(--schrift);
+	font-size: 11px;
+	font-weight: 700;
+	letter-spacing: 0.04em;
+}
+
+:root[data-alter="forschen"] .karte-marker-ring {
+	fill: var(--farbe-flaeche);
+	stroke: var(--farbe-akzent);
+	stroke-width: 3;
+}
+
+:root[data-alter="forschen"] .karte-marker-ort {
+	stroke: none;
+}
+
+:root[data-alter="forschen"] .karte-marker-text {
+	font-family: var(--schrift);
+	font-size: 16px;
+	font-weight: 800;
+}
+
+:root[data-alter="forschen"] .ort-kachel {
+	border-color: var(--farbe-rahmen-leise);
+	box-shadow: none;
+}
+
+:root[data-alter="forschen"] .ort-kachel-bald {
+	border-color: var(--farbe-rahmen);
+}
+
+:root[data-alter="forschen"] .ort-kachel-bild {
+	width: 2.5rem;
+}
+
+:root[data-alter="forschen"] .ort-kachel-link,
+:root[data-alter="forschen"] .ort-kachel-name {
+	font-size: 1.125rem;
+	font-weight: 800;
+}
+
+/* ---------- Ort: Forschungsauftrag ---------- */
+
+:root[data-alter="forschen"] .ort-bild {
+	max-width: 17rem;
+	margin-bottom: var(--abstand-3);
+}
+
+:root[data-alter="forschen"] .burg-bild {
+	filter: saturate(0.6);
+}
+
+.questpfad-auftrag {
+	border-top: var(--rahmen-breite) solid var(--farbe-linie);
+}
+
+.questpfad-auftrag .pfad-schritt {
+	padding: var(--abstand-2) 0;
+	border-bottom: 1px solid var(--farbe-rahmen-leise);
+}
+
+.questpfad-auftrag .pfad-schritt::before {
+	content: none;
+}
+
+.questpfad-auftrag .pfad-nummer {
+	margin-top: var(--abstand-1);
+	border-width: var(--rahmen-breite);
+	border-radius: var(--radius);
+	background: var(--farbe-flaeche);
+	font-family: var(--schrift);
+	font-weight: 800;
+	font-variant-numeric: tabular-nums;
+}
+
+.questpfad-auftrag .pfad-erledigt .pfad-nummer {
+	background: var(--farbe-erfolg);
+	border-color: var(--farbe-erfolg);
+}
+
+.questpfad-auftrag .pfad-karte {
+	padding: var(--abstand-1) var(--abstand-2);
+	border: 0;
+	background: transparent;
+	box-shadow: none;
+}
+
+.questpfad-auftrag .pfad-karte:hover {
+	background: var(--farbe-primaer-hell);
+}
+
+.questpfad-auftrag .pfad-kopf {
+	text-transform: uppercase;
+	letter-spacing: 0.06em;
+	font-size: 0.8125rem;
+	font-weight: 800;
+}
+
+:root[data-alter="forschen"] .knopf.wege-knopf {
+	border-radius: var(--radius);
+}
+
+/* ---------- Station ---------- */
+
+:root[data-alter="forschen"] .station-anleitung {
+	padding-left: var(--abstand-3);
+	border-left: 0.25rem solid var(--farbe-primaer);
+}
+
+:root[data-alter="forschen"] .rollen-auswahl {
+	background: var(--farbe-flaeche);
+}
+
+:root[data-alter="forschen"] .rolle-symbol {
+	width: 1.75rem;
+}
+
+:root[data-alter="forschen"] .rolle-am-geraet {
+	border-radius: 0.25rem;
+}
+
+/* Belohnung: ruhige Karteikarte "Fundstück gesichert" */
+
+.kasten.belohnung-fund {
+	background: var(--farbe-flaeche);
+	border: var(--rahmen-breite) solid var(--farbe-erfolg);
+	border-left-width: 0.5rem;
+	border-radius: var(--radius);
+}
+
+.belohnung-fund .belohnung-titel {
+	font-size: 0.8125rem;
+	font-weight: 800;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+	color: var(--farbe-erfolg);
+}
+
+.belohnung-fund .belohnung-symbol {
+	width: 3.5rem;
+	padding: var(--abstand-1);
+	background: var(--quest-papier);
+	border: 1px solid var(--farbe-rahmen-leise);
+	border-radius: var(--radius);
+}
+
+.belohnung-fund .belohnung-item {
+	position: static;
+	display: block;
+	width: 100%;
+	height: 100%;
+	animation: quest-fund 300ms ease-out both;
+}
+
+@keyframes quest-fund {
+	from {
+		opacity: 0;
+		transform: translateY(0.5rem);
+	}
+	to {
+		opacity: 1;
+		transform: none;
+	}
+}
+
+/* ---------- Abschluss: Forschungsbericht ---------- */
+
+.bericht {
+	container: bericht / inline-size;
+	margin: 0 0 var(--abstand-3);
+	padding: var(--abstand-4) var(--abstand-4) var(--abstand-3);
+	background: var(--farbe-flaeche);
+	border: var(--rahmen-breite) solid var(--farbe-rahmen-leise);
+	border-top: 0.5rem solid var(--farbe-primaer-dunkel);
+	border-radius: var(--radius);
+	box-shadow: var(--schatten);
+	overflow-wrap: anywhere;
+}
+
+.bericht-kopf {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 0 var(--abstand-4);
+	padding-bottom: var(--abstand-2);
+	border-bottom: var(--rahmen-breite) solid var(--farbe-linie);
+}
+
+.bericht-titel {
+	margin: 0;
+	font-size: 1.625rem;
+}
+
+.bericht-ort {
+	margin: 0;
+	font-weight: 700;
+	color: var(--farbe-text-leise);
+}
+
+.bericht-angaben {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+	gap: var(--abstand-3) var(--abstand-4);
+	margin: var(--abstand-4) 0;
+}
+
+.bericht-angaben dt,
+.bericht-station-nr {
+	font-size: 0.8125rem;
+	font-weight: 800;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+	color: var(--farbe-text-leise);
+}
+
+.bericht-angaben dd {
+	margin: 0;
+	font-weight: 700;
+}
+
+.bericht-team {
+	font-size: 1.125rem;
+}
+
+.bericht-abschnitt {
+	margin: var(--abstand-5) 0 var(--abstand-1);
+	padding-bottom: var(--abstand-1);
+	border-bottom: 1px solid var(--farbe-rahmen-leise);
+	font-size: 1rem;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+	color: var(--farbe-primaer-dunkel);
+}
+
+.bericht-stationen,
+.bericht-funde {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+
+.bericht-stationen li {
+	display: grid;
+	grid-template-columns: 5.5rem minmax(0, 1fr);
+	align-items: baseline;
+	gap: var(--abstand-1) var(--abstand-3);
+	padding: var(--abstand-2) 0;
+	border-bottom: 1px dotted var(--farbe-rahmen);
+}
+
+.bericht-station-text {
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+}
+
+/* Status unter dem Titel, in der Spalte des Textes */
+.bericht-status {
+	grid-column: 2;
+}
+
+/* Sehr schmal (z. B. 200 % Schrift): alles untereinander */
+@container bericht (max-width: 17rem) {
+	.bericht-stationen li {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.bericht-status {
+		grid-column: 1;
+	}
+}
+
+.bericht-station-art {
+	font-size: var(--groesse-klein);
+	color: var(--farbe-text-leise);
+}
+
+.bericht-status {
+	font-size: var(--groesse-klein);
+	font-weight: 800;
+	color: var(--farbe-erfolg);
+}
+
+.bericht-offen .bericht-status {
+	color: var(--farbe-text-leise);
+}
+
+.bericht-funde li {
+	display: grid;
+	grid-template-columns: 3rem minmax(0, 1fr);
+	gap: 0 var(--abstand-3);
+	align-items: start;
+	padding: var(--abstand-2) 0;
+	border-bottom: 1px dotted var(--farbe-rahmen);
+}
+
+.bericht-fund-symbol svg {
+	display: block;
+	width: 100%;
+	height: auto;
+}
+
+.bericht-fund-text {
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+}
+
+.bericht-offen .bericht-fund-text > span {
+	color: var(--farbe-text-leise);
+	font-style: italic;
+}
+
+.bericht-quellen {
+	margin: var(--abstand-2) 0 0;
+	padding-left: 1.25rem;
+	font-size: var(--groesse-klein);
+	color: var(--farbe-text-leise);
+}
+
+.bericht-kennzeichnung {
+	margin: var(--abstand-5) 0 0;
+	padding-top: var(--abstand-2);
+	border-top: 1px solid var(--farbe-rahmen-leise);
+	font-size: 0.8125rem;
+	color: var(--farbe-text-leise);
+}
+
+/* ---------- Bewegung: alles aus bei prefers-reduced-motion ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+	.belohnung-licht,
+	.belohnung-item,
+	.belohnung-fund .belohnung-item,
+	.urkunde-siegel .siegel {
+		animation: none;
+	}
+}
+
+/* ---------- Druck: nur die Urkunde ---------- */
+
+@media print {
+	@page {
+		margin: 12mm;
+	}
+
+	body:has(.urkunde, .bericht) .sprungmarke,
+	body:has(.urkunde, .bericht) header:not(.bericht-kopf),
+	body:has(.urkunde, .bericht) footer,
+	body:has(.urkunde, .bericht) .zurueck,
+	body:has(.urkunde, .bericht) #seitentitel,
+	body:has(.urkunde, .bericht) .erzaehler,
+	body:has(.urkunde, .bericht) .nicht-drucken {
+		display: none !important;
+	}
+
+	body:has(.urkunde, .bericht) {
+		background: #ffffff;
+	}
+
+	body:has(.urkunde, .bericht) .inhalt {
+		max-width: none;
+		padding: 0;
+	}
+
+	.bericht {
+		box-shadow: none;
+		border-width: 1px;
+		border-top-width: 0.5rem;
+		print-color-adjust: exact;
+		-webkit-print-color-adjust: exact;
+	}
+
+	.bericht-stationen li,
+	.bericht-funde li {
+		break-inside: avoid;
+	}
+
+	.urkunde {
+		box-shadow: none;
+		break-inside: avoid;
+		print-color-adjust: exact;
+		-webkit-print-color-adjust: exact;
+	}
+
+	.urkunde-titel-wort {
+		font-size: 3.5rem;
+	}
+
+	.urkunde-team {
+		font-size: 2.5rem;
+	}
+
+	.urkunde-fund-symbol {
+		width: 5rem;
+	}
+
+	.urkunde-siegel .siegel {
+		width: 8rem;
+		animation: none;
+	}
+
+	.nur-druck {
+		display: block;
+	}
+}

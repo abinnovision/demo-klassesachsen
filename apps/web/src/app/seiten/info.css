@@ -1,0 +1,98 @@
+/* Info-Seite und Seite "nicht gefunden". */
+
+.info-abschnitt {
+	margin: 0 0 var(--abstand-4);
+	padding: var(--abstand-4);
+	background: var(--farbe-flaeche);
+	border: var(--rahmen-breite) solid var(--farbe-rahmen-leise);
+	border-radius: var(--radius-gross);
+	box-shadow: var(--schatten);
+}
+
+.info-abschnitt > :last-child,
+.info-abschnitt > .textblock:last-child {
+	margin-bottom: 0;
+}
+
+.info-abschnitt ul {
+	padding-left: 1.25rem;
+}
+
+.info-abschnitt li + li {
+	margin-top: var(--abstand-1);
+}
+
+.info-abschnitt h3 {
+	margin-top: var(--abstand-5);
+	margin-bottom: var(--abstand-2);
+	font-size: 1.125rem;
+}
+
+h2.info-titel {
+	display: flex;
+	align-items: center;
+	gap: var(--abstand-2);
+	margin: 0 0 var(--abstand-3);
+}
+
+.info-titel-symbol {
+	flex: none;
+	width: 2.25rem;
+	height: 2.25rem;
+}
+
+@media (min-width: 40rem) {
+	.info-raster {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: var(--abstand-4);
+		margin-bottom: var(--abstand-4);
+	}
+
+	.info-raster > .info-abschnitt {
+		margin: 0;
+	}
+}
+
+/* Seite nicht gefunden */
+
+.info-wegweiser {
+	width: min(100%, 15rem);
+	margin: 0 auto var(--abstand-4);
+}
+
+.info-nichtgefunden-los {
+	margin: var(--abstand-5) 0 var(--abstand-4);
+}
+
+/* Darstellung "forschen": flacher, Symbole als Strichzeichnung, Wegweiser kleiner */
+
+:root[data-alter="forschen"] .info-abschnitt {
+	box-shadow: none;
+}
+
+:root[data-alter="forschen"] .info-titel-symbol {
+	width: 1.75rem;
+	height: 1.75rem;
+}
+
+:root[data-alter="forschen"] .info-titel-symbol .symbol {
+	--s-blau: transparent;
+	--s-sand: transparent;
+	--s-gruen: transparent;
+	--s-rot: transparent;
+	--s-gelb: transparent;
+	--s-weiss: transparent;
+
+	stroke: var(--farbe-primaer);
+	stroke-width: 3;
+}
+
+:root[data-alter="forschen"] .info-titel-symbol .s-dunkel {
+	fill: var(--farbe-primaer);
+}
+
+:root[data-alter="forschen"] .info-wegweiser {
+	width: min(100%, 9rem);
+	margin: 0 0 var(--abstand-4);
+}

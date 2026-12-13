@@ -1,0 +1,59 @@
+{
+	"name": "@internal/app-web",
+	"version": "1.2.0",
+	"private": true,
+	"description": "Demonstrator der abi group GmbH: spielbare Quest an der Albrechtsburg Meißen als barrierearme Progressive Web App. Kein Produkt der Auftraggeberin.",
+	"license": "EUPL-1.2",
+	"author": {
+		"name": "abi group GmbH",
+		"email": "info@abigroup.io",
+		"url": "https://abigroup.io"
+	},
+	"type": "module",
+	"scripts": {
+		"build": "vite build",
+		"check-content": "node scripts/check-content.ts",
+		"e2e": "playwright test --project=chromium --project=webkit",
+		"format:check": "prettier --check '{{src,tests,scripts}/**/*,*}.{{t,j}s{,x},json{,5},md,y{,a}ml,css,html}'",
+		"format:fix": "prettier --write '{{src,tests,scripts}/**/*,*}.{{t,j}s{,x},json{,5},md,y{,a}ml,css,html}'",
+		"icons": "node scripts/icons.ts",
+		"lint:check": "eslint '{{src,tests,scripts}/**/*,*}.{t,j}s{,x}'",
+		"lint:fix": "eslint '{{src,tests,scripts}/**/*,*}.{t,j}s{,x}' --fix",
+		"sbom": "cyclonedx-yarn --output-file sbom.json --output-format JSON --production",
+		"shots": "playwright test --project=shots",
+		"start": "vite preview",
+		"start:dev": "vite",
+		"test-unit": "vitest --passWithNoTests --run --config vitest.config.ts --project='*#unit'",
+		"test-unit:watch": "vitest --passWithNoTests --config vitest.config.ts --project='*#unit'",
+		"typecheck": "tsc -p tsconfig.json"
+	},
+	"prettier": "@abinnovision/prettier-config",
+	"dependencies": {
+		"@fontsource-variable/fredoka": "^5.3.1",
+		"@fontsource-variable/nunito": "^5.3.1",
+		"react": "^19.3.1",
+		"react-dom": "^19.3.1"
+	},
+	"devDependencies": {
+		"@abinnovision/eslint-config-base": "^3.4.2",
+		"@abinnovision/eslint-config-react": "^4.0.0",
+		"@axe-core/playwright": "^4.14.1",
+		"@cyclonedx/yarn-plugin-cyclonedx": "^3.4.0",
+		"@internal/tsconfig": "workspace:*",
+		"@playwright/test": "^1.65.1",
+		"@types/eslint-plugin-jsx-a11y": "^6.10.1",
+		"@types/node": "^26.6.11",
+		"@types/react": "^19.3.3",
+		"@types/react-dom": "^19.3.0",
+		"@vitejs/plugin-react": "^6.3.1",
+		"ajv": "^8.20.0",
+		"eslint": "^10.16.0",
+		"eslint-plugin-jsx-a11y": "^6.10.2",
+		"playwright-core": "1.65.1",
+		"prettier": "^3.10.2",
+		"typescript": "^6.0.3",
+		"vite": "^8.4.1",
+		"vite-plugin-pwa": "^2.0.0",
+		"vitest": "^5.1.2"
+	}
+}

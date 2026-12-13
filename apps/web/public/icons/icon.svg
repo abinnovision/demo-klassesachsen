@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="t">
+  <title id="t">klasseSachsen Demonstrator</title>
+  <rect width="512" height="512" fill="#1d4e89"/>
+  <path d="M144 416V192h32v-48h40v48h24v-48h32v48h24v-48h40v48h32v224h-80v-80a32 32 0 0 0-64 0v80Z" fill="#fff"/>
+</svg>

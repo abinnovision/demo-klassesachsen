@@ -1,0 +1,247 @@
+/*
+  Eigene Illustrationen (Titelbild, Symbole). Flach, dunkle Umrisslinie, Farben der Spielwelt.
+  Im Modus "hoher Kontrast" werden sie zur Strichzeichnung: weiße Flächen, schwarze Linien.
+*/
+
+.illu {
+	--i-himmel: #c6e4f4;
+	--i-sonne: #f7c948;
+	--i-wolke: #ffffff;
+	--i-huegel: #cfe5c1;
+	--i-weinberg: #8fc27b;
+	--i-rebe: var(--farbe-wald);
+	--i-busch: #5f9f55;
+	--i-fels: #e2bf8c;
+	--i-mauer: var(--farbe-sand);
+	--i-mauer-hell: #fcf4e3;
+	--i-dach: #c4532b;
+	--i-fenster: var(--farbe-linie);
+	--i-tor: #7a4b26;
+	--i-fahne: var(--farbe-primaer);
+	--i-fluss: #5d9ccc;
+	--i-welle: #ffffff;
+	--i-boot: #b9814f;
+	--i-segel: #ffffff;
+
+	display: block;
+	width: 100%;
+	height: auto;
+}
+
+/* Ruhige Fassung (Darstellung "forschen"): gedämpfte Farben wie in einem gedruckten Museumsführer */
+.illu.illu-ruhig {
+	--i-himmel: #e4edf2;
+	--i-wolke: #f7fafc;
+	--i-huegel: #dde6d3;
+	--i-weinberg: #b3cba6;
+	--i-rebe: #5d7f5f;
+	--i-busch: #8fae84;
+	--i-fels: #e6d2b3;
+	--i-mauer-hell: #f8f3ea;
+	--i-dach: #b8603f;
+	--i-fluss: #93b6cf;
+}
+
+:root[data-kontrast="hoch"] .illu {
+	--i-himmel: #ffffff;
+	--i-sonne: #ffffff;
+	--i-huegel: #ffffff;
+	--i-weinberg: #ffffff;
+	--i-rebe: #000000;
+	--i-busch: #ffffff;
+	--i-fels: #ffffff;
+	--i-mauer: #ffffff;
+	--i-mauer-hell: #ffffff;
+	--i-dach: #ffffff;
+	--i-fenster: #000000;
+	--i-tor: #000000;
+	--i-fahne: #000000;
+	--i-fluss: #ffffff;
+	--i-welle: #000000;
+	--i-boot: #ffffff;
+}
+
+.i-szene {
+	stroke: var(--farbe-linie);
+	stroke-width: 3;
+	stroke-linejoin: round;
+	stroke-linecap: round;
+}
+
+.i-himmel {
+	fill: var(--i-himmel);
+}
+
+.i-sonne {
+	fill: var(--i-sonne);
+}
+
+.i-strahlen,
+.i-linie,
+.i-detail {
+	fill: none;
+}
+
+.i-detail {
+	stroke-width: 2.5;
+}
+
+.i-wolke {
+	fill: var(--i-wolke);
+}
+
+.i-huegel {
+	fill: var(--i-huegel);
+}
+
+.i-weinberg {
+	fill: var(--i-weinberg);
+}
+
+/* Rebstöcke als Punktreihen */
+.i-reben {
+	fill: none;
+	stroke: var(--i-rebe);
+	stroke-width: 6;
+	stroke-dasharray: 0 10;
+}
+
+.i-busch {
+	fill: var(--i-busch);
+}
+
+.i-fels {
+	fill: var(--i-fels);
+}
+
+.i-mauer {
+	fill: var(--i-mauer);
+}
+
+.i-mauer-hell {
+	fill: var(--i-mauer-hell);
+}
+
+.i-dach {
+	fill: var(--i-dach);
+}
+
+.i-fenster {
+	fill: var(--i-fenster);
+	stroke-width: 2;
+}
+
+.i-tor {
+	fill: var(--i-tor);
+}
+
+.i-fahne {
+	fill: var(--i-fahne);
+}
+
+.i-fluss {
+	fill: var(--i-fluss);
+}
+
+.i-welle {
+	fill: none;
+	stroke: var(--i-welle);
+	stroke-width: 3;
+}
+
+.i-boot {
+	fill: var(--i-boot);
+}
+
+.i-segel {
+	fill: var(--i-segel);
+}
+
+/* Die Wolken schweben beim ersten Anzeigen kurz herein (einmal, ohne Information). */
+.i-wolke-1 {
+	animation: i-wolke-kommt 600ms ease-out both;
+}
+
+.i-wolke-2 {
+	animation: i-wolke-kommt 600ms ease-out 120ms both;
+}
+
+@keyframes i-wolke-kommt {
+	from {
+		transform: translateX(-14px);
+		opacity: 0;
+	}
+
+	to {
+		transform: none;
+		opacity: 1;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.i-wolke-1,
+	.i-wolke-2 {
+		animation: none;
+	}
+}
+
+/* Kleine Symbole (Einstellungen, Info, Navigation): 48er viewBox, gleiche Linie */
+
+.symbol {
+	--s-blau: #c6e4f4;
+	--s-sand: var(--farbe-sand);
+	--s-gruen: #8fc27b;
+	--s-rot: #e98a67;
+	--s-gelb: #f7c948;
+	--s-weiss: #ffffff;
+	--s-dunkel: var(--farbe-linie);
+
+	display: block;
+	width: 100%;
+	height: 100%;
+	stroke: var(--farbe-linie);
+	stroke-width: 2.5;
+	stroke-linejoin: round;
+	stroke-linecap: round;
+	overflow: visible;
+}
+
+:root[data-kontrast="hoch"] .symbol {
+	--s-blau: #ffffff;
+	--s-sand: #ffffff;
+	--s-gruen: #ffffff;
+	--s-rot: #ffffff;
+	--s-gelb: #ffffff;
+}
+
+.s-blau {
+	fill: var(--s-blau);
+}
+
+.s-sand {
+	fill: var(--s-sand);
+}
+
+.s-gruen {
+	fill: var(--s-gruen);
+}
+
+.s-rot {
+	fill: var(--s-rot);
+}
+
+.s-gelb {
+	fill: var(--s-gelb);
+}
+
+.s-weiss {
+	fill: var(--s-weiss);
+}
+
+.s-dunkel {
+	fill: var(--s-dunkel);
+}
+
+.s-ohne {
+	fill: none;
+}

@@ -1,0 +1,551 @@
+/* Minigame Dilemma. Gewählte Option neutral markiert (Primärfarbe, Haken und Wort), keine Wertungsfarben. */
+
+/* Die Lage als kleine Szene: Illustration oben, Text darunter, wie eine Bildkarte. */
+.dilemma-szene {
+	margin: 0 0 var(--abstand-2);
+	padding: 0.625rem var(--abstand-3) var(--abstand-2);
+	background: var(--farbe-flaeche);
+	border: var(--rahmen-breite) solid var(--farbe-linie);
+	border-radius: var(--radius-gross);
+	box-shadow: var(--schatten);
+}
+
+/*
+  Kompakt, damit die erste Karte trotz ganzer Lage im ersten Bildschirm steht: Die Szene ist Stimmung und
+  steht klein links, die Lage fließt daneben und darunter. Bei wenig Platz (große Schrift) steht das Bild über dem Text.
+*/
+.dilemma-lage {
+	display: flow-root;
+}
+
+.dilemma-szene-bild {
+	display: block;
+	float: left;
+	width: 32%;
+	max-width: 9rem;
+	height: auto;
+	margin: 0.25rem var(--abstand-3) var(--abstand-1) 0;
+}
+
+.dilemma-szene .textblock {
+	margin: 0;
+	font-size: 1rem;
+	line-height: 1.4;
+}
+
+/* Kopfzeile eines Schritts: Überschrift links, "Hilfe" rechts; die Überschrift bricht eher um als die Hilfe. */
+.dilemma-kopf h2 {
+	flex: 1 1 12rem;
+	margin: 0;
+}
+
+.dilemma-lage-titel {
+	margin: 0 0 var(--abstand-2);
+}
+
+/* Abstimmung im Team */
+.dilemma-abstimmen {
+	margin: 0 0 var(--abstand-3);
+}
+
+.dilemma-kein-urteil {
+	margin: calc(-1 * var(--abstand-2)) 0 var(--abstand-2);
+	color: var(--farbe-text-leise);
+}
+
+.dilemma-abstimmen .textblock {
+	margin-top: var(--abstand-3);
+}
+
+.dilemma-hand {
+	width: 1.4em;
+	height: 1.4em;
+	flex: none;
+}
+
+/* Entscheidungskarten */
+.dilemma-optionen {
+	display: grid;
+	gap: var(--abstand-4);
+	margin: 0 0 var(--abstand-4);
+}
+
+.dilemma-optionen:focus {
+	outline: none;
+}
+
+.dilemma-optionen:focus-visible {
+	outline: var(--fokus-breite) solid var(--farbe-fokus);
+	outline-offset: 4px;
+	border-radius: var(--radius-gross);
+}
+
+.dilemma-karte {
+	display: grid;
+	gap: var(--abstand-2);
+}
+
+.dilemma-option {
+	display: grid;
+	grid-template-columns: 4rem minmax(0, 1fr);
+	align-items: center;
+	gap: var(--abstand-2) var(--abstand-3);
+	width: 100%;
+	min-height: 5rem;
+	padding: var(--abstand-3) var(--abstand-4);
+	border: var(--rahmen-breite) solid var(--farbe-linie);
+	border-radius: var(--radius-gross);
+	background: var(--farbe-sand-hell);
+	color: var(--farbe-text);
+	/* Flacher Schlagschatten wie in docs/GESTALTUNG.md, kein deckender Schatten in Linienfarbe. */
+	box-shadow: 0 0.1875rem 0 rgb(42 33 27 / 0.12);
+	font: inherit;
+	font-family: var(--schrift-titel);
+	font-size: 1.25rem;
+	font-weight: 600;
+	line-height: 1.3;
+	text-align: left;
+	cursor: pointer;
+	/* Wechsel der Markierung sofort, ohne Farbübergang (kein Zwischenzustand mit schwachem Kontrast). */
+	transition: transform var(--dauer);
+}
+
+.dilemma-option:hover {
+	background: var(--farbe-sand);
+}
+
+.dilemma-option:active {
+	transform: translateY(0.125rem);
+	box-shadow: none;
+}
+
+.dilemma-option:focus-visible {
+	outline-offset: 4px;
+}
+
+.dilemma-option-inhalt {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: var(--abstand-2);
+	min-width: 0;
+}
+
+.dilemma-option-bild {
+	width: 4rem;
+	height: auto;
+	padding: var(--abstand-1);
+	background: var(--farbe-flaeche);
+	border: var(--rahmen-breite) solid var(--farbe-linie);
+	border-radius: 50%;
+}
+
+.dilemma-option-text {
+	min-width: 0;
+}
+
+.dilemma-option[aria-pressed="true"] {
+	background: var(--farbe-primaer);
+	color: var(--farbe-auf-primaer);
+	border-width: var(--fokus-breite);
+}
+
+.dilemma-option[aria-pressed="true"]:hover {
+	background: var(--farbe-primaer-dunkel);
+}
+
+.dilemma-gewaehlt {
+	display: inline-flex;
+	align-items: center;
+	justify-self: start;
+	gap: var(--abstand-1);
+	padding: 0.125rem var(--abstand-2);
+	border: 2px solid currentColor;
+	border-radius: 999px;
+	font-family: var(--schrift);
+	font-size: var(--groesse-klein);
+	font-weight: 800;
+}
+
+.dilemma-gewaehlt svg {
+	width: 1em;
+	height: 1em;
+	flex: none;
+}
+
+/* Zähler für Handzeichen unter jeder Karte */
+.dilemma-zaehler {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: center;
+	gap: var(--abstand-2) var(--abstand-3);
+	padding: var(--abstand-2);
+	border: var(--rahmen-breite) dashed var(--farbe-rahmen);
+	border-radius: var(--radius);
+	background: var(--farbe-flaeche);
+}
+
+.knopf.dilemma-zaehler-knopf {
+	width: var(--bedienflaeche);
+	padding: 0;
+	font-size: 1.5rem;
+	line-height: 1;
+}
+
+.dilemma-zaehler-zahl {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--abstand-2);
+	min-width: 9rem;
+	justify-content: center;
+	font-weight: 800;
+	font-size: 1.125rem;
+}
+
+.dilemma-stand {
+	margin: 0 0 var(--abstand-4);
+	padding: var(--abstand-3) var(--abstand-4);
+	border-radius: var(--radius);
+	background: var(--farbe-hinweis-hell);
+	border: var(--rahmen-breite) solid var(--farbe-rahmen);
+	font-weight: 700;
+}
+
+/* Nach der Wahl: frühere Schritte kurz und eingeklappt, oben in einem Kasten */
+.dilemma-verlauf {
+	display: grid;
+	gap: var(--abstand-2);
+	margin: 0 0 var(--abstand-4);
+	padding: var(--abstand-2) 0 var(--abstand-2) var(--abstand-3);
+	border-left: 0.375rem solid var(--farbe-rahmen-leise);
+}
+
+:root[data-kontrast="hoch"] .dilemma-verlauf {
+	border-left-color: var(--farbe-rahmen);
+}
+
+/* Schmal (Handy mit 200 % Schrift): "Entscheidung ändern" soll in eine Zeile passen. */
+.dilemma {
+	container-type: inline-size;
+}
+
+@container (max-width: 20.5em) {
+	.dilemma-verlauf .knopf {
+		padding-inline: var(--abstand-3);
+	}
+}
+
+.dilemma-wahl-zeile {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--abstand-2) var(--abstand-3);
+}
+
+.dilemma-wahl-kurz {
+	margin: 0;
+	min-width: 0;
+}
+
+.dilemma-etikett {
+	color: var(--farbe-text-leise);
+	font-weight: 800;
+}
+
+.dilemma-kurz summary {
+	display: flex;
+	align-items: center;
+	gap: var(--abstand-2);
+	min-height: var(--bedienflaeche);
+	color: var(--farbe-primaer);
+	font-weight: 800;
+	cursor: pointer;
+	list-style: none;
+}
+
+.dilemma-kurz summary::-webkit-details-marker {
+	display: none;
+}
+
+/* Pfeil zeigt "aufklappbar": nach rechts zu, nach unten offen */
+.dilemma-kurz summary::before {
+	content: "";
+	flex: none;
+	width: 0.5rem;
+	height: 0.5rem;
+	margin: 0 0.25rem 0 0.125rem;
+	border-right: 0.1875rem solid currentColor;
+	border-bottom: 0.1875rem solid currentColor;
+	transform: rotate(-45deg);
+}
+
+.dilemma-kurz[open] summary::before {
+	transform: rotate(45deg);
+}
+
+.dilemma-kurz .textblock {
+	margin: var(--abstand-2) 0;
+}
+
+/* Schlusskarte: die Frage zum Nachdenken bleibt offen stehen, vor "Weiter" der Station. */
+.dilemma-schluss {
+	margin: 0 0 var(--abstand-4);
+}
+
+.dilemma-schluss .erzaehler {
+	margin-bottom: 0;
+}
+
+.dilemma-schluss-titel {
+	margin: 0 0 var(--abstand-2);
+}
+
+:root[data-alter="forschen"] .dilemma-schluss {
+	padding: var(--abstand-4);
+	background: var(--farbe-flaeche);
+	border-left: 0.375rem solid var(--farbe-rahmen);
+	border-radius: var(--radius);
+}
+
+:root[data-alter="forschen"] .dilemma-schluss .textblock {
+	margin: 0;
+}
+
+.dilemma-abstimmung-ergebnis {
+	margin: 0 0 var(--abstand-4);
+}
+
+.dilemma-abschnitt > h2:first-child,
+.dilemma-abschnitt > .dilemma-kopf:first-child {
+	margin-top: var(--abstand-5);
+}
+
+.dilemma-abschnitt h2:focus {
+	outline: none;
+}
+
+.dilemma-abschnitt h2:focus-visible {
+	outline: var(--fokus-breite) solid var(--farbe-fokus);
+	outline-offset: 4px;
+}
+
+.dilemma-abschnitt .knopf-reihe {
+	margin-top: var(--abstand-3);
+}
+
+/* Große Schrift (Container-Abfrage in em, greift auch bei 200 % Schrift): Szene über dem Text statt daneben. */
+@container (max-width: 18em) {
+	.dilemma-option {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.dilemma-szene-bild {
+		float: none;
+		width: 100%;
+		max-width: 12rem;
+		margin: 0 0 var(--abstand-2);
+	}
+}
+
+/* Sehr schmal (Handy mit 200 % Schrift): Bild über dem Text. */
+@media (max-width: 24rem) {
+	.dilemma-option {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.dilemma-option-bild {
+		width: 4.5rem;
+	}
+
+	.dilemma-zaehler-zahl {
+		min-width: 0;
+	}
+}
+
+/* Kleine Bewegungen: Karte rastet bei der Wahl ein, die Folge gleitet herein. Nur ohne Wunsch nach weniger Bewegung. */
+@media (prefers-reduced-motion: no-preference) {
+	.dilemma-option[aria-pressed="true"] {
+		animation: dilemma-einrasten 320ms ease-out;
+	}
+
+	.dilemma-folge {
+		animation: dilemma-hereingleiten 360ms ease-out;
+	}
+}
+
+@keyframes dilemma-einrasten {
+	0% {
+		transform: scale(0.97);
+	}
+	60% {
+		transform: scale(1.02);
+	}
+	100% {
+		transform: scale(1);
+	}
+}
+
+@keyframes dilemma-hereingleiten {
+	from {
+		transform: translateY(0.75rem);
+	}
+	to {
+		transform: translateY(0);
+	}
+}
+
+:root[data-kontrast="hoch"] .dilemma-option,
+:root[data-kontrast="hoch"] .dilemma-szene {
+	box-shadow: none;
+}
+
+/* Begründung (Darstellung "forschen"): Radiogruppe, ganze Zeile anklickbar, gewählt mit Rahmen und Fläche. */
+.dilemma-gruende {
+	margin: 0;
+	padding: 0;
+	border: 0;
+	min-width: 0;
+}
+
+.dilemma-gruende legend {
+	padding: 0;
+	margin: var(--abstand-5) 0 var(--abstand-1);
+	font-weight: 800;
+	font-size: var(--groesse-h2);
+	line-height: 1.3;
+}
+
+.dilemma-gruende .feld-hilfe {
+	margin: var(--abstand-1) 0 var(--abstand-3);
+}
+
+.dilemma-gruende-liste {
+	display: grid;
+	gap: var(--abstand-2);
+}
+
+.dilemma-grund {
+	display: flex;
+	align-items: center;
+	gap: var(--abstand-3);
+	min-height: var(--bedienflaeche);
+	padding: var(--abstand-2) var(--abstand-3);
+	border: var(--rahmen-breite) solid var(--farbe-rahmen);
+	border-radius: var(--radius);
+	background: var(--farbe-flaeche);
+	cursor: pointer;
+}
+
+.dilemma-grund:hover {
+	border-color: var(--farbe-primaer);
+}
+
+.dilemma-grund input {
+	flex: none;
+	width: 1.375rem;
+	height: 1.375rem;
+	margin: 0;
+	accent-color: var(--farbe-primaer);
+	cursor: pointer;
+}
+
+.dilemma-grund span {
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+
+.dilemma-grund-gewaehlt {
+	border-color: var(--farbe-primaer);
+	border-width: var(--fokus-breite);
+	background: var(--farbe-primaer-hell);
+	font-weight: 700;
+}
+
+/*
+  Darstellung "forschen" (Klasse 6 bis 8): Ausgangslage als ruhiger Kasten mit kleiner Illustration,
+  Entscheidungskarten ohne Bilder und ohne Drück-Kante, gewählte Karte weiter mit Haken und Wort.
+*/
+:root[data-alter="forschen"] .dilemma-szene {
+	display: grid;
+	gap: var(--abstand-3);
+	padding: var(--abstand-4);
+	border: 0;
+	border-left: 0.375rem solid var(--farbe-rahmen);
+	border-radius: var(--radius);
+	box-shadow: none;
+}
+
+:root[data-alter="forschen"] .dilemma-lage-titel {
+	margin: 0;
+}
+
+:root[data-alter="forschen"] .dilemma-szene-bild {
+	border-radius: 0.5rem;
+}
+
+:root[data-alter="forschen"] .dilemma-option {
+	grid-template-columns: minmax(0, 1fr);
+	min-height: 0;
+	padding: var(--abstand-3) var(--abstand-4);
+	border-radius: var(--radius);
+	background: var(--farbe-flaeche);
+	box-shadow: none;
+	font-size: 1.125rem;
+	font-weight: 700;
+}
+
+:root[data-alter="forschen"] .dilemma-option:hover {
+	background: var(--farbe-primaer-hell);
+}
+
+:root[data-alter="forschen"] .dilemma-option[aria-pressed="true"] {
+	background: var(--farbe-primaer);
+}
+
+:root[data-alter="forschen"] .dilemma-option[aria-pressed="true"]:hover {
+	background: var(--farbe-primaer-dunkel);
+}
+
+:root[data-alter="forschen"] .dilemma-option:active {
+	transform: none;
+	box-shadow: none;
+}
+
+:root[data-alter="forschen"] .dilemma-option[aria-pressed="true"],
+:root[data-alter="forschen"] .dilemma-folge {
+	animation: none;
+}
+
+:root[data-alter="forschen"] .dilemma-abschnitt {
+	padding-top: var(--abstand-2);
+	border-top: 1px solid var(--farbe-rahmen-leise);
+}
+
+/* Die Begründung schließt direkt an die Gegenposition an: keine Linie, sonst läge die Legende darauf. */
+:root[data-alter="forschen"] .dilemma-gruende {
+	padding-top: 0;
+	border-top: 0;
+}
+
+:root[data-kontrast="hoch"] .dilemma-grund-gewaehlt {
+	outline: var(--rahmen-breite) solid var(--farbe-rahmen);
+	outline-offset: 2px;
+}
+
+@media (forced-colors: active) {
+	.dilemma-grund-gewaehlt {
+		border-style: double;
+		border-width: 0.375rem;
+	}
+
+	.dilemma-option {
+		border-color: CanvasText;
+	}
+
+	.dilemma-option[aria-pressed="true"] {
+		border-style: double;
+		border-width: 0.375rem;
+	}
+}

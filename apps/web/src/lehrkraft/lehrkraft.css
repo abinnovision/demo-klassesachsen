@@ -1,0 +1,946 @@
+/*
+  Lehrkräfte-Ansicht: ruhiger und sachlicher als die Kinderseiten, aber in derselben Farbwelt.
+  Nur Variablen aus src/app/theme.css; im Modus hoher Kontrast werden sie schwarz/weiß.
+  Ruhige Flächen ohne farbige Leisten, keine Kästen in Kästen.
+  Tabellen stapeln sich bei schmaler Breite (auch bei 200 % Schrift), damit nichts seitlich scrollt.
+*/
+
+.lk-seite h2[tabindex="-1"]:focus,
+.lk-seite h3[tabindex="-1"]:focus {
+	outline: none;
+}
+
+.lk-seite h2[tabindex="-1"]:focus-visible,
+.lk-seite h3[tabindex="-1"]:focus-visible {
+	outline: var(--fokus-breite) solid var(--farbe-fokus);
+	outline-offset: 4px;
+}
+
+.lk-seite h2 {
+	margin-top: 0;
+}
+
+.lk-seite h3 {
+	font-size: 1.1875rem;
+	margin-top: var(--abstand-6);
+}
+
+.lk-seite h4 {
+	font-family: var(--schrift-titel);
+	font-weight: 600;
+	font-size: 1.0625rem;
+	line-height: 1.3;
+	margin: 0 0 var(--abstand-2);
+}
+
+.lk-einleitung {
+	color: var(--farbe-text-leise);
+	max-width: 40rem;
+	margin-bottom: var(--abstand-3);
+}
+
+.lk-leise {
+	color: var(--farbe-text-leise);
+	font-size: var(--groesse-klein);
+	max-width: 40rem;
+}
+
+/* Auf großen Bildschirmen (Lehrkräfte am Rechner) darf die Seite breiter werden, damit das Raster Platz hat. */
+@media (min-width: 64em) {
+	body:has(.lk-seite) :is(.kopf-innen, .inhalt, .fuss-innen) {
+		max-width: 60rem;
+	}
+}
+
+.lk-seite .knopf,
+.lk-tabelle th {
+	hyphens: manual;
+}
+
+/* Abgrenzung (Anlage 2, 1.2): eine ruhige Zeile über den Reitern, immer sichtbar. */
+
+.lk-abgrenzung {
+	display: flex;
+	gap: var(--abstand-2);
+	align-items: baseline;
+	margin: 0 0 var(--abstand-4);
+	padding: var(--abstand-2) var(--abstand-3);
+	background: var(--farbe-sand-hell);
+	border: 1px solid var(--farbe-rahmen-leise);
+	border-radius: var(--radius);
+	font-weight: 700;
+}
+
+.lk-abgrenzung-symbol {
+	flex: none;
+	color: var(--farbe-primaer-dunkel);
+}
+
+/* Reiter (WAI-ARIA Tabs). Schmal: zwei mal zwei, breit: eine Reihe. */
+
+.lk-reiter {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+	gap: var(--abstand-1);
+	margin: 0 0 var(--abstand-5);
+	padding: var(--abstand-1);
+	background: var(--farbe-flaeche);
+	border: var(--rahmen-breite) solid var(--farbe-rahmen-leise);
+	border-radius: var(--radius);
+}
+
+.lk-reiter-knopf {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: center;
+	gap: 0.125rem var(--abstand-1);
+	min-height: var(--bedienflaeche);
+	padding: var(--abstand-2) var(--abstand-3);
+	border: var(--rahmen-breite) solid transparent;
+	border-radius: calc(var(--radius) - 0.25rem);
+	background: transparent;
+	color: var(--farbe-primaer-dunkel);
+	font: inherit;
+	font-weight: 800;
+	line-height: 1.2;
+	cursor: pointer;
+}
+
+.lk-reiter-knopf:hover {
+	background: var(--farbe-primaer-hell);
+}
+
+/* Gewählt: Fläche und Rahmen, nicht nur Farbe. */
+.lk-reiter-knopf[aria-selected="true"] {
+	background: var(--farbe-primaer);
+	border-color: var(--farbe-primaer-dunkel);
+	color: var(--farbe-auf-primaer);
+}
+
+.lk-reiter-knopf:focus-visible {
+	outline: var(--fokus-breite) solid var(--farbe-fokus);
+	outline-offset: 2px;
+}
+
+.lk-flaeche:focus-visible {
+	outline: var(--fokus-breite) solid var(--farbe-fokus);
+	outline-offset: 6px;
+	border-radius: var(--radius);
+}
+
+/* Etiketten (Beispiel, auf diesem Gerät, neu, Entwurf) und F-Marken */
+
+.lk-etikett {
+	display: inline-block;
+	padding: 0 var(--abstand-2);
+	border: 1px solid var(--farbe-rahmen);
+	border-radius: 999px;
+	background: var(--farbe-hinweis-hell);
+	color: var(--farbe-text);
+	font-family: var(--schrift);
+	font-size: var(--groesse-klein);
+	font-weight: 700;
+	line-height: 1.5;
+	vertical-align: 0.1em;
+	white-space: nowrap;
+}
+
+.lk-etikett-geraet {
+	background: var(--farbe-primaer-hell);
+	border-color: var(--farbe-primaer);
+	color: var(--farbe-primaer-dunkel);
+}
+
+.lk-etikett-neu {
+	background: var(--farbe-wald-hell);
+	border-color: var(--farbe-wald);
+}
+
+.lk-etikett-entwurf {
+	background: var(--farbe-akzent-hell);
+	border-style: dashed;
+	border-color: var(--farbe-akzent);
+}
+
+/* Nummer der Funktion aus der Ausschreibung: klein und leise, für Bewertende. */
+.lk-f {
+	display: inline-block;
+	padding: 0 var(--abstand-1);
+	border: 1px solid var(--farbe-rahmen-leise);
+	border-radius: 0.375rem;
+	color: var(--farbe-text-leise);
+	font-family: var(--schrift);
+	font-size: 0.8125rem;
+	font-weight: 700;
+	line-height: 1.4;
+	vertical-align: 0.15em;
+	white-space: nowrap;
+}
+
+:root[data-kontrast="hoch"] .lk-f {
+	border-color: var(--farbe-rahmen);
+}
+
+/* F-Nummern im Reiter: im gewählten Reiter hell auf Blau. */
+.lk-reiter-f {
+	font-weight: 700;
+	vertical-align: baseline;
+}
+
+.lk-reiter-knopf[aria-selected="true"] .lk-reiter-f {
+	border-color: currentColor;
+	color: var(--farbe-auf-primaer);
+}
+
+/* Sprungmarken oben in der Auswertung (F4 bis F8): eine ruhige Reihe kleiner Knöpfe. */
+.lk-sprung {
+	margin: 0 0 var(--abstand-5);
+}
+
+.lk-sprung ul {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--abstand-1) var(--abstand-2);
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.lk-sprung-knopf {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--abstand-1);
+	min-height: var(--bedienflaeche);
+	padding: 0 var(--abstand-2);
+	border: var(--rahmen-breite) solid var(--farbe-rahmen-leise);
+	border-radius: 999px;
+	background: var(--farbe-flaeche);
+	color: var(--farbe-primaer-dunkel);
+	font: inherit;
+	font-size: var(--groesse-klein);
+	font-weight: 700;
+	line-height: 1.2;
+	text-align: start;
+	cursor: pointer;
+}
+
+:root[data-kontrast="hoch"] .lk-sprung-knopf {
+	border-color: var(--farbe-rahmen);
+}
+
+.lk-sprung-knopf:hover {
+	background: var(--farbe-primaer-hell);
+}
+
+.lk-sprung-knopf:focus-visible {
+	outline: var(--fokus-breite) solid var(--farbe-fokus);
+	outline-offset: 2px;
+}
+
+.lk-gruppenname {
+	font-weight: 800;
+}
+
+.lk-symbol {
+	display: inline-block;
+	min-width: 1.1em;
+	text-align: center;
+	font-weight: 800;
+}
+
+/* Ruhiger Hinweis: eine Fläche, keine Leiste. */
+.lk-hinweis {
+	margin: 0 0 var(--abstand-4);
+	padding: var(--abstand-3) var(--abstand-4);
+	background: var(--farbe-sand-hell);
+	border-radius: var(--radius);
+}
+
+:root[data-kontrast="hoch"] .lk-hinweis,
+:root[data-kontrast="hoch"] .lk-abgrenzung {
+	border: var(--rahmen-breite) solid var(--farbe-rahmen);
+}
+
+/* Einklappbare Erklärungen */
+
+.lk-erklaerung {
+	margin: 0 0 var(--abstand-4);
+}
+
+.lk-erklaerung summary {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--abstand-2);
+	min-height: var(--bedienflaeche);
+	color: var(--farbe-primaer-dunkel);
+	font-weight: 700;
+	text-decoration: underline;
+	text-underline-offset: 0.2em;
+	cursor: pointer;
+	list-style: none;
+}
+
+.lk-erklaerung summary::-webkit-details-marker {
+	display: none;
+}
+
+.lk-erklaerung summary::before {
+	content: "";
+	flex: none;
+	width: 0.5rem;
+	height: 0.5rem;
+	border-right: 0.15rem solid currentcolor;
+	border-bottom: 0.15rem solid currentcolor;
+	transform: rotate(-45deg);
+	transition: transform var(--dauer);
+}
+
+.lk-erklaerung[open] summary::before {
+	transform: rotate(45deg);
+}
+
+.lk-erklaerung summary:focus-visible {
+	outline: var(--fokus-breite) solid var(--farbe-fokus);
+	outline-offset: 2px;
+	border-radius: 0.25rem;
+}
+
+.lk-erklaerung-inhalt {
+	max-width: 40rem;
+	padding: var(--abstand-1) 0 0 var(--abstand-4);
+	font-size: var(--groesse-klein);
+}
+
+.lk-erklaerung-inhalt p {
+	margin-bottom: var(--abstand-2);
+}
+
+.lk-erklaerung-inhalt .lk-saetze {
+	margin-bottom: var(--abstand-2);
+}
+
+/* Tabellen */
+
+.lk-tabelle {
+	width: 100%;
+	border-collapse: collapse;
+	background: var(--farbe-flaeche);
+	border: var(--rahmen-breite) solid var(--farbe-rahmen-leise);
+	margin: 0 0 var(--abstand-4);
+	font-size: var(--groesse-klein);
+}
+
+.lk-tabelle caption {
+	text-align: left;
+	font-weight: 700;
+	padding-bottom: var(--abstand-2);
+	font-size: var(--groesse-normal);
+}
+
+.lk-tabelle th,
+.lk-tabelle td {
+	text-align: left;
+	vertical-align: top;
+	padding: var(--abstand-2) var(--abstand-3);
+	border-bottom: 1px solid var(--farbe-rahmen-leise);
+}
+
+.lk-tabelle thead th {
+	background: var(--farbe-sand-hell);
+	border-bottom: var(--rahmen-breite) solid var(--farbe-rahmen);
+}
+
+.lk-tabelle tbody th {
+	font-weight: 700;
+}
+
+.lk-uebersicht td {
+	vertical-align: middle;
+}
+
+@media (min-width: 48em) {
+	.lk-uebersicht .lk-knopf-klein {
+		white-space: nowrap;
+	}
+}
+
+.lk-zellen-label {
+	display: none;
+	font-weight: 700;
+}
+
+.lk-seite .lk-knopf-klein {
+	padding: var(--abstand-1) var(--abstand-3);
+	box-shadow: none;
+}
+
+/* Raster: Vorschlag gestrichelt, gewählte Stufe flächig; immer zusätzlich mit Text-Marke. */
+
+.lk-zelle.ist-vorschlag {
+	outline: var(--rahmen-breite) dashed var(--farbe-primaer);
+	outline-offset: -0.3rem;
+}
+
+.lk-zelle.ist-gewaehlt {
+	background: var(--farbe-primaer-hell);
+}
+
+.lk-marken {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--abstand-1);
+	margin-top: var(--abstand-2);
+}
+
+.lk-marke {
+	display: inline-block;
+	padding: 0 var(--abstand-2);
+	border: 1px solid var(--farbe-primaer);
+	border-radius: 999px;
+	background: var(--farbe-flaeche);
+	color: var(--farbe-primaer-dunkel);
+	font-size: var(--groesse-klein);
+	font-weight: 800;
+	white-space: nowrap;
+}
+
+.lk-marke-wahl {
+	background: var(--farbe-primaer);
+	color: var(--farbe-auf-primaer);
+}
+
+/* Schmale Breite (Handy, 200 % Schrift): Zeilen als gestapelte Karten. */
+@media (max-width: 47.99em) {
+	.lk-stapel,
+	.lk-stapel caption,
+	.lk-stapel tbody,
+	.lk-stapel tr,
+	.lk-stapel th,
+	.lk-stapel td {
+		display: block;
+	}
+
+	.lk-stapel {
+		border: 0;
+		background: transparent;
+	}
+
+	.lk-stapel thead {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip: rect(0 0 0 0);
+		white-space: nowrap;
+	}
+
+	.lk-stapel tbody tr {
+		margin: 0 0 var(--abstand-2);
+		padding: var(--abstand-2) 0;
+		background: var(--farbe-flaeche);
+		border: var(--rahmen-breite) solid var(--farbe-rahmen-leise);
+		border-radius: var(--radius);
+	}
+
+	.lk-stapel th,
+	.lk-stapel td {
+		border: 0;
+		padding: 0 var(--abstand-3);
+	}
+
+	.lk-stapel tbody th {
+		font-size: var(--groesse-normal);
+		padding-bottom: var(--abstand-1);
+	}
+
+	.lk-stapel .lk-zellen-label {
+		display: inline;
+	}
+
+	.lk-stapel .lk-zelle-aktion {
+		padding-top: var(--abstand-2);
+	}
+
+	.lk-raster td {
+		margin: var(--abstand-1) var(--abstand-2);
+		padding: var(--abstand-2);
+		border-radius: calc(var(--radius) / 2);
+	}
+}
+
+/* Gruppen (F1, F2) */
+
+.lk-seite .lk-lg-hilfe {
+	margin: 0 0 var(--abstand-3);
+	max-width: 40rem;
+}
+
+.lk-gruppenliste {
+	list-style: none;
+	margin: 0 0 var(--abstand-4);
+	padding: 0;
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: var(--abstand-3);
+}
+
+@media (min-width: 48em) {
+	.lk-gruppenliste {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+
+.lk-seite .lk-gruppe {
+	margin: 0;
+}
+
+.lk-gruppe .feld-hilfe {
+	margin: 0 0 var(--abstand-2);
+}
+
+.lk-gruppe .feld {
+	margin-bottom: var(--abstand-2);
+}
+
+.lk-freigabe-stand {
+	margin: 0;
+	font-weight: 700;
+}
+
+.lk-darstellung {
+	margin: 0;
+	color: var(--farbe-text-leise);
+	font-size: var(--groesse-klein);
+}
+
+.lk-seite .lk-knopf-reihe {
+	margin: var(--abstand-3) 0 0;
+	gap: var(--abstand-2);
+}
+
+.lk-warnung {
+	margin: var(--abstand-2) 0 0;
+	padding: var(--abstand-2) var(--abstand-3);
+	background: var(--farbe-hinweis-hell);
+	border-radius: var(--radius);
+}
+
+:root[data-kontrast="hoch"] .lk-warnung {
+	border: var(--rahmen-breite) solid var(--farbe-rahmen);
+}
+
+.lk-fehler {
+	font-weight: 700;
+	margin: var(--abstand-1) 0;
+}
+
+.lk-seite .lk-formular {
+	margin-top: var(--abstand-5);
+}
+
+.lk-formular h3 {
+	margin-top: 0;
+}
+
+/* Vorschläge direkt im Formular, ohne eigenen Rahmen. */
+.lk-vorschlaege {
+	margin: 0 0 var(--abstand-2);
+	padding: 0;
+	border: 0;
+	min-width: 0;
+}
+
+.lk-vorschlaege legend {
+	padding: 0;
+	margin-bottom: var(--abstand-1);
+	font-weight: 700;
+}
+
+.lk-vorschlag-art {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-start;
+	gap: var(--abstand-2);
+	margin-bottom: var(--abstand-2);
+}
+
+.lk-vorschlag-titel {
+	flex: 0 0 4rem;
+	margin: 0;
+	line-height: var(--bedienflaeche);
+	font-size: var(--groesse-klein);
+	font-weight: 700;
+	color: var(--farbe-text-leise);
+}
+
+.lk-chips {
+	flex: 1 1 12rem;
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--abstand-2);
+}
+
+.lk-chip {
+	min-height: var(--bedienflaeche);
+	min-width: var(--bedienflaeche);
+	padding: 0 var(--abstand-3);
+	border: var(--rahmen-breite) solid var(--farbe-rahmen-leise);
+	border-radius: 999px;
+	background: var(--farbe-sand-hell);
+	color: var(--farbe-text);
+	font: inherit;
+	font-weight: 700;
+	cursor: pointer;
+}
+
+:root[data-kontrast="hoch"] .lk-chip {
+	border-color: var(--farbe-rahmen);
+}
+
+.lk-chip:hover {
+	background: var(--farbe-primaer-hell);
+}
+
+.lk-chip:focus-visible {
+	outline: var(--fokus-breite) solid var(--farbe-fokus);
+	outline-offset: 2px;
+}
+
+.lk-chip[aria-pressed="true"] {
+	background: var(--farbe-primaer);
+	border-color: var(--farbe-primaer);
+	color: var(--farbe-auf-primaer);
+}
+
+.lk-namenhinweis,
+.lk-bestaetigen {
+	margin: var(--abstand-3) 0;
+	padding: var(--abstand-3) var(--abstand-4);
+	border-radius: var(--radius);
+	background: var(--farbe-hinweis-hell);
+}
+
+:root[data-kontrast="hoch"] :is(.lk-namenhinweis, .lk-bestaetigen) {
+	border: var(--rahmen-breite) solid var(--farbe-rahmen);
+}
+
+.lk-namenhinweis:focus-visible {
+	outline: var(--fokus-breite) solid var(--farbe-fokus);
+	outline-offset: 2px;
+}
+
+.lk-namenhinweis-titel {
+	margin: 0 0 var(--abstand-1);
+	font-weight: 800;
+}
+
+.lk-namenhinweis p,
+.lk-bestaetigen p {
+	margin-bottom: var(--abstand-2);
+}
+
+.lk-bestaetigen p {
+	font-weight: 700;
+}
+
+.lk-namenhinweis .knopf-reihe,
+.lk-bestaetigen .knopf-reihe {
+	margin-bottom: 0;
+}
+
+/* Auswertung (F4 bis F8) */
+
+.lk-seite .lk-auswahl .eingabe {
+	max-width: 24rem;
+}
+
+/* F4: eine ruhige Fläche, die Bereiche durch feine Linien getrennt. */
+.lk-bereiche {
+	margin: 0 0 var(--abstand-4);
+	padding: 0 var(--abstand-4);
+	background: var(--farbe-flaeche);
+	border: var(--rahmen-breite) solid var(--farbe-rahmen-leise);
+	border-radius: var(--radius);
+}
+
+.lk-bereich {
+	padding: var(--abstand-3) 0;
+}
+
+.lk-bereich + .lk-bereich {
+	border-top: 1px solid var(--farbe-rahmen-leise);
+}
+
+.lk-bereich p {
+	margin-bottom: 0;
+}
+
+.lk-saetze {
+	margin: 0;
+	padding-left: 1.25rem;
+}
+
+.lk-saetze li + li {
+	margin-top: var(--abstand-1);
+}
+
+.lk-bereich .feld-hilfe {
+	margin-top: var(--abstand-2);
+}
+
+/* F5: je Bereich die geltende Stufe */
+.lk-stufen {
+	list-style: none;
+	margin: 0 0 var(--abstand-2);
+	padding: 0;
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: var(--abstand-3);
+}
+
+@media (min-width: 48em) {
+	.lk-stufen {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+
+.lk-seite .lk-stufe {
+	margin: 0;
+}
+
+.lk-stufe-name {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: var(--abstand-1) var(--abstand-2);
+	margin: 0 0 var(--abstand-1);
+}
+
+.lk-stufe-text {
+	margin: 0 0 var(--abstand-3);
+	color: var(--farbe-text-leise);
+	font-size: var(--groesse-klein);
+}
+
+.lk-stufe .lk-erklaerung {
+	margin-bottom: var(--abstand-2);
+}
+
+.lk-seite .lk-stufe-wahl {
+	margin: 0;
+}
+
+.lk-urteil-beobachtet {
+	margin: 0 0 var(--abstand-1);
+	font-weight: 700;
+	font-size: var(--groesse-klein);
+}
+
+.lk-stufe .lk-saetze {
+	font-size: var(--groesse-klein);
+	margin-bottom: var(--abstand-1);
+}
+
+.lk-raster-alle {
+	margin-top: var(--abstand-2);
+}
+
+.lk-taxonomie-titel {
+	margin: 0 0 var(--abstand-1);
+	font-size: var(--groesse-klein);
+	font-weight: 700;
+	color: var(--farbe-text-leise);
+}
+
+.lk-taxonomie {
+	font-size: var(--groesse-klein);
+	color: var(--farbe-text-leise);
+	padding-left: 1.25rem;
+}
+
+.lk-seite .lk-textfeld {
+	max-width: 100%;
+	min-height: 12rem;
+	resize: vertical;
+	line-height: 1.5;
+}
+
+.lk-loeschen {
+	align-items: center;
+}
+
+.lk-loeschen .feld-hilfe {
+	margin: 0;
+	flex: 1 1 14rem;
+}
+
+/* Bildbeiträge */
+
+.lk-bilder {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: var(--abstand-3);
+}
+
+.lk-seite .lk-bild {
+	margin: 0;
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--abstand-4);
+	align-items: flex-start;
+}
+
+.lk-bild-vorschau {
+	display: block;
+	flex: none;
+	width: 8rem;
+	height: 8rem;
+	object-fit: cover;
+	border: var(--rahmen-breite) solid var(--farbe-rahmen-leise);
+	border-radius: var(--radius);
+	background: var(--farbe-sand-hell);
+}
+
+.lk-bild-text {
+	flex: 1 1 12rem;
+	min-width: 0;
+}
+
+.lk-bild-text p {
+	margin-bottom: var(--abstand-1);
+}
+
+.lk-bild-titel {
+	font-weight: 800;
+}
+
+.lk-bild-freigegeben {
+	border-color: var(--farbe-erfolg);
+}
+
+.lk-bild-freigegeben .lk-bild-status {
+	color: var(--farbe-erfolg);
+	font-weight: 700;
+}
+
+.lk-bild-abgelehnt .lk-bild-status {
+	color: var(--farbe-fehler);
+	font-weight: 700;
+}
+
+.lk-bild .knopf-reihe {
+	margin: var(--abstand-2) 0 0;
+}
+
+/* Gruppenbericht (F6): nur im Druck */
+
+.lk-bericht {
+	display: none;
+}
+
+.lk-bericht-kopf {
+	display: grid;
+	gap: var(--abstand-1);
+	margin: 0 0 var(--abstand-4);
+}
+
+.lk-bericht-kopf div {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0 var(--abstand-2);
+}
+
+.lk-bericht-kopf dt {
+	font-weight: 700;
+	min-width: 10rem;
+}
+
+.lk-bericht-kopf dd {
+	margin: 0;
+}
+
+.lk-bericht-entwurf {
+	white-space: pre-wrap;
+	padding: var(--abstand-3);
+	border: 1px dashed #000000;
+}
+
+.lk-bericht-klein {
+	font-size: 0.8125rem;
+}
+
+@media print {
+	body:has(.lk-bericht) .kopf,
+	body:has(.lk-bericht) .fuss,
+	body:has(.lk-bericht) .sprungmarke,
+	body:has(.lk-bericht) .zurueck,
+	body:has(.lk-bericht) #seitentitel,
+	.lk-seite > :not(.lk-bericht) {
+		display: none !important;
+	}
+
+	body:has(.lk-bericht) {
+		background: #ffffff;
+		color: #000000;
+	}
+
+	body:has(.lk-bericht) .inhalt {
+		max-width: none;
+		padding: 0;
+	}
+
+	.lk-bericht {
+		display: block;
+		font-size: 11pt;
+	}
+
+	.lk-bericht h2 {
+		margin-top: 0;
+	}
+
+	.lk-bericht h3 {
+		margin-top: 1.25rem;
+		break-after: avoid;
+	}
+
+	.lk-bericht h4 {
+		break-after: avoid;
+	}
+
+	.lk-bericht tr,
+	.lk-bericht li {
+		break-inside: avoid;
+	}
+
+	.lk-bericht .lk-tabelle {
+		font-size: 10pt;
+		border-color: #000000;
+	}
+
+	.lk-bericht .lk-tabelle th,
+	.lk-bericht .lk-tabelle td {
+		border-bottom-color: #888888;
+	}
+}
+
+/* Breites Raster: die Spalte der Indikatorgruppen nicht Buchstabe für Buchstabe umbrechen. */
+@media (min-width: 48em) {
+	/* Fünf gleich breite Stufenspalten: keine Stufe wirkt durch ihre Breite wichtiger. */
+	.lk-raster {
+		table-layout: fixed;
+	}
+
+	.lk-raster tbody th,
+	.lk-raster thead th:first-child {
+		width: 8.5rem;
+		overflow-wrap: normal;
+		word-break: normal;
+	}
+}

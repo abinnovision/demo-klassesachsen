@@ -1,0 +1,86 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "quest.schema.json",
+  "title": "Quest-Inhalt klasseSachsen Demonstrator",
+  "type": "object",
+  "required": ["id", "version", "ort", "stationen", "items", "quellen"],
+  "$defs": {
+    "text": {
+      "type": "object",
+      "required": ["standard", "einfach"],
+      "properties": { "standard": { "type": "string", "minLength": 1 }, "einfach": { "type": "string", "minLength": 1 } },
+      "additionalProperties": false
+    },
+    "stationBasis": {
+      "type": "object",
+      "required": ["nr", "typ", "titel", "anleitung", "config", "item"],
+      "properties": {
+        "nr": { "type": "integer", "minimum": 1 },
+        "typ": { "enum": ["puzzle", "schaetzfrage", "dilemma"] },
+        "titel": { "$ref": "#/$defs/text" },
+        "anleitung": { "$ref": "#/$defs/text" },
+        "config": { "type": "object" },
+        "item": { "type": "string" },
+        "pruefen": { "type": "boolean" }
+      }
+    }
+  },
+  "properties": {
+    "id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+    "version": { "type": "string" },
+    "hinweis": { "type": "string" },
+    "ort": {
+      "type": "object",
+      "required": ["name", "koordinaten", "kurzinfo", "qr_code", "klassenzimmer"],
+      "properties": {
+        "name": { "$ref": "#/$defs/text" },
+        "koordinaten": { "type": "object", "required": ["lat", "lon"], "properties": { "lat": { "type": "number" }, "lon": { "type": "number" } } },
+        "kurzinfo": { "$ref": "#/$defs/text" },
+        "qr_code": { "type": "string" },
+        "klassenzimmer": { "$ref": "#/$defs/text" },
+        "pruefen": { "type": "boolean" }
+      }
+    },
+    "stationen": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "allOf": [
+          { "$ref": "#/$defs/stationBasis" },
+          {
+            "if": { "properties": { "typ": { "const": "puzzle" } } },
+            "then": { "properties": { "config": { "required": ["karten", "richtig", "start"], "properties": {
+              "karten": { "type": "array", "minItems": 3, "items": { "type": "object", "required": ["id", "text"], "properties": { "id": { "type": "string" }, "jahr": { "type": "string" }, "text": { "$ref": "#/$defs/text" } } } },
+              "richtig": { "type": "array", "items": { "type": "string" } },
+              "start": { "type": "array", "items": { "type": "string" } } } } } }
+          },
+          {
+            "if": { "properties": { "typ": { "const": "schaetzfrage" } } },
+            "then": { "properties": { "config": { "required": ["frage", "min", "max", "schritt", "start", "loesung", "stufen", "erklaerung"], "properties": {
+              "frage": { "$ref": "#/$defs/text" },
+              "min": { "type": "number" }, "max": { "type": "number" }, "schritt": { "type": "number" }, "start": { "type": "number" }, "loesung": { "type": "number" },
+              "einheit": { "type": "string" },
+              "stufen": { "type": "object", "required": ["ganz_nah", "nah_dran"], "properties": { "ganz_nah": { "type": "number" }, "nah_dran": { "type": "number" } } },
+              "erklaerung": { "$ref": "#/$defs/text" } } } } }
+          },
+          {
+            "if": { "properties": { "typ": { "const": "dilemma" } } },
+            "then": { "properties": { "config": { "required": ["lage", "optionen", "gegenposition", "nachdenkfrage"], "properties": {
+              "lage": { "$ref": "#/$defs/text" },
+              "optionen": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "object", "required": ["id", "text", "folge"], "properties": { "id": { "type": "string" }, "text": { "$ref": "#/$defs/text" }, "folge": { "$ref": "#/$defs/text" } } } },
+              "gegenposition": { "$ref": "#/$defs/text" },
+              "nachdenkfrage": { "$ref": "#/$defs/text" } } } } }
+          }
+        ]
+      }
+    },
+    "items": {
+      "type": "array",
+      "items": { "type": "object", "required": ["id", "name", "satz"], "properties": { "id": { "type": "string" }, "name": { "$ref": "#/$defs/text" }, "satz": { "$ref": "#/$defs/text" } } }
+    },
+    "quellen": {
+      "type": "array",
+      "items": { "type": "object", "required": ["titel", "url", "abgerufen"], "properties": { "titel": { "type": "string" }, "url": { "type": "string" }, "abgerufen": { "type": "string" }, "belegt": { "type": "string" } } }
+    }
+  }
+}

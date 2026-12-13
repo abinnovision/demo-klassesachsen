@@ -1,0 +1,74 @@
+name: CI
+
+# Pull requests run against any base branch, so stacked PRs are checked too; pushes only on main.
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+## If Merge Group is enabled
+#  merge_group:
+#    types:
+#      - checks_requested
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}-${{ github.event.pull_request.number || github.event.merge_group.id || 'main' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' || github.event_name == 'merge_group' }}
+
+permissions: {}
+
+jobs:
+  ci:
+    name: CI
+    uses: abinnovision/actions/.github/workflows/workflow.yaml@app-stack-v2
+    permissions:
+      contents: read
+      packages: read
+      actions: write
+      id-token: write
+    with:
+      test-types: "unit"
+      # Unit tests run in their own job, in parallel with the check job.
+      run-unit-tests-in-build: false
+
+  # Playwright needs browsers, which the app-stack test jobs do not install.
+  e2e:
+    name: E2E
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+      - uses: abinnovision/actions@setup-tools-v2
+      - run: yarn install --immutable
+      - run: yarn workspace @internal/app-web playwright install --with-deps chromium webkit
+      - run: yarn workspace @internal/app-web e2e
+      - run: yarn workspace @internal/app-web sbom
+      - uses: actions/upload-artifact@v7
+        with:
+          name: sbom
+          path: apps/web/sbom.json
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: playwright-report
+          path: apps/web/playwright-report/
+
+  publish-oci:
+    name: Publish OCI
+    needs: [ci, e2e]
+    uses: abinnovision/actions/.github/workflows/workflow.yaml@publish-oci-v2
+    permissions:
+      contents: read
+      id-token: write
+      packages: write
+      actions: write
+    with:
+      releases: ${{ needs.ci.outputs.releases }}
+      image: app-{id}
+      registry: ${{ vars.FOUNDRY_REGISTRY_DOCKER }}
+      gcp-workload-identity-provider: ${{ vars.FOUNDRY_WIF_PROVIDER }}
+      # Format: unit-id,type,target-repo,application[,image-name]
+      gitops-routes: |
+        klassesachsen-demonstrator,release,demo-klassesachsen-gitops,production

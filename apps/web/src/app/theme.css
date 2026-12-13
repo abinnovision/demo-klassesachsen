@@ -1,0 +1,642 @@
+/*
+  Globales Design des Demonstrators: eine eigene, warme Spielwelt (Elbe, Sandstein, Dächer).
+  Eigene Farben, keine Markenfarben der Auftraggeberin. Gestaltungsregeln: docs/GESTALTUNG.md.
+  Kontraste gegen --farbe-hintergrund #fff8ec (gegen Weiß jeweils etwas höher):
+  Text 14,9:1 · leiser Text 7,3:1 · Primär (Elbe) 6,6:1 · Akzent (Dach) 5,4:1 · Rahmen 4,9:1 ·
+  Erfolg 5,8:1 · Fehler 6,6:1 · Weiß auf Primär 6,9:1 · Weiß auf Akzent 5,7:1.
+  Modus hoher Kontrast: data-kontrast="hoch" am <html>.
+*/
+
+@import "./schriften.css";
+
+:root {
+	--farbe-hintergrund: #fff8ec;
+	--farbe-flaeche: #ffffff;
+	--farbe-text: #2a211b;
+	--farbe-text-leise: #5e5048;
+	--farbe-primaer: #1b5e8c;
+	--farbe-primaer-dunkel: #134a6f;
+	--farbe-auf-primaer: #ffffff;
+	--farbe-primaer-hell: #e3f0f8;
+	--farbe-akzent: #b4401c;
+	--farbe-akzent-hell: #fde3d3;
+	--farbe-sand: #f2dfb8;
+	--farbe-sand-hell: #faf0dc;
+	--farbe-wald: #3c7a47;
+	--farbe-wald-hell: #e2f0df;
+	--farbe-rahmen: #7a6a5c;
+	--farbe-rahmen-leise: #e6d8c3;
+	--farbe-erfolg: #23703a;
+	--farbe-erfolg-hell: #e2f2e5;
+	--farbe-fehler: #a82a1c;
+	--farbe-fehler-hell: #fbe7e3;
+	--farbe-hinweis-hell: #fff0c9;
+	--farbe-fokus: #134a6f;
+	--farbe-linie: #2a211b; /* Umrisslinie der Illustrationen */
+	--fokus-breite: 3px;
+	--rahmen-breite: 2px;
+	--schatten:
+		0 0.125rem 0 rgb(42 33 27 / 0.12), 0 0.5rem 1.5rem rgb(42 33 27 / 0.08);
+	--schatten-knopf: 0 0.1875rem 0 var(--farbe-primaer-dunkel);
+
+	--schrift:
+		"Nunito Variable", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+	--schrift-titel: "Fredoka Variable", "Nunito Variable", system-ui, sans-serif;
+	--groesse-klein: 0.9375rem;
+	--groesse-normal: 1.0625rem;
+	--groesse-h1: 2rem;
+	--groesse-h2: 1.375rem;
+	--abstand-1: 0.25rem;
+	--abstand-2: 0.5rem;
+	--abstand-3: 0.75rem;
+	--abstand-4: 1rem;
+	--abstand-5: 1.5rem;
+	--abstand-6: 2rem;
+	--radius: 0.875rem;
+	--radius-gross: 1.5rem;
+	--bedienflaeche: 2.75rem; /* 44 px bei Standardschrift */
+	--breite-inhalt: 42rem;
+	--dauer: 180ms;
+
+	color-scheme: light;
+}
+
+/*
+  Darstellung "forschen" (Klasse 6 bis 8): sachlicher. Gleiche Farben, ruhigere Formen,
+  Überschriften in der Textschrift. Einzelne Bereiche ergänzen eigene Regeln mit
+  :root[data-alter='forschen'] in ihren CSS-Dateien.
+*/
+:root[data-alter="forschen"] {
+	--schrift-titel: "Nunito Variable", system-ui, sans-serif;
+	--radius: 0.5rem;
+	--radius-gross: 0.75rem;
+}
+
+:root[data-alter="forschen"] h1,
+:root[data-alter="forschen"] h2,
+:root[data-alter="forschen"] h3 {
+	font-weight: 800;
+	letter-spacing: 0;
+}
+
+:root[data-alter="forschen"] .knopf {
+	border-radius: var(--radius);
+}
+
+:root[data-kontrast="hoch"] {
+	--farbe-hintergrund: #ffffff;
+	--farbe-flaeche: #ffffff;
+	--farbe-text: #000000;
+	--farbe-text-leise: #000000;
+	--farbe-primaer: #000000;
+	--farbe-primaer-dunkel: #000000;
+	--farbe-auf-primaer: #ffffff;
+	--farbe-primaer-hell: #ffffff;
+	--farbe-rahmen: #000000;
+	--farbe-rahmen-leise: #000000;
+	--farbe-erfolg: #005a1e;
+	--farbe-erfolg-hell: #ffffff;
+	--farbe-fehler: #9e0000;
+	--farbe-fehler-hell: #ffffff;
+	--farbe-hinweis-hell: #ffffff;
+	--farbe-fokus: #000000;
+	--farbe-akzent: #000000;
+	--farbe-akzent-hell: #ffffff;
+	--farbe-sand: #ffffff;
+	--farbe-sand-hell: #ffffff;
+	--farbe-wald: #000000;
+	--farbe-wald-hell: #ffffff;
+	--farbe-linie: #000000;
+	--fokus-breite: 4px;
+	--rahmen-breite: 3px;
+	--schatten: none;
+	--schatten-knopf: none;
+}
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+
+html {
+	font-size: 100%; /* folgt der Schriftgröße des Browsers */
+	-webkit-text-size-adjust: 100%;
+	text-size-adjust: 100%;
+}
+
+body {
+	margin: 0;
+	background: var(--farbe-hintergrund);
+	color: var(--farbe-text);
+	font-family: var(--schrift);
+	font-size: var(--groesse-normal);
+	line-height: 1.55;
+	overflow-wrap: anywhere; /* zu lange Wörter brechen um, auch ohne Silbentrennung (z. B. WebKit unter Linux) */
+}
+
+h1,
+h2,
+h3 {
+	font-family: var(--schrift-titel);
+	font-weight: 600;
+	letter-spacing: 0.005em;
+	line-height: 1.25;
+	hyphens: manual; /* keine Silbentrennung: erschwert Leseschwachen das Lesen; zu lange Wörter brechen über overflow-wrap um */
+	margin: 0 0 var(--abstand-4);
+}
+
+h1 {
+	font-size: var(--groesse-h1);
+}
+
+h2 {
+	font-size: var(--groesse-h2);
+	margin-top: var(--abstand-6);
+}
+
+/*
+  Keine einzelnen Wörter allein in der letzten Zeile: Überschriften ausgewogen, Absätze "pretty".
+  Bewusst die Langform text-wrap-style: Sie lässt white-space/nowrap unangetastet. Browser ohne
+  Unterstützung ignorieren die Angabe und brechen wie bisher um (kein Schaden).
+*/
+h1,
+h2,
+h3,
+h4,
+legend,
+summary {
+	text-wrap-style: balance;
+}
+
+p,
+li,
+dd,
+figcaption,
+label {
+	text-wrap-style: pretty;
+}
+
+h1:focus {
+	outline: none;
+}
+
+/* Die Überschrift bekommt beim Seitenwechsel den Fokus (für Vorleseprogramme). Sichtbar, aber ruhig,
+   damit er nicht wie ein Fehler wirkt; im hohen Kontrast kräftig. */
+h1:focus-visible {
+	outline: 2px dashed var(--farbe-fokus);
+	outline-offset: 6px;
+	border-radius: 2px;
+}
+
+:root[data-kontrast="hoch"] h1:focus-visible {
+	outline: var(--fokus-breite) solid var(--farbe-fokus);
+}
+
+p,
+ul,
+ol {
+	margin: 0 0 var(--abstand-4);
+}
+
+a {
+	color: var(--farbe-primaer);
+	text-decoration-thickness: 0.08em;
+	text-underline-offset: 0.15em;
+}
+
+a:hover {
+	color: var(--farbe-primaer-dunkel);
+	text-decoration-thickness: 0.15em;
+}
+
+:focus-visible {
+	outline: var(--fokus-breite) solid var(--farbe-fokus);
+	outline-offset: 2px;
+}
+
+img,
+svg {
+	max-width: 100%;
+	height: auto;
+}
+
+/* Hilfsklassen */
+
+[hidden] {
+	display: none !important;
+}
+
+.visuell-versteckt {
+	position: absolute !important;
+	width: 1px;
+	height: 1px;
+	padding: 0;
+	margin: -1px;
+	overflow: hidden;
+	clip: rect(0 0 0 0);
+	white-space: nowrap;
+	border: 0;
+}
+
+.sprungmarke {
+	position: absolute;
+	left: var(--abstand-2);
+	top: -10rem;
+	z-index: 10;
+	padding: var(--abstand-3) var(--abstand-4);
+	background: var(--farbe-primaer);
+	color: var(--farbe-auf-primaer);
+	border-radius: var(--radius);
+	font-weight: 700;
+}
+
+.sprungmarke:focus {
+	top: var(--abstand-2);
+	color: var(--farbe-auf-primaer);
+}
+
+/* Rahmen der Seite */
+
+.seite {
+	min-height: 100vh;
+	display: flex;
+	flex-direction: column;
+}
+
+.kopf {
+	background: var(--farbe-flaeche);
+	border-bottom: var(--rahmen-breite) solid var(--farbe-rahmen-leise);
+}
+
+.kopf-innen,
+.inhalt,
+.fuss-innen {
+	width: 100%;
+	max-width: var(--breite-inhalt);
+	margin: 0 auto;
+	padding: 0 var(--abstand-4);
+}
+
+.kopf-zeile {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--abstand-2) var(--abstand-4);
+	padding: var(--abstand-3) 0;
+}
+
+.marke {
+	font-weight: 800;
+	font-size: 1.0625rem;
+	color: var(--farbe-text);
+	text-decoration: none;
+	display: inline-flex;
+	align-items: center;
+	gap: var(--abstand-2);
+	min-height: var(--bedienflaeche);
+}
+
+.marke svg {
+	width: 1.75rem;
+	height: 1.75rem;
+	flex: none;
+}
+
+.fortschritt {
+	margin: 0;
+	padding-bottom: var(--abstand-2);
+	font-size: var(--groesse-klein);
+	color: var(--farbe-text-leise);
+}
+
+.navigation ul {
+	list-style: none;
+	margin: 0;
+	padding: 0 0 var(--abstand-2);
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--abstand-1) var(--abstand-2);
+}
+
+.navigation a {
+	display: inline-flex;
+	align-items: center;
+	min-height: var(--bedienflaeche);
+	padding: 0 var(--abstand-3);
+	border-radius: var(--radius);
+	font-weight: 600;
+}
+
+.navigation a[aria-current="page"] {
+	background: var(--farbe-primaer-hell);
+	text-decoration-thickness: 0.2em;
+}
+
+:root[data-kontrast="hoch"] .navigation a[aria-current="page"] {
+	outline: var(--rahmen-breite) solid var(--farbe-rahmen);
+}
+
+.einstellungen-panel {
+	flex-basis: 100%;
+	margin: 0;
+	padding: var(--abstand-4);
+	background: var(--farbe-flaeche);
+	border: var(--rahmen-breite) solid var(--farbe-rahmen);
+	border-radius: var(--radius);
+}
+
+.inhalt {
+	flex: 1;
+	padding-top: var(--abstand-5);
+	padding-bottom: var(--abstand-6);
+}
+
+.inhalt:focus {
+	outline: none;
+}
+
+.zurueck {
+	display: inline-flex;
+	align-items: center;
+	min-height: var(--bedienflaeche);
+	margin-bottom: var(--abstand-3);
+	font-weight: 600;
+}
+
+.fuss {
+	border-top: var(--rahmen-breite) solid var(--farbe-rahmen-leise);
+	background: var(--farbe-flaeche);
+	font-size: var(--groesse-klein);
+	color: var(--farbe-text-leise);
+}
+
+.fuss-innen {
+	padding-top: var(--abstand-4);
+	padding-bottom: var(--abstand-5);
+}
+
+.fuss p {
+	margin-bottom: var(--abstand-2);
+}
+
+.fuss ul {
+	list-style: none;
+	padding: 0;
+	margin: 0;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0 var(--abstand-4);
+}
+
+.fuss a {
+	display: inline-flex;
+	align-items: center;
+	min-height: var(--bedienflaeche);
+}
+
+/* Bedienelemente */
+
+.knopf {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: var(--abstand-2);
+	min-height: var(--bedienflaeche);
+	min-width: var(--bedienflaeche);
+	padding: var(--abstand-2) var(--abstand-4);
+	border: var(--rahmen-breite) solid var(--farbe-primaer);
+	border-radius: 999px;
+	background: var(--farbe-flaeche);
+	color: var(--farbe-primaer);
+	box-shadow: var(--schatten-knopf);
+	font: inherit;
+	font-weight: 800;
+	line-height: 1.25;
+	text-align: center;
+	text-decoration: none;
+	cursor: pointer;
+	transition:
+		background-color var(--dauer),
+		color var(--dauer),
+		transform var(--dauer),
+		box-shadow var(--dauer);
+}
+
+.knopf:active {
+	transform: translateY(0.125rem);
+	box-shadow: none;
+}
+
+.knopf:hover {
+	background: var(--farbe-primaer-hell);
+	color: var(--farbe-primaer-dunkel);
+}
+
+.knopf-primaer {
+	background: var(--farbe-primaer);
+	color: var(--farbe-auf-primaer);
+}
+
+.knopf-primaer:hover {
+	background: var(--farbe-primaer-dunkel);
+	color: var(--farbe-auf-primaer);
+}
+
+/* Wichtigster Schritt einer Seite (z. B. "Los geht's"): warme Akzentfarbe. */
+.knopf-akzent {
+	border-color: var(--farbe-akzent);
+	background: var(--farbe-akzent);
+	color: #ffffff;
+	box-shadow: 0 0.1875rem 0 #7e2a10;
+}
+
+.knopf-akzent:hover {
+	background: #9a3514;
+	color: #ffffff;
+}
+
+:root[data-kontrast="hoch"] .knopf-akzent {
+	border-color: #000000;
+	background: #000000;
+	box-shadow: none;
+}
+
+.knopf-gross {
+	min-height: 3.25rem;
+	padding: var(--abstand-3) var(--abstand-5);
+	font-size: 1.125rem;
+}
+
+.knopf:disabled,
+.knopf[aria-disabled="true"] {
+	cursor: not-allowed;
+	opacity: 0.6;
+}
+
+.knopf-reihe {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--abstand-3);
+	margin: var(--abstand-4) 0;
+}
+
+.feld {
+	margin: 0 0 var(--abstand-4);
+}
+
+.feld label {
+	display: block;
+	font-weight: 700;
+	margin-bottom: var(--abstand-1);
+}
+
+.feld-hilfe {
+	display: block;
+	color: var(--farbe-text-leise);
+	font-size: var(--groesse-klein);
+	margin-top: var(--abstand-1);
+}
+
+.eingabe {
+	width: 100%;
+	max-width: 24rem;
+	min-height: var(--bedienflaeche);
+	padding: var(--abstand-2) var(--abstand-3);
+	border: var(--rahmen-breite) solid var(--farbe-rahmen);
+	border-radius: var(--radius);
+	background: var(--farbe-flaeche);
+	color: var(--farbe-text);
+	font: inherit;
+}
+
+.feld-zeile {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--abstand-2);
+	align-items: center;
+}
+
+fieldset.gruppe {
+	margin: 0 0 var(--abstand-4);
+	padding: var(--abstand-3) var(--abstand-4) var(--abstand-2);
+	border: var(--rahmen-breite) solid var(--farbe-rahmen-leise);
+	border-radius: var(--radius);
+}
+
+.einstellungen-panel fieldset.gruppe {
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+
+fieldset.gruppe legend {
+	font-weight: 700;
+	padding: 0 var(--abstand-1);
+}
+
+.schalter {
+	display: grid;
+	grid-template-columns: auto 1fr;
+	gap: 0 var(--abstand-3);
+	align-items: start;
+	padding: var(--abstand-2) 0;
+}
+
+.schalter input {
+	width: 1.5rem;
+	height: 1.5rem;
+	margin: 0.6rem 0 0;
+	accent-color: var(--farbe-primaer);
+}
+
+.schalter label {
+	display: flex;
+	align-items: center;
+	min-height: var(--bedienflaeche);
+	font-weight: 700;
+	cursor: pointer;
+}
+
+.schalter .feld-hilfe {
+	grid-column: 2;
+	margin-top: 0;
+}
+
+/* Textbausteine */
+
+.hinweis {
+	padding: var(--abstand-3) var(--abstand-4);
+	border: 1px solid color-mix(in srgb, var(--farbe-primaer) 35%, transparent);
+	background: var(--farbe-primaer-hell);
+	border-radius: var(--radius);
+	margin: 0 0 var(--abstand-4);
+}
+
+:root[data-kontrast="hoch"] .hinweis {
+	border: var(--rahmen-breite) solid var(--farbe-rahmen);
+}
+
+.kennzeichnung {
+	padding: var(--abstand-3) var(--abstand-4);
+	border: var(--rahmen-breite) dashed var(--farbe-rahmen);
+	background: var(--farbe-hinweis-hell);
+	border-radius: var(--radius);
+	font-weight: 600;
+	margin: 0 0 var(--abstand-5);
+}
+
+.textblock {
+	margin: 0 0 var(--abstand-4);
+}
+
+.textblock > p:last-child {
+	margin-bottom: 0;
+}
+
+.kasten {
+	padding: var(--abstand-4);
+	background: var(--farbe-flaeche);
+	border: var(--rahmen-breite) solid var(--farbe-rahmen-leise);
+	border-radius: var(--radius);
+	margin: 0 0 var(--abstand-4);
+}
+
+.erfolg {
+	color: var(--farbe-erfolg);
+}
+
+.fehler {
+	color: var(--farbe-fehler);
+}
+
+.offline-hinweis {
+	margin: 0 0 var(--abstand-2);
+	padding: var(--abstand-2) var(--abstand-3);
+	background: var(--farbe-hinweis-hell);
+	border: var(--rahmen-breite) solid var(--farbe-rahmen);
+	border-radius: var(--radius);
+	font-size: var(--groesse-klein);
+	font-weight: 600;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	*,
+	*::before,
+	*::after {
+		animation-duration: 0.01ms !important;
+		animation-iteration-count: 1 !important;
+		transition-duration: 0.01ms !important;
+		scroll-behavior: auto !important;
+	}
+}
+
+@media (forced-colors: active) {
+	.knopf,
+	.eingabe,
+	.kennzeichnung,
+	.einstellungen-panel {
+		border-color: CanvasText;
+	}
+}
