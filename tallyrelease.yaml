@@ -1,0 +1,36 @@
+# yaml-language-server: $schema=https://cdn.jsdelivr.net/npm/@tallyrelease/cli@0/dist/tallyrelease.schema.json
+plugins:
+  node: {}
+
+# Prereleases on main go to the beta channel.
+branches:
+  - name: main
+    line: default
+    channels:
+      build: beta
+
+defaults:
+  tagFormat: v{version}
+
+# The fixed id keeps the image name app-klassesachsen-demonstrator.
+units:
+  apps/web: { id: klassesachsen-demonstrator, release: true, tags: [source] }
+
+# Changes here rebuild the unit (added to the node plugin defaults:
+# yarn.lock, .yarnrc.yml, root package.json, tsconfig*.json, turbo.json).
+globalInputs:
+  - .config/mise.toml
+
+ignore:
+  - "*.md"
+  - docs/**
+  - scripts/pruefen.sh
+  - screenshots/**
+  - .github/**
+  - .claude/**
+  - .idea/**
+  - .vscode/**
+  - .config/hk.pkl
+  - .editorconfig
+  - .gitattributes
+  - .ignore

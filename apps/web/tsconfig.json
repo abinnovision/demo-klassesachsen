@@ -1,0 +1,15 @@
+{
+	"extends": ["@internal/tsconfig/tsconfig.base.json"],
+	"compilerOptions": {
+		"module": "esnext",
+		"moduleResolution": "bundler",
+		"allowImportingTsExtensions": true,
+		"moduleDetection": "force",
+		"resolveJsonModule": true,
+		"verbatimModuleSyntax": true,
+		"types": ["vite/client", "node"],
+		"jsx": "react-jsx"
+	},
+	"include": ["src/**/*", "tests/**/*", "scripts/**/*", "*.ts"],
+	"exclude": ["node_modules", "dist"]
+}

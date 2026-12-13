@@ -1,0 +1,30 @@
+/* Vorlesen (W6). Nutzt die Knopf-Klassen aus src/app/theme.css. */
+
+.vorlesen {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--abstand-2);
+	margin: var(--abstand-2) 0 0;
+}
+
+.vorlesen-knopf {
+	padding: var(--abstand-1) var(--abstand-3);
+	font-size: var(--groesse-klein);
+}
+
+.vorlesen[data-zustand="spricht"] .vorlesen-knopf:first-child,
+.vorlesen[data-zustand="pausiert"] .vorlesen-knopf:first-child {
+	background: var(--farbe-primaer-hell);
+}
+
+.vorlesen-symbol {
+	width: 1.25em;
+	height: 1.25em;
+	flex: none;
+}
+
+.vorlesen-hinweis {
+	margin: var(--abstand-2) 0 0;
+	font-size: var(--groesse-klein);
+	color: var(--farbe-text-leise);
+}

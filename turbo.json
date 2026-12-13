@@ -1,0 +1,90 @@
+{
+	"$schema": "https://turbo.build/schema.json",
+	"ui": "stream",
+	"noUpdateNotifier": true,
+	"agentGuidance": false,
+	"tasks": {
+		"start:dev": {
+			"dependsOn": ["generate"],
+			"persistent": true,
+			"interruptible": true,
+			"cache": false
+		},
+		"setup": {
+			"cache": false
+		},
+		"setup:seed": {
+			"dependsOn": ["setup"],
+			"cache": false
+		},
+		"fix": {
+			"dependsOn": ["format:fix", "lint:fix", "sort:fix"]
+		},
+		"check": {
+			"dependsOn": ["format:check", "lint:check", "sort:check", "typecheck"]
+		},
+		"format:fix": {},
+		"format:check": {},
+		"lint:fix": {
+			"dependsOn": ["^build", "generate"]
+		},
+		"lint:check": {
+			"dependsOn": ["^build", "generate"]
+		},
+		"sort:fix": {},
+		"sort:check": {},
+		"build": {
+			"inputs": ["src/**/*", "!src/**/*.gen.ts", "!src/**/*.generated.ts"],
+			"outputs": ["dist/**/*"],
+			"dependsOn": ["generate"],
+			"env": ["BUILD_VERSION", "BUILD_COMMIT"]
+		},
+		"generate": {
+			"inputs": [
+				"src/**",
+				"!src/**/*.gen.ts",
+				"!src/**/*.generated.ts",
+				".env.example"
+			],
+			"outputs": ["gen/**", "src/**/*.generated.ts", "src/**/*.gen.ts"],
+			"dependsOn": ["^build"]
+		},
+		"typecheck": {
+			"dependsOn": ["^build", "generate"],
+			"inputs": [
+				"src/**/*",
+				"test/**/*",
+				"!src/**/*.gen.ts",
+				"!src/**/*.generated.ts"
+			]
+		},
+		"test-unit": {
+			"dependsOn": ["^build", "generate"],
+			"inputs": [
+				"src/**/*",
+				"test/**/*",
+				"vitest.config.ts",
+				"!src/**/*.gen.ts",
+				"!src/**/*.generated.ts"
+			]
+		},
+		"test-integration": {
+			"dependsOn": ["^build", "generate"],
+			"inputs": [
+				"src/**/*",
+				"test/**/*",
+				"!src/**/*.gen.ts",
+				"!src/**/*.generated.ts"
+			]
+		},
+		"test-e2e": {
+			"dependsOn": ["^build", "generate"],
+			"inputs": [
+				"src/**/*",
+				"test/**/*",
+				"!src/**/*.gen.ts",
+				"!src/**/*.generated.ts"
+			]
+		}
+	}
+}

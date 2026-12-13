@@ -1,0 +1,538 @@
+/* Schätzfrage. Nutzt die Variablen aus src/app/theme.css.
+   Der Regler bleibt ein natives input type=range; Zeitstrahl und Burg-Knopf sind nur Gestaltung per CSS. */
+
+.schaetzfrage {
+	/* Burg als Reglerknopf (eigene Grafik, CC BY-SA 4.0). Zweite Fassung für den hohen Kontrast. */
+	--burg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cg stroke='%232a211b' stroke-width='2.5' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M24 6V1.5' fill='none'/%3E%3Cpath d='M24 1.5h5.5l-1.6 1.7 1.6 1.8H24z' fill='%231b5e8c' stroke-width='1.5'/%3E%3Cpath d='M4 45V17h3v3h3v-3h3v3h3v25z' fill='%23f2dfb8'/%3E%3Cpath d='M32 45V20h3v-3h3v3h3v-3h3v28z' fill='%23f2dfb8'/%3E%3Cpath d='M16 45V18h16v27z' fill='%23faf0dc'/%3E%3Cpath d='M13.5 19.5L24 6l10.5 13.5z' fill='%23b4401c'/%3E%3Cpath d='M20.5 45v-6.5a3.5 3.5 0 0 1 7 0V45z' fill='%237a4b26'/%3E%3Cpath d='M22.6 25h2.8v4.5h-2.8z' fill='%232a211b' stroke-width='1'/%3E%3C/g%3E%3C/svg%3E");
+	--burg-kontrast: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cg stroke='%23000' stroke-width='2.5' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M24 6V1.5' fill='none'/%3E%3Cpath d='M24 1.5h5.5l-1.6 1.7 1.6 1.8H24z' fill='%23000' stroke-width='1.5'/%3E%3Cpath d='M4 45V17h3v3h3v-3h3v3h3v25z' fill='%23fff'/%3E%3Cpath d='M32 45V20h3v-3h3v3h3v-3h3v28z' fill='%23fff'/%3E%3Cpath d='M16 45V18h16v27z' fill='%23fff'/%3E%3Cpath d='M13.5 19.5L24 6l10.5 13.5z' fill='%23000'/%3E%3Cpath d='M20.5 45v-6.5a3.5 3.5 0 0 1 7 0V45z' fill='%23000'/%3E%3Cpath d='M22.6 25h2.8v4.5h-2.8z' fill='%23000' stroke-width='1'/%3E%3C/g%3E%3C/svg%3E");
+	--knopf-groesse: 3rem;
+	--strahl-hoehe: 0.875rem;
+}
+
+:root[data-kontrast="hoch"] .schaetzfrage {
+	--burg: var(--burg-kontrast);
+}
+
+/* Die Frage als Karte; die Frage selbst ist die Überschrift */
+.schaetzfrage-fragekarte {
+	align-items: flex-start;
+	margin: 0 0 var(--abstand-3);
+	padding: var(--abstand-3) var(--abstand-4);
+	background: var(--farbe-flaeche);
+	border: var(--rahmen-breite) solid var(--farbe-linie);
+	border-radius: var(--radius-gross);
+	box-shadow: var(--schatten);
+}
+
+/* Frage links, "Hilfe" rechts daneben; bei wenig Platz rutscht die Hilfe unter die Frage. */
+.schaetzfrage-fragekarte > .textblock {
+	flex: 1 1 12rem;
+	margin: 0;
+}
+
+.schaetzfrage-frage {
+	margin: 0;
+	font-family: var(--schrift-titel);
+	font-size: 1.375rem;
+	font-weight: 600;
+	line-height: 1.3;
+}
+
+.schaetzfrage .erzaehler {
+	margin: var(--abstand-4) 0;
+}
+
+.schaetzfrage-form {
+	margin: 0 0 var(--abstand-4);
+}
+
+/* Eingabebereich: Beschriftung und Zahlenfeld nebeneinander, darunter der Zeitstrahl */
+.schaetzfrage-feld {
+	padding: var(--abstand-4);
+	background: var(--farbe-sand-hell);
+	border: var(--rahmen-breite) solid var(--farbe-linie);
+	border-radius: var(--radius-gross);
+}
+
+.schaetzfrage-kopf {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--abstand-2) var(--abstand-3);
+}
+
+.schaetzfrage-kopf label {
+	margin: 0;
+	font-family: var(--schrift-titel);
+	font-size: 1.25rem;
+	font-weight: 600;
+}
+
+.schaetzfrage-zahl-rahmen {
+	display: flex;
+	align-items: center;
+	gap: var(--abstand-2);
+}
+
+.eingabe.schaetzfrage-zahl {
+	width: 7.5rem;
+	max-width: 100%;
+	border-color: var(--farbe-linie);
+	font-family: var(--schrift-titel);
+	font-size: 1.5rem;
+	font-weight: 600;
+	text-align: center;
+}
+
+.schaetzfrage-zeitstrahl {
+	--rand: calc(var(--knopf-groesse) / 2);
+	margin: var(--abstand-3) 0 0;
+}
+
+/* Der Regler: native Bedienung, eigene Optik */
+.schaetzfrage-regler {
+	-webkit-appearance: none;
+	appearance: none;
+	display: block;
+	width: 100%;
+	height: 3.75rem;
+	margin: 0;
+	padding: 0;
+	background: transparent;
+	cursor: pointer;
+	touch-action: pan-y;
+}
+
+.schaetzfrage-regler::-webkit-slider-runnable-track {
+	height: var(--strahl-hoehe);
+	background: var(--farbe-flaeche);
+	border: var(--rahmen-breite) solid var(--farbe-linie);
+	border-radius: 999px;
+}
+
+.schaetzfrage-regler::-moz-range-track {
+	height: var(--strahl-hoehe);
+	background: var(--farbe-flaeche);
+	border: var(--rahmen-breite) solid var(--farbe-linie);
+	border-radius: 999px;
+}
+
+.schaetzfrage-regler::-webkit-slider-thumb {
+	-webkit-appearance: none;
+	appearance: none;
+	width: var(--knopf-groesse);
+	height: var(--knopf-groesse);
+	margin-top: calc(
+		(var(--strahl-hoehe) - var(--knopf-groesse)) / 2 - var(--rahmen-breite)
+	);
+	border: 0;
+	border-radius: 0;
+	background: var(--burg) center / contain no-repeat;
+	filter: drop-shadow(0 0.125rem 0 rgb(42 33 27 / 0.12));
+}
+
+.schaetzfrage-regler::-moz-range-thumb {
+	width: var(--knopf-groesse);
+	height: var(--knopf-groesse);
+	border: 0;
+	border-radius: 0;
+	background: var(--burg) center / contain no-repeat;
+}
+
+.schaetzfrage-regler:focus-visible {
+	outline-offset: 4px;
+	border-radius: var(--radius);
+}
+
+/* Marken unter dem Strahl, an derselben Stelle wie die Werte auf dem Regler */
+.schaetzfrage-marken {
+	position: relative;
+	height: 2rem;
+	margin: 0;
+}
+
+.schaetzfrage-marke,
+.schaetzfrage-strich {
+	position: absolute;
+	top: 0;
+	left: calc(var(--rand) + (100% - 2 * var(--rand)) * var(--p));
+}
+
+.schaetzfrage-strich {
+	width: 3px;
+	height: 0.5rem;
+	margin-left: -1.5px;
+	background: var(--farbe-linie);
+	border-radius: 2px;
+}
+
+.schaetzfrage-marke {
+	top: 0.5rem;
+	transform: translateX(-50%);
+	color: var(--farbe-text-leise);
+	font-size: var(--groesse-klein);
+	font-weight: 700;
+	white-space: nowrap;
+}
+
+@media (max-width: 22rem) {
+	.schaetzfrage-marke:not(.schaetzfrage-marke-rand) {
+		display: none;
+	}
+}
+
+/*
+  "Abgeben" haftet wie "Prüfen" im Puzzle am unteren Rand, solange die Frage zu sehen ist. Fokussierte Elemente
+  bleiben über scroll-padding oberhalb der Leiste. Bei großer Schrift (Container-Abfrage in em, wie im Puzzle)
+  steht der Knopf einfach unter dem Regler, damit die Leiste nicht zu viel verdeckt.
+*/
+.schaetzfrage {
+	container-type: inline-size;
+}
+
+.schaetzfrage-abgeben-leiste {
+	position: sticky;
+	bottom: 0;
+	z-index: 2;
+	margin: 0 calc(-1 * var(--abstand-4));
+	padding: var(--abstand-2) var(--abstand-4) var(--abstand-3);
+	background: var(--farbe-hintergrund);
+	border-top: var(--rahmen-breite) solid var(--farbe-rahmen-leise);
+}
+
+.schaetzfrage-abgeben-leiste .knopf {
+	min-width: 10rem;
+}
+
+html:has(.schaetzfrage-abgeben-leiste) {
+	scroll-padding-bottom: 6rem;
+}
+
+@container (max-width: 20.5em) {
+	.schaetzfrage-abgeben-leiste {
+		position: static;
+		margin: 0;
+		padding: 0;
+		border-top: 0;
+	}
+}
+
+/* Rückmeldung */
+.schaetzfrage .kasten > h2:first-child {
+	margin-top: 0;
+}
+
+.schaetzfrage-ergebnis h2:focus {
+	outline: none;
+}
+
+.schaetzfrage-ergebnis h2:focus-visible {
+	outline: var(--fokus-breite) solid var(--farbe-fokus);
+	outline-offset: 4px;
+}
+
+.schaetzfrage-stufe {
+	display: inline-block;
+	margin: 0 0 var(--abstand-2);
+	padding: var(--abstand-1) var(--abstand-4);
+	border: var(--fokus-breite) solid currentColor;
+	border-radius: 999px;
+	font-family: var(--schrift-titel);
+	font-size: 1.5rem;
+	font-weight: 600;
+}
+
+.schaetzfrage-ergebnis {
+	border-width: var(--rahmen-breite);
+}
+
+.schaetzfrage-ergebnis.stufe-ganz_nah {
+	border-color: var(--farbe-erfolg);
+	background: var(--farbe-erfolg-hell);
+}
+
+.schaetzfrage-ergebnis.stufe-ganz_nah .schaetzfrage-stufe {
+	color: var(--farbe-erfolg);
+}
+
+.schaetzfrage-ergebnis.stufe-nah_dran {
+	border-color: var(--farbe-primaer);
+	background: var(--farbe-primaer-hell);
+}
+
+.schaetzfrage-ergebnis.stufe-nah_dran .schaetzfrage-stufe {
+	color: var(--farbe-primaer);
+}
+
+.schaetzfrage-ergebnis.stufe-weit_weg {
+	border-color: var(--farbe-rahmen);
+	background: var(--farbe-sand-hell);
+}
+
+.schaetzfrage-ergebnis.stufe-weit_weg .schaetzfrage-stufe {
+	color: var(--farbe-akzent);
+}
+
+.schaetzfrage-ergebnis .erzaehler {
+	margin: var(--abstand-4) 0 0;
+}
+
+.schaetzfrage-abstand {
+	font-weight: 700;
+}
+
+/* Auflösung: Schätzung (oben) und Lösung (unten) auf demselben Zeitstrahl */
+.schaetzfrage-vergleich {
+	--rand: 1.5rem;
+	margin: var(--abstand-4) 0 var(--abstand-5);
+}
+
+.schaetzfrage-pin {
+	position: relative;
+}
+
+.schaetzfrage-pin-text {
+	position: relative;
+	left: calc(var(--p) * 100%);
+	display: inline-block;
+	max-width: 100%;
+	padding: var(--abstand-1) var(--abstand-3);
+	transform: translateX(calc(var(--p) * -100%));
+	border: var(--rahmen-breite) solid var(--farbe-linie);
+	border-radius: var(--radius);
+	font-weight: 800;
+	line-height: 1.3;
+}
+
+.schaetzfrage-pin-schaetzung {
+	padding-bottom: 0.75rem;
+}
+
+.schaetzfrage-pin-schaetzung .schaetzfrage-pin-text {
+	background: var(--farbe-primaer);
+	border-color: var(--farbe-primaer);
+	color: var(--farbe-auf-primaer);
+}
+
+.schaetzfrage-pin-loesung {
+	padding-top: 0.75rem;
+}
+
+.schaetzfrage-pin-loesung .schaetzfrage-pin-text {
+	background: var(--farbe-erfolg-hell);
+	border-color: var(--farbe-erfolg);
+	color: var(--farbe-erfolg);
+}
+
+/* Verbindungslinie vom Schild zum Strahl */
+.schaetzfrage-pin::after {
+	content: "";
+	position: absolute;
+	left: calc(var(--rand) + (100% - 2 * var(--rand)) * var(--p));
+	width: 3px;
+	height: 0.75rem;
+	margin-left: -1.5px;
+	background: var(--farbe-linie);
+}
+
+.schaetzfrage-pin-schaetzung::after {
+	bottom: 0;
+}
+
+.schaetzfrage-pin-loesung::after {
+	top: 0;
+}
+
+.schaetzfrage-strahl {
+	height: var(--strahl-hoehe);
+	margin: 0 calc(var(--rand) - 0.4375rem);
+	background: var(--farbe-sand);
+	border: var(--rahmen-breite) solid var(--farbe-linie);
+	border-radius: 999px;
+}
+
+.schaetzfrage-vergleich .schaetzfrage-marken {
+	margin-top: var(--abstand-2);
+}
+
+/* Kleine Bewegungen, nur ohne Wunsch nach weniger Bewegung. Nur transform, damit Kontraste nie schwanken. */
+@media (prefers-reduced-motion: no-preference) {
+	.schaetzfrage-regler::-webkit-slider-thumb {
+		transition: transform var(--dauer) ease-out;
+	}
+
+	.schaetzfrage-regler:active::-webkit-slider-thumb {
+		transform: scale(1.12) translateY(-0.125rem);
+	}
+
+	.schaetzfrage-stufe {
+		animation: schaetzfrage-stempel 420ms ease-out;
+	}
+
+	.schaetzfrage-pin-schaetzung .schaetzfrage-pin-text {
+		animation: schaetzfrage-von-oben 450ms ease-out;
+	}
+
+	.schaetzfrage-pin-loesung .schaetzfrage-pin-text {
+		animation: schaetzfrage-von-unten 450ms ease-out 150ms backwards;
+	}
+}
+
+@keyframes schaetzfrage-stempel {
+	0% {
+		transform: scale(1.5) rotate(-6deg);
+	}
+	70% {
+		transform: scale(0.96) rotate(1deg);
+	}
+	100% {
+		transform: scale(1) rotate(0deg);
+	}
+}
+
+@keyframes schaetzfrage-von-oben {
+	from {
+		transform: translate(calc(var(--p) * -100%), -0.75rem);
+	}
+	to {
+		transform: translate(calc(var(--p) * -100%), 0);
+	}
+}
+
+@keyframes schaetzfrage-von-unten {
+	from {
+		transform: translate(calc(var(--p) * -100%), 0.75rem);
+	}
+	to {
+		transform: translate(calc(var(--p) * -100%), 0);
+	}
+}
+
+:root[data-kontrast="hoch"] .schaetzfrage-fragekarte,
+:root[data-kontrast="hoch"] .schaetzfrage-regler::-webkit-slider-thumb {
+	box-shadow: none;
+	filter: none;
+}
+
+/*
+  Darstellung "forschen" (Klasse 6 bis 8): schlichte Messskala. Runder Reglerknopf statt Burg, dünner Strahl,
+  Frage und Rückmeldung als ruhige Kästen mit Linie links, keine Stempel-Bewegung.
+*/
+:root[data-alter="forschen"] .schaetzfrage {
+	--knopf-groesse: 1.75rem;
+	--strahl-hoehe: 0.5rem;
+}
+
+:root[data-alter="forschen"] .schaetzfrage-fragekarte {
+	border: 0;
+	border-left: 0.375rem solid var(--farbe-primaer);
+	border-radius: var(--radius);
+	box-shadow: none;
+}
+
+:root[data-alter="forschen"] .schaetzfrage-frage {
+	font-size: 1.25rem;
+	font-weight: 700;
+}
+
+:root[data-alter="forschen"] .schaetzfrage-feld {
+	background: var(--farbe-flaeche);
+	border-color: var(--farbe-rahmen);
+	border-radius: var(--radius);
+}
+
+:root[data-alter="forschen"] .schaetzfrage-kopf label {
+	font-size: 1.125rem;
+	font-weight: 800;
+}
+
+:root[data-alter="forschen"] .eingabe.schaetzfrage-zahl {
+	font-weight: 700;
+	font-variant-numeric: tabular-nums;
+}
+
+:root[data-alter="forschen"] .schaetzfrage-regler {
+	height: var(--bedienflaeche);
+}
+
+:root[data-alter="forschen"]
+	.schaetzfrage-regler::-webkit-slider-runnable-track {
+	border-color: var(--farbe-rahmen);
+}
+
+:root[data-alter="forschen"] .schaetzfrage-regler::-moz-range-track {
+	border-color: var(--farbe-rahmen);
+}
+
+:root[data-alter="forschen"] .schaetzfrage-regler::-webkit-slider-thumb {
+	border: 0.25rem solid var(--farbe-flaeche);
+	border-radius: 50%;
+	background: var(--farbe-primaer);
+	box-shadow: 0 0 0 var(--rahmen-breite) var(--farbe-linie);
+	filter: none;
+}
+
+:root[data-alter="forschen"] .schaetzfrage-regler::-moz-range-thumb {
+	box-sizing: border-box;
+	border: 0.25rem solid var(--farbe-flaeche);
+	border-radius: 50%;
+	background: var(--farbe-primaer);
+	box-shadow: 0 0 0 var(--rahmen-breite) var(--farbe-linie);
+}
+
+:root[data-alter="forschen"] .schaetzfrage-ergebnis,
+:root[data-alter="forschen"] .schaetzfrage-ergebnis.stufe-ganz_nah,
+:root[data-alter="forschen"] .schaetzfrage-ergebnis.stufe-nah_dran,
+:root[data-alter="forschen"] .schaetzfrage-ergebnis.stufe-weit_weg {
+	border-width: 0 0 0 0.375rem;
+	border-radius: var(--radius);
+	background: var(--farbe-flaeche);
+}
+
+:root[data-alter="forschen"] .schaetzfrage-stufe {
+	display: block;
+	padding: 0;
+	border: 0;
+	border-radius: 0;
+	font-size: 1.375rem;
+	font-weight: 800;
+	animation: none;
+}
+
+:root[data-alter="forschen"]
+	.schaetzfrage-ergebnis.stufe-weit_weg
+	.schaetzfrage-stufe {
+	color: var(--farbe-text);
+}
+
+:root[data-alter="forschen"] .schaetzfrage-massstab {
+	margin: calc(-1 * var(--abstand-2)) 0 var(--abstand-4);
+}
+
+:root[data-alter="forschen"] .schaetzfrage-strahl {
+	height: 0.5rem;
+	margin: 0 var(--rand);
+	border-width: 1px;
+	border-radius: 0;
+	background: var(--farbe-rahmen-leise);
+}
+
+:root[data-alter="forschen"] .schaetzfrage-pin-text {
+	border-radius: 0.25rem;
+	font-weight: 700;
+	animation: none;
+}
+
+/* Erzwungene Farben (Windows): native Darstellung des Reglers, damit Systemfarben greifen. */
+@media (forced-colors: active) {
+	.schaetzfrage-regler {
+		-webkit-appearance: auto;
+		appearance: auto;
+	}
+
+	.schaetzfrage-ergebnis,
+	.schaetzfrage-pin-text {
+		border-color: CanvasText;
+	}
+}

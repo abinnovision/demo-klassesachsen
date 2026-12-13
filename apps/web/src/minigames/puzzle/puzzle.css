@@ -1,0 +1,720 @@
+/* Reihenfolge-Puzzle als senkrechter Zeitstrahl. Farben nur über die Variablen aus src/app/theme.css. */
+
+.puzzle,
+.kasten.puzzle-geloest {
+	--medaille: 2.75rem;
+	--strahl-breite: 0.375rem;
+}
+
+.puzzle-symbol {
+	width: 1.25em;
+	height: 1.25em;
+	flex: none;
+}
+
+/* Zeitstrahl: Linie links durch die Medaillons, oben "früher", unten "später" */
+.puzzle-zeitstrahl {
+	position: relative;
+	margin: 0 0 var(--abstand-4);
+}
+
+.puzzle-richtung {
+	display: flex;
+	align-items: center;
+	gap: var(--abstand-2);
+	width: max-content;
+	margin: 0;
+	padding: var(--abstand-1) var(--abstand-3) var(--abstand-1) var(--abstand-2);
+	border: var(--rahmen-breite) solid var(--farbe-linie);
+	border-radius: 999px;
+	background: var(--farbe-flaeche);
+	color: var(--farbe-text);
+	font-family: var(--schrift-titel);
+	font-weight: 600;
+	position: relative;
+	z-index: 1;
+}
+
+/* Kopfzeile: "früher" links, "Hilfe" rechts */
+.puzzle-kopf {
+	margin-bottom: 0;
+}
+
+.puzzle-liste {
+	position: relative;
+	list-style: none;
+	margin: var(--abstand-3) 0;
+	padding: 0;
+	display: grid;
+	gap: var(--abstand-2);
+}
+
+.puzzle-liste::before {
+	content: "";
+	position: absolute;
+	top: calc(-1 * var(--abstand-4));
+	bottom: calc(-1 * var(--abstand-4));
+	left: calc(var(--medaille) / 2 - var(--strahl-breite) / 2);
+	width: var(--strahl-breite);
+	border-radius: 999px;
+	background: var(--farbe-linie);
+}
+
+.puzzle-karte {
+	display: grid;
+	grid-template-columns: var(--medaille) minmax(0, 1fr);
+	gap: var(--abstand-3);
+	align-items: center;
+}
+
+/* Positionsnummer als Medaillon auf dem Zeitstrahl */
+.puzzle-nummer {
+	position: relative;
+	z-index: 1;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: var(--medaille);
+	height: var(--medaille);
+	border: 3px solid var(--farbe-linie);
+	border-radius: 50%;
+	background: var(--farbe-akzent);
+	box-shadow: 0 0 0 0.1875rem var(--farbe-hintergrund);
+	color: #ffffff;
+	font-family: var(--schrift-titel);
+	font-size: 1.25rem;
+	font-weight: 600;
+}
+
+/* Die Karte: wie ein Pergamentblatt */
+.puzzle-blatt {
+	position: relative;
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
+	min-width: 0;
+	background: var(--farbe-sand-hell);
+	border: var(--rahmen-breite) solid var(--farbe-linie);
+	border-radius: var(--radius);
+	box-shadow: 0 0.1875rem 0 rgb(42 33 27 / 0.12);
+}
+
+/* Kleine Spitze zum Medaillon */
+.puzzle-blatt::before {
+	content: "";
+	position: absolute;
+	top: calc(50% - 0.4375rem);
+	left: -0.5rem;
+	width: 0.75rem;
+	height: 0.75rem;
+	background: inherit;
+	border-left: var(--rahmen-breite) solid var(--farbe-linie);
+	border-bottom: var(--rahmen-breite) solid var(--farbe-linie);
+	transform: rotate(45deg);
+}
+
+.puzzle-griff {
+	display: flex;
+	align-items: stretch;
+	min-width: 0;
+	min-height: var(--bedienflaeche);
+	margin: 0;
+	padding: 0;
+	border: 0;
+	border-radius: var(--radius) 0 0 var(--radius);
+	background: transparent;
+	color: var(--farbe-text);
+	font: inherit;
+	line-height: 1.4;
+	text-align: left;
+	cursor: grab;
+	user-select: none;
+	-webkit-user-select: none;
+}
+
+.puzzle-griff:hover .puzzle-text {
+	text-decoration: underline;
+	text-decoration-thickness: 0.08em;
+	text-underline-offset: 0.2em;
+}
+
+/* Der Griff zum Ziehen: Holzleiste mit Punkten */
+.puzzle-anfasser {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	flex: none;
+	width: 2.25rem;
+	border-right: var(--rahmen-breite) dashed var(--farbe-linie);
+	border-radius: calc(var(--radius) - 2px) 0 0 calc(var(--radius) - 2px);
+	background: var(--farbe-sand);
+	color: var(--farbe-linie);
+	cursor: grab;
+	/* Ziehen per Finger statt Scrollen, solange der Finger auf dem Griff liegt. */
+	touch-action: none;
+}
+
+.puzzle-anfasser .puzzle-symbol {
+	width: 1.5rem;
+	height: 1.5rem;
+}
+
+.puzzle-karte-zieht .puzzle-griff,
+.puzzle-karte-zieht .puzzle-anfasser {
+	cursor: grabbing;
+}
+
+.puzzle-text {
+	flex: 1;
+	min-width: 0;
+	padding: var(--abstand-2) var(--abstand-3);
+	font-weight: 700;
+	line-height: 1.35;
+	overflow-wrap: anywhere;
+}
+
+/* Pfeilknöpfe kompakt, aber mindestens 44 x 44 px (--bedienflaeche) */
+.puzzle-knoepfe {
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	gap: var(--abstand-1);
+	padding: var(--abstand-1);
+}
+
+.knopf.puzzle-pfeil {
+	width: var(--bedienflaeche);
+	height: var(--bedienflaeche);
+	padding: 0;
+	box-shadow: none;
+}
+
+.knopf.puzzle-pfeil .puzzle-symbol {
+	width: 1.25rem;
+	height: 1.25rem;
+}
+
+/*
+  Ganz oben bzw. ganz unten geht es nicht weiter: nicht nur blasser, sondern als Zustand sichtbar.
+  Gestrichelter Rahmen und Strichmuster statt voller Fläche; aria-disabled bleibt für Screenreader.
+*/
+.knopf.puzzle-pfeil[aria-disabled="true"] {
+	opacity: 1;
+	border-style: dashed;
+	border-color: var(--farbe-text-leise);
+	background: repeating-linear-gradient(
+		-45deg,
+		var(--farbe-flaeche) 0 0.25rem,
+		var(--farbe-rahmen-leise) 0.25rem 0.375rem
+	);
+	color: var(--farbe-text-leise);
+}
+
+.knopf.puzzle-pfeil[aria-disabled="true"]:hover {
+	background: repeating-linear-gradient(
+		-45deg,
+		var(--farbe-flaeche) 0 0.25rem,
+		var(--farbe-rahmen-leise) 0.25rem 0.375rem
+	);
+	color: var(--farbe-text-leise);
+}
+
+.knopf.puzzle-pfeil[aria-disabled="true"] .puzzle-symbol {
+	opacity: 0.55;
+}
+
+/* Hoher Kontrast: dünne Striche, damit das Symbol lesbar bleibt */
+:root[data-kontrast="hoch"] .knopf.puzzle-pfeil[aria-disabled="true"],
+:root[data-kontrast="hoch"] .knopf.puzzle-pfeil[aria-disabled="true"]:hover {
+	background: repeating-linear-gradient(
+		-45deg,
+		#ffffff 0 0.5rem,
+		#000000 0.5rem 0.5625rem
+	);
+	color: #000000;
+}
+
+:root[data-kontrast="hoch"]
+	.knopf.puzzle-pfeil[aria-disabled="true"]
+	.puzzle-symbol {
+	opacity: 1;
+}
+
+.puzzle-markierung {
+	grid-column: 1 / -1;
+	display: flex;
+	align-items: center;
+	gap: var(--abstand-2);
+	margin: 0;
+	padding: var(--abstand-2) var(--abstand-3);
+	border-top: var(--rahmen-breite) dashed currentColor;
+	font-weight: 800;
+}
+
+/* Nach dem Prüfen: nur richtige Plätze mit Haken und Wort "passt" (nie nur Farbe); falsche bleiben neutral. */
+.puzzle-karte-richtig .puzzle-blatt {
+	border-color: var(--farbe-erfolg);
+	background: var(--farbe-erfolg-hell);
+}
+
+.puzzle-karte-richtig .puzzle-nummer {
+	background: var(--farbe-erfolg);
+}
+
+.puzzle-karte-zieht .puzzle-blatt {
+	border-color: var(--farbe-primaer);
+	box-shadow: 0 0.5rem 1.25rem rgb(42 33 27 / 0.28);
+	user-select: none;
+	-webkit-user-select: none;
+}
+
+:root[data-kontrast="hoch"] .puzzle-blatt {
+	box-shadow: none;
+}
+
+:root[data-kontrast="hoch"] .puzzle-karte-zieht .puzzle-blatt {
+	outline: var(--rahmen-breite) solid var(--farbe-rahmen);
+	outline-offset: 2px;
+}
+
+/* Ein Satz nach dem Prüfen als ruhiger Hinweis. Nie rot. */
+.puzzle-meldung {
+	margin: 0 0 var(--abstand-3);
+}
+
+.puzzle-loesungshilfe {
+	margin: 0 0 var(--abstand-3);
+}
+
+/*
+  "Prüfen" haftet am unteren Rand, solange das Puzzle zu sehen ist (sticky, nur innerhalb des Puzzles).
+  Fokussierte Karten werden über scroll-padding oberhalb der Leiste gehalten, damit sie nie verdeckt sind.
+*/
+.puzzle-pruefen-leiste {
+	position: sticky;
+	bottom: 0;
+	z-index: 2;
+	display: flex;
+	margin: 0 calc(-1 * var(--abstand-4));
+	padding: var(--abstand-2) var(--abstand-4) var(--abstand-3);
+	background: var(--farbe-hintergrund);
+	border-top: var(--rahmen-breite) solid var(--farbe-rahmen-leise);
+}
+
+.puzzle-pruefen-leiste .knopf {
+	min-width: 10rem;
+}
+
+html:has(.puzzle-pruefen-leiste) {
+	scroll-padding-bottom: 6rem;
+}
+
+.puzzle-meldung > p {
+	margin: 0;
+	padding: var(--abstand-3) var(--abstand-4);
+	border-left: 0.375rem solid var(--farbe-primaer);
+	border-radius: 0 var(--radius) var(--radius) 0;
+	background: var(--farbe-primaer-hell);
+	font-weight: 700;
+}
+
+/* Gelöst: derselbe Zeitstrahl, jetzt mit den Jahreszahlen */
+.kasten.puzzle-geloest {
+	border: var(--rahmen-breite) solid var(--farbe-erfolg);
+	border-radius: var(--radius-gross);
+}
+
+.puzzle-geloest-titel {
+	display: flex;
+	align-items: center;
+	gap: var(--abstand-2);
+	margin-top: 0;
+	font-size: 1.375rem;
+}
+
+.puzzle-geloest-titel .puzzle-symbol {
+	width: 1.5em;
+	height: 1.5em;
+}
+
+.puzzle-geloest .erzaehler {
+	margin: 0 0 var(--abstand-4);
+}
+
+.puzzle-loesung {
+	--jahr-spalte: 6.5rem;
+	position: relative;
+	list-style: none;
+	margin: 0;
+	padding: var(--abstand-1) 0;
+	display: grid;
+	gap: var(--abstand-2);
+}
+
+.puzzle-loesung::before {
+	content: "";
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	left: calc(var(--jahr-spalte) / 2 - var(--strahl-breite) / 2);
+	width: var(--strahl-breite);
+	border-radius: 999px;
+	background: var(--farbe-linie);
+}
+
+.puzzle-loesung li {
+	display: grid;
+	grid-template-columns: var(--jahr-spalte) minmax(0, 1fr);
+	gap: var(--abstand-3);
+	align-items: center;
+}
+
+.puzzle-jahr {
+	position: relative;
+	z-index: 1;
+	justify-self: center;
+	max-width: 100%;
+	padding: var(--abstand-1) var(--abstand-3);
+	border: 3px solid var(--farbe-linie);
+	border-radius: 999px;
+	background: var(--farbe-akzent);
+	box-shadow: 0 0 0 0.1875rem var(--farbe-flaeche);
+	color: #ffffff;
+	font-family: var(--schrift-titel);
+	font-size: 1.125rem;
+	font-weight: 600;
+	line-height: 1.2;
+	text-align: center;
+}
+
+.puzzle-loesung-text {
+	padding: var(--abstand-1) var(--abstand-3);
+	background: var(--farbe-sand-hell);
+	border: var(--rahmen-breite) solid var(--farbe-linie);
+	border-radius: var(--radius);
+	font-size: var(--groesse-klein);
+	font-weight: 700;
+	line-height: 1.35;
+}
+
+/*
+  Schmal (Handy mit 200 % Schrift): Medaillon über der Karte, Pfeilknöpfe nebeneinander, kein Strich.
+  Als Container-Abfrage in em, damit sie auch greift, wenn nur die Schriftgröße der Seite wächst.
+  Die Grenzen entsprechen der früheren Bildschirmbreite von 24rem (Schrift 17 px): 20.5em für die Kartenliste,
+  18.5em im Kasten der Lösung (Innenabstand und Rahmen abgezogen).
+*/
+.puzzle,
+.kasten.puzzle-geloest {
+	container-type: inline-size;
+}
+
+@container (max-width: 20.5em) {
+	.puzzle-karte {
+		grid-template-columns: minmax(0, 1fr);
+		gap: var(--abstand-1);
+	}
+
+	.puzzle-liste::before,
+	.puzzle-blatt::before {
+		display: none;
+	}
+
+	.puzzle-nummer {
+		justify-self: start;
+	}
+
+	.puzzle-blatt {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.puzzle-anfasser {
+		width: 1.75rem;
+	}
+
+	.puzzle-knoepfe {
+		flex-direction: row;
+		flex-wrap: wrap;
+		border-top: var(--rahmen-breite) dashed var(--farbe-linie);
+	}
+
+	/* Bei großer Schrift würde die haftende Leiste zu viel verdecken: dann steht "Prüfen" direkt unter den Karten. */
+	.puzzle-pruefen-leiste {
+		position: static;
+		margin: 0;
+		padding: 0;
+		border-top: 0;
+	}
+}
+
+@container (max-width: 18.5em) {
+	.puzzle-loesung li {
+		grid-template-columns: minmax(0, 1fr);
+		gap: var(--abstand-1);
+	}
+
+	.puzzle-loesung::before {
+		display: none;
+	}
+
+	.puzzle-jahr {
+		justify-self: start;
+	}
+}
+
+/* Kleine Bewegungen, nur ohne Wunsch nach weniger Bewegung. Nur transform, damit Kontraste nie schwanken. */
+@media (prefers-reduced-motion: no-preference) {
+	.puzzle-blatt {
+		transition:
+			transform var(--dauer) ease-out,
+			box-shadow var(--dauer) ease-out;
+	}
+
+	.puzzle-karte-zieht .puzzle-blatt {
+		transform: rotate(-1deg) scale(1.02);
+	}
+
+	.puzzle-karte-rastet-0 .puzzle-blatt {
+		animation: puzzle-einrasten-a 320ms ease-out;
+	}
+
+	.puzzle-karte-rastet-1 .puzzle-blatt {
+		animation: puzzle-einrasten-b 320ms ease-out;
+	}
+
+	.puzzle-karte-rastet-0 .puzzle-nummer,
+	.puzzle-karte-rastet-1 .puzzle-nummer {
+		animation: puzzle-medaille 320ms ease-out;
+	}
+
+	.puzzle-geloest-titel .puzzle-symbol {
+		animation: puzzle-stempel 480ms ease-out;
+	}
+
+	.puzzle-jahr {
+		animation: puzzle-jahr 420ms ease-out backwards;
+		animation-delay: calc(var(--i, 0) * 140ms + 150ms);
+	}
+}
+
+/* Zwei gleiche Abläufe im Wechsel, damit die Animation bei jeder Verschiebung neu startet. */
+@keyframes puzzle-einrasten-a {
+	0% {
+		transform: scale(1.04);
+	}
+	60% {
+		transform: scale(0.985);
+	}
+	100% {
+		transform: scale(1);
+	}
+}
+
+@keyframes puzzle-einrasten-b {
+	0% {
+		transform: scale(1.04);
+	}
+	60% {
+		transform: scale(0.985);
+	}
+	100% {
+		transform: scale(1);
+	}
+}
+
+@keyframes puzzle-medaille {
+	0% {
+		transform: scale(1.25);
+	}
+	100% {
+		transform: scale(1);
+	}
+}
+
+@keyframes puzzle-stempel {
+	0% {
+		transform: scale(1.8) rotate(-15deg);
+	}
+	70% {
+		transform: scale(0.92) rotate(3deg);
+	}
+	100% {
+		transform: scale(1) rotate(0deg);
+	}
+}
+
+@keyframes puzzle-jahr {
+	from {
+		transform: scale(0.3);
+	}
+	to {
+		transform: scale(1);
+	}
+}
+
+@media (forced-colors: active) {
+	.puzzle-blatt,
+	.puzzle-anfasser,
+	.puzzle-richtung,
+	.puzzle-loesung-text {
+		border-color: CanvasText;
+	}
+
+	.puzzle-nummer,
+	.puzzle-jahr {
+		border-color: CanvasText;
+	}
+}
+
+/*
+  Darstellung "forschen" (Klasse 6 bis 8): sachlicher Zeitstrahl. Dünne Achse, kleine Positionsmarken,
+  weiße Karten ohne Pergament und Spitze, Jahreszahlen als schlichte Beschriftung, kein Stempel.
+*/
+:root[data-alter="forschen"] .puzzle,
+:root[data-alter="forschen"] .kasten.puzzle-geloest {
+	--medaille: 2.25rem;
+	--strahl-breite: 2px;
+}
+
+:root[data-alter="forschen"] .puzzle-richtung {
+	padding: var(--abstand-1) var(--abstand-2) var(--abstand-1) 0;
+	border: 0;
+	border-radius: 0;
+	background: var(--farbe-hintergrund);
+	color: var(--farbe-text-leise);
+	font-family: var(--schrift);
+	font-size: var(--groesse-klein);
+	font-weight: 800;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+}
+
+:root[data-alter="forschen"] .puzzle-richtung .puzzle-symbol {
+	width: var(--medaille);
+}
+
+:root[data-alter="forschen"] .puzzle-liste::before,
+:root[data-alter="forschen"] .puzzle-loesung::before {
+	border-radius: 0;
+	background: var(--farbe-rahmen);
+}
+
+:root[data-alter="forschen"] .puzzle-nummer {
+	border: var(--rahmen-breite) solid var(--farbe-linie);
+	background: var(--farbe-flaeche);
+	box-shadow: 0 0 0 0.25rem var(--farbe-hintergrund);
+	color: var(--farbe-text);
+	font-family: var(--schrift);
+	font-size: 1rem;
+	font-weight: 800;
+}
+
+:root[data-alter="forschen"] .puzzle-blatt {
+	background: var(--farbe-flaeche);
+	box-shadow: none;
+}
+
+:root[data-alter="forschen"] .puzzle-blatt::before {
+	display: none;
+}
+
+:root[data-alter="forschen"] .puzzle-anfasser {
+	width: 2rem;
+	border-right: 1px solid var(--farbe-rahmen);
+	background: var(--farbe-hintergrund);
+	color: var(--farbe-text-leise);
+}
+
+:root[data-alter="forschen"] .puzzle-text {
+	font-weight: 600;
+}
+
+:root[data-alter="forschen"] .puzzle-markierung {
+	border-top-style: solid;
+	border-top-width: 1px;
+	font-weight: 700;
+}
+
+/* Nach dem Prüfen: Rahmenfarbe, Marke und Wort bei richtigen Plätzen; die Flächen bleiben weiß. */
+:root[data-alter="forschen"] .puzzle-karte-richtig .puzzle-blatt {
+	background: var(--farbe-flaeche);
+}
+
+:root[data-alter="forschen"] .puzzle-karte-richtig .puzzle-nummer {
+	border-color: var(--farbe-erfolg);
+	background: var(--farbe-erfolg);
+	color: #ffffff;
+}
+
+:root[data-alter="forschen"] .kasten.puzzle-geloest {
+	border-color: var(--farbe-erfolg);
+	border-width: 0 0 0 0.375rem;
+	border-radius: var(--radius);
+}
+
+:root[data-alter="forschen"] .puzzle-geloest-titel {
+	font-size: 1.375rem;
+}
+
+:root[data-alter="forschen"] .puzzle-geloest-titel .puzzle-symbol {
+	width: 1.25em;
+	height: 1.25em;
+	animation: none;
+}
+
+:root[data-alter="forschen"] .puzzle-loesung {
+	--jahr-spalte: 5.5rem;
+}
+
+:root[data-alter="forschen"] .puzzle-loesung::before {
+	left: calc(var(--jahr-spalte) + var(--abstand-3) / 2 - 1px);
+}
+
+/* Messpunkt auf der Achse je Ereignis */
+:root[data-alter="forschen"] .puzzle-loesung li {
+	position: relative;
+}
+
+:root[data-alter="forschen"] .puzzle-loesung li::after {
+	content: "";
+	position: absolute;
+	top: calc(50% - 0.3125rem);
+	left: calc(var(--jahr-spalte) + var(--abstand-3) / 2 - 0.3125rem);
+	width: 0.625rem;
+	height: 0.625rem;
+	border-radius: 50%;
+	background: var(--farbe-linie);
+	box-shadow: 0 0 0 0.1875rem var(--farbe-flaeche);
+}
+
+:root[data-alter="forschen"] .puzzle-jahr {
+	justify-self: end;
+	padding: 0;
+	border: 0;
+	border-radius: 0;
+	background: transparent;
+	box-shadow: none;
+	color: var(--farbe-text);
+	font-family: var(--schrift);
+	font-size: 1.0625rem;
+	font-weight: 800;
+	font-variant-numeric: tabular-nums;
+	text-align: right;
+	animation: none;
+}
+
+:root[data-alter="forschen"] .puzzle-loesung-text {
+	background: var(--farbe-flaeche);
+	border-width: 1px;
+	border-color: var(--farbe-rahmen);
+	font-weight: 600;
+}
+
+@container (max-width: 18.5em) {
+	:root[data-alter="forschen"] .puzzle-loesung li::after {
+		display: none;
+	}
+
+	:root[data-alter="forschen"] .puzzle-jahr {
+		justify-self: start;
+		text-align: left;
+	}
+}

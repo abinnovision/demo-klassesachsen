@@ -1,0 +1,224 @@
+{
+  "id": "albrechtsburg",
+  "version": "0.1.0",
+  "hinweis": "Beispielinhalte für den Demonstrator der abi group GmbH. Kein Inhalt der Auftraggeberin.",
+  "ort": {
+    "name": {
+      "standard": "Albrechtsburg Meißen",
+      "einfach": "Albrechtsburg in Meißen"
+    },
+    "koordinaten": {
+      "lat": 51.166,
+      "lon": 13.471
+    },
+    "kurzinfo": {
+      "standard": "Hoch über der Elbe steht die Albrechtsburg. Sie gilt als ältestes Schloss Deutschlands. Später wurde hier Porzellan hergestellt.",
+      "einfach": "Die Albrechtsburg steht auf einem Berg an der Elbe. Sie ist sehr alt. Sie gilt als ältestes Schloss in Deutschland. Später hat man hier Porzellan gemacht."
+    },
+    "qr_code": "KS-DEMO-ALBRECHTSBURG",
+    "klassenzimmer": {
+      "standard": "Ihr spielt im Klassenzimmer? Kein Problem. Schaut euch zuerst gemeinsam ein Bild der Albrechtsburg an, zum Beispiel im Schulbuch, und startet dann die erste Station.",
+      "einfach": "Ihr seid in der Schule? Das geht auch. Schaut euch ein Bild von der Burg an. Dann startet die erste Station."
+    },
+    "pruefen": true
+  },
+  "stationen": [
+    {
+      "nr": 1,
+      "typ": "puzzle",
+      "titel": {
+        "standard": "Was geschah wann?",
+        "einfach": "Was war zuerst?"
+      },
+      "anleitung": {
+        "standard": "Bringt die vier Ereignisse in die richtige Reihenfolge, das älteste nach oben.",
+        "einfach": "Legt die Karten in die richtige Reihenfolge. Das Älteste kommt nach oben."
+      },
+      "config": {
+        "karten": [
+          {
+            "id": "burg",
+            "jahr": "929",
+            "text": {
+              "standard": "König Heinrich I. lässt auf dem Felsen eine Burg errichten.",
+              "einfach": "König Heinrich baut eine Burg auf dem Berg."
+            }
+          },
+          {
+            "id": "baubeginn",
+            "jahr": "1471",
+            "text": {
+              "standard": "Baumeister Arnold von Westfalen beginnt mit dem Bau des Schlosses.",
+              "einfach": "Ein Baumeister fängt an, das Schloss zu bauen."
+            }
+          },
+          {
+            "id": "porzellan",
+            "jahr": "1710",
+            "text": {
+              "standard": "August der Starke lässt im Schloss eine Porzellanmanufaktur einrichten.",
+              "einfach": "Im Schloss macht man jetzt Porzellan."
+            }
+          },
+          {
+            "id": "malereien",
+            "jahr": "1864 bis 1870",
+            "text": {
+              "standard": "Das Schloss wird umgebaut, die Wände bekommen große Malereien.",
+              "einfach": "Das Schloss wird schön gemacht. An die Wände kommen große Bilder."
+            }
+          }
+        ],
+        "richtig": [
+          "burg",
+          "baubeginn",
+          "porzellan",
+          "malereien"
+        ],
+        "start": [
+          "porzellan",
+          "baubeginn",
+          "malereien",
+          "burg"
+        ]
+      },
+      "item": "baustein",
+      "pruefen": true
+    },
+    {
+      "nr": 2,
+      "typ": "schaetzfrage",
+      "titel": {
+        "standard": "Schätzt mal!",
+        "einfach": "Schätzt mal!"
+      },
+      "anleitung": {
+        "standard": "Stellt ein Jahr ein und drückt auf Abgeben.",
+        "einfach": "Wählt ein Jahr. Dann drückt auf Abgeben."
+      },
+      "config": {
+        "frage": {
+          "standard": "In welchem Jahr begann der Bau der Albrechtsburg?",
+          "einfach": "Wann hat man angefangen, die Albrechtsburg zu bauen?"
+        },
+        "min": 1300,
+        "max": 1700,
+        "schritt": 1,
+        "start": 1500,
+        "loesung": 1471,
+        "einheit": "",
+        "stufen": {
+          "ganz_nah": 10,
+          "nah_dran": 50
+        },
+        "erklaerung": {
+          "standard": "Der Bau begann 1471. Die Brüder Ernst und Albrecht regierten damals gemeinsam. Sie ließen den Baumeister Arnold von Westfalen anstelle der alten Burg ein Schloss bauen.",
+          "einfach": "Der Bau begann 1471. Zwei Brüder haben das Schloss bauen lassen. Vorher stand dort eine Burg."
+        }
+      },
+      "item": "sanduhr",
+      "pruefen": true
+    },
+    {
+      "nr": 3,
+      "typ": "dilemma",
+      "titel": {
+        "standard": "Das Geheimnis des Porzellans",
+        "einfach": "Das Porzellan-Geheimnis"
+      },
+      "anleitung": {
+        "standard": "Diese Szene ist ausgedacht: Lest sie und entscheidet gemeinsam.",
+        "einfach": "Die Geschichte ist ausgedacht. Lest sie und entscheidet zusammen."
+      },
+      "config": {
+        "lage": {
+          "standard": "Wir schreiben das Jahr 1712. Ihr arbeitet in der Porzellanwerkstatt in der Albrechtsburg. Nur wenige wissen, wie man Porzellan herstellt. Ein Händler aus einer anderen Stadt bietet euch viel Geld, wenn ihr ihm das Rezept verratet.",
+          "einfach": "Es ist das Jahr 1712. Ihr macht Porzellan in der Burg. Nur wenige wissen, wie das geht. Ein Händler will das Rezept. Er bietet euch viel Geld."
+        },
+        "optionen": [
+          {
+            "id": "bewahren",
+            "text": {
+              "standard": "Wir bewahren das Geheimnis.",
+              "einfach": "Wir sagen nichts."
+            },
+            "folge": {
+              "standard": "Die Werkstatt bleibt etwas Besonderes, und eure Arbeit ist sicher. Das Geld bekommt ihr aber nicht, und Porzellan bleibt für viele Menschen sehr teuer.",
+              "einfach": "Eure Arbeit bleibt sicher. Aber ihr bekommt kein Geld. Und Porzellan bleibt teuer."
+            }
+          },
+          {
+            "id": "verraten",
+            "text": {
+              "standard": "Wir verraten das Rezept.",
+              "einfach": "Wir sagen das Rezept."
+            },
+            "folge": {
+              "standard": "Ihr bekommt viel Geld, und bald können auch andere Porzellan herstellen. Aber ihr habt ein Versprechen gebrochen, und die Werkstatt verliert ihren Vorsprung.",
+              "einfach": "Ihr bekommt viel Geld. Andere können jetzt auch Porzellan machen. Aber ihr habt ein Versprechen gebrochen."
+            }
+          }
+        ],
+        "gegenposition": {
+          "standard": "Wer bewahrt, denkt an die Werkstatt und an das gegebene Wort. Wer teilt, denkt daran, dass Wissen vielen Menschen helfen kann. Beide Seiten haben gute Gründe.",
+          "einfach": "Die einen denken an ihr Versprechen. Die anderen denken: Wissen kann vielen helfen. Beide haben gute Gründe."
+        },
+        "nachdenkfrage": {
+          "standard": "Wann ist es gut, Wissen zu teilen, und wann ist es richtig, ein Geheimnis zu bewahren?",
+          "einfach": "Wann soll man Wissen teilen? Wann soll man ein Geheimnis behalten?"
+        }
+      },
+      "item": "porzellantasse",
+      "pruefen": false
+    }
+  ],
+  "items": [
+    {
+      "id": "baustein",
+      "name": {
+        "standard": "Baustein",
+        "einfach": "Baustein"
+      },
+      "satz": {
+        "standard": "Für die Station \"Was geschah wann?\". Aus vielen Steinen wurde ein Schloss.",
+        "einfach": "Aus vielen Steinen wird ein Schloss."
+      }
+    },
+    {
+      "id": "sanduhr",
+      "name": {
+        "standard": "Sanduhr",
+        "einfach": "Sanduhr"
+      },
+      "satz": {
+        "standard": "Für die Schätzfrage. Über 550 Jahre steht das Schloss schon.",
+        "einfach": "Das Schloss ist schon sehr lange da."
+      }
+    },
+    {
+      "id": "porzellantasse",
+      "name": {
+        "standard": "Porzellantasse",
+        "einfach": "Tasse aus Porzellan"
+      },
+      "satz": {
+        "standard": "Für das Dilemma. Porzellan war damals sehr wertvoll.",
+        "einfach": "Porzellan war früher sehr wertvoll."
+      }
+    }
+  ],
+  "quellen": [
+    {
+      "titel": "Albrechtsburg, Wikipedia (englisch)",
+      "url": "https://en.wikipedia.org/wiki/Albrechtsburg",
+      "abgerufen": "2026-11-27",
+      "belegt": "929, 1471, Arnold von Westfalen, Ernst und Albrecht, 1710 Manufaktur, 1864 bis 1870 Umbau und Wandmalereien"
+    },
+    {
+      "titel": "Albrechtsburg Meissen, Schlösserland Sachsen",
+      "url": "https://www.schloesserland-sachsen.de/albrechtsburg-meissen",
+      "abgerufen": "2026-11-27",
+      "belegt": "ältestes Schloss Deutschlands"
+    }
+  ]
+}

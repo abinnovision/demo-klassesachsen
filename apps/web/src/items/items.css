@@ -1,0 +1,852 @@
+/* Album und Collage (W5, Gestaltung G4, entschlackt nach "Klarheit und Ruhe"). Farben aus src/app/theme.css, Maße in rem. */
+
+.item-symbol {
+	display: block;
+	width: 100%;
+	height: auto;
+}
+
+.item-symbol-umriss {
+	color: var(--farbe-text-leise);
+}
+
+.items-doro .erzaehler {
+	margin-bottom: var(--abstand-3);
+}
+
+/* ---------- Album: kompakte Liste der Fundstücke ---------- */
+
+.album-stand {
+	margin: 0 0 var(--abstand-4);
+	font-weight: 800;
+}
+
+.album-liste {
+	list-style: none;
+	padding: 0;
+	margin: 0 0 var(--abstand-5);
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+	gap: var(--abstand-3);
+}
+
+/* Eine Sammelkarte: Symbol links, rechts Name, Marke und Satz */
+.album-karte {
+	display: flex;
+	gap: var(--abstand-3);
+	align-items: flex-start;
+	padding: var(--abstand-2) var(--abstand-3) var(--abstand-2) var(--abstand-2);
+	background: var(--farbe-flaeche);
+	border: var(--rahmen-breite) solid var(--farbe-linie);
+	border-radius: var(--radius);
+	box-shadow: 0 0.25rem 0 rgb(42 33 27 / 0.12);
+}
+
+.album-karte-offen {
+	background: transparent;
+	border-style: dashed;
+	border-color: var(--farbe-rahmen);
+	box-shadow: none;
+}
+
+.album-bildfeld {
+	flex: none;
+	width: 4.5rem;
+	padding: var(--abstand-1);
+	aspect-ratio: 1 / 1;
+	background: var(--farbe-sand);
+	border: var(--rahmen-breite) solid var(--farbe-linie);
+	border-radius: calc(var(--radius) - 0.25rem);
+}
+
+.album-karte-offen .album-bildfeld {
+	background: var(--farbe-hintergrund);
+	border-style: dashed;
+	border-color: var(--farbe-rahmen);
+}
+
+.album-text {
+	flex: 1 1 0;
+	min-width: 0;
+}
+
+.album-kopfzeile {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--abstand-1) var(--abstand-2);
+	margin: 0 0 var(--abstand-1);
+}
+
+.album-name {
+	margin: 0;
+	font-size: 1.25rem;
+}
+
+.album-text .textblock p,
+.album-fundort {
+	margin: 0;
+}
+
+.album-fundort {
+	color: var(--farbe-text-leise);
+}
+
+/* Marke "gefunden" (entdecken: kleiner, schräger Stempel) bzw. "noch nicht gefunden" */
+.album-marke {
+	margin: 0;
+	padding: 0 var(--abstand-2);
+	border: var(--rahmen-breite) solid currentColor;
+	border-radius: 999px;
+	font-size: var(--groesse-klein);
+	font-weight: 800;
+	line-height: 1.4;
+}
+
+.album-marke-gefunden {
+	color: var(--farbe-akzent);
+	background: var(--farbe-flaeche);
+	font-family: var(--schrift-titel);
+	font-weight: 600;
+	transform: rotate(-4deg);
+	animation: album-stempel 360ms ease-out;
+}
+
+@keyframes album-stempel {
+	from {
+		transform: rotate(-4deg) scale(1.5);
+	}
+	to {
+		transform: rotate(-4deg) scale(1);
+	}
+}
+
+.album-marke-offen {
+	color: var(--farbe-text-leise);
+	border-style: dashed;
+}
+
+/* ---------- Collage ---------- */
+
+.collage-abschnitt {
+	margin: 0 0 var(--abstand-5);
+}
+
+.collage-abschnitt-titel {
+	margin: 0 0 var(--abstand-2);
+	font-size: 1.125rem;
+}
+
+/* Fundstücke dazulegen: eine Leiste direkt unter der Fläche */
+
+/* Knöpfe so breit wie ihr Name; passen sie nicht in eine Zeile, rutschen sie in die nächste (keine Trennung im Wort). */
+.collage-vorrat {
+	list-style: none;
+	padding: 0;
+	margin: 0;
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--abstand-2);
+}
+
+.collage-vorrat li {
+	flex: 1 1 auto;
+	min-width: 0;
+	max-width: 100%;
+}
+
+.knopf.collage-sticker {
+	position: relative;
+	flex-direction: column;
+	gap: var(--abstand-1);
+	width: 100%;
+	height: 100%;
+	padding: var(--abstand-2) var(--abstand-3);
+	border-radius: var(--radius);
+	font-size: var(--groesse-klein);
+	line-height: 1.25;
+	text-align: center;
+}
+
+/* Kleines Plus in der Ecke (Schmuck, das Verb steht für Screenreader im Knopf) */
+.knopf.collage-sticker::after {
+	content: "+";
+	position: absolute;
+	top: 0.25rem;
+	right: 0.375rem;
+	font-size: 1.125rem;
+	font-weight: 800;
+	line-height: 1;
+}
+
+.collage-sticker-symbol {
+	flex: none;
+	width: 2.75rem;
+	padding: 0.125rem;
+	background: var(--farbe-sand-hell);
+	border-radius: 50%;
+}
+
+.collage-sticker-name {
+	max-width: 100%;
+	overflow-wrap: break-word;
+}
+
+/* Hintergründe: kompakter Streifen, Auswahlknopf auf dem Bild, Name darunter */
+
+/*
+  Gleichmäßig verteilt: --spalten setzt die Collage (4 Hintergründe 2 x 2, 6 als 3 x 2).
+  Breit alle in einer Reihe, schmal (200 % Schrift) weniger Spalten. Container-Abfragen,
+  damit auch große Schrift greift.
+*/
+.collage-hintergrund-abschnitt {
+	container-type: inline-size;
+}
+
+.collage-hintergruende {
+	display: grid;
+	grid-template-columns: repeat(var(--spalten, 2), minmax(0, 1fr));
+	gap: var(--abstand-2);
+}
+
+.collage-hintergrund-wahl {
+	display: grid;
+	grid-template-areas:
+		"bild"
+		"name";
+	gap: var(--abstand-1);
+	min-height: var(--bedienflaeche);
+	padding: var(--abstand-1);
+	background: var(--farbe-flaeche);
+	border: var(--rahmen-breite) solid var(--farbe-rahmen-leise);
+	border-radius: calc(var(--radius) - 0.25rem);
+	cursor: pointer;
+}
+
+.collage-hintergrund-wahl:hover {
+	border-color: var(--farbe-primaer);
+}
+
+.collage-hintergrund-wahl:has(input:checked) {
+	border-color: var(--farbe-primaer);
+	box-shadow: inset 0 0 0 0.125rem var(--farbe-primaer);
+	background: var(--farbe-primaer-hell);
+}
+
+.collage-hintergrund-wahl:has(input:focus-visible) {
+	outline: var(--fokus-breite) solid var(--farbe-fokus);
+	outline-offset: 2px;
+}
+
+.collage-hintergrund-wahl input {
+	position: relative;
+	z-index: 1;
+	grid-area: bild;
+	align-self: start;
+	justify-self: start;
+	width: 1.25rem;
+	height: 1.25rem;
+	margin: 0.25rem;
+	accent-color: var(--farbe-primaer);
+}
+
+.collage-hintergrund-bild {
+	grid-area: bild;
+	display: block;
+	width: 100%;
+	height: auto;
+	aspect-ratio: 16 / 9;
+	border: var(--rahmen-breite) solid var(--farbe-linie);
+	border-radius: 0.375rem;
+}
+
+.collage-hintergrund-name {
+	grid-area: name;
+	font-size: var(--groesse-klein);
+	font-weight: 700;
+	line-height: 1.25;
+	text-align: center;
+}
+
+/* Bilderrahmen und Fläche 1:1 */
+
+.collage-rahmen {
+	width: 100%;
+	max-width: 34rem;
+	margin: 0 0 var(--abstand-2);
+	padding: 0.625rem;
+	background: #c48a52;
+	border: var(--rahmen-breite) solid var(--farbe-linie);
+	border-radius: 0.5rem;
+	box-shadow:
+		inset 0 0 0 0.25rem #d9a56f,
+		0 0.375rem 0 rgb(42 33 27 / 0.12);
+}
+
+.collage-flaeche {
+	position: relative;
+	width: 100%;
+	aspect-ratio: 1 / 1;
+	background: #ffffff;
+	border: var(--rahmen-breite) solid var(--farbe-linie);
+	overflow: hidden;
+	touch-action: pan-y;
+}
+
+.collage-flaeche-hintergrund {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	pointer-events: none;
+}
+
+.collage-flaeche:focus-visible {
+	outline: var(--fokus-breite) solid var(--farbe-fokus);
+	outline-offset: 2px;
+	box-shadow: 0 0 0 calc(var(--fokus-breite) + 2px) var(--farbe-flaeche);
+}
+
+.collage-flaeche-leer {
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	width: max-content;
+	max-width: 80%;
+	margin: 0;
+	padding: var(--abstand-2) var(--abstand-3);
+	transform: translate(-50%, -50%);
+	background: var(--farbe-flaeche);
+	border: var(--rahmen-breite) solid var(--farbe-linie);
+	border-radius: var(--radius);
+	text-align: center;
+	color: var(--farbe-text);
+}
+
+.collage-element {
+	position: absolute;
+	aspect-ratio: 1 / 1;
+	min-width: var(--bedienflaeche);
+	min-height: var(--bedienflaeche);
+	padding: 0;
+	margin: 0;
+	border: 0;
+	border-radius: var(--radius);
+	background: transparent;
+	cursor: grab;
+	touch-action: none;
+	user-select: none;
+	-webkit-user-select: none;
+	-webkit-touch-callout: none;
+}
+
+.collage-element:active {
+	cursor: grabbing;
+}
+
+.collage-element .item-symbol {
+	width: 100%;
+	height: 100%;
+	pointer-events: none;
+}
+
+/* Auswahl: gestrichelter Rahmen mit hellem Saum, damit er auf jedem Hintergrund sichtbar ist */
+.collage-element-auswahl {
+	outline: var(--rahmen-breite) dashed var(--farbe-primaer-dunkel);
+	outline-offset: 2px;
+	box-shadow: 0 0 0 calc(var(--rahmen-breite) + 2px) rgb(255 255 255 / 0.85);
+}
+
+.collage-element:focus-visible {
+	outline: var(--fokus-breite) solid var(--farbe-fokus);
+	outline-offset: 2px;
+	box-shadow: 0 0 0 calc(var(--fokus-breite) + 2px) var(--farbe-flaeche);
+}
+
+.collage-ansage {
+	min-height: 1.55em;
+	margin: 0 0 var(--abstand-2);
+	font-weight: 700;
+}
+
+/* Werkzeugleiste unter der Fläche */
+
+.collage-werkzeug {
+	max-width: 34rem;
+	margin: 0 0 var(--abstand-5);
+	padding: var(--abstand-3) var(--abstand-4) var(--abstand-2);
+	background: var(--farbe-flaeche);
+	border: var(--rahmen-breite) solid var(--farbe-linie);
+	border-radius: var(--radius-gross);
+	box-shadow: 0 0.25rem 0 rgb(42 33 27 / 0.12);
+}
+
+.collage-werkzeug-leer {
+	margin: 0 0 var(--abstand-2);
+}
+
+.collage-auswahl {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--abstand-3);
+	margin: 0 0 var(--abstand-3);
+	padding: var(--abstand-2) var(--abstand-3);
+	background: var(--farbe-sand-hell);
+	border-radius: var(--radius);
+}
+
+.collage-auswahl-symbol {
+	flex: none;
+	width: 2.75rem;
+}
+
+/* Bei großer Schrift rutscht der Name unter das Symbol, statt Buchstabe für Buchstabe umzubrechen */
+.collage-auswahl > span:last-child {
+	flex: 1 1 8rem;
+	min-width: 0;
+}
+
+.collage-auswahl-zustand {
+	font-size: var(--groesse-klein);
+	color: var(--farbe-text-leise);
+}
+
+.werkzeugleiste {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+	gap: var(--abstand-3) var(--abstand-4);
+	margin: 0 0 var(--abstand-2);
+}
+
+.werkzeug-gruppe {
+	display: flex;
+	flex-direction: column;
+	gap: var(--abstand-2);
+	min-width: 0;
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+
+.werkzeug-gruppe legend {
+	margin: 0 0 var(--abstand-1);
+	padding: 0;
+	font-size: var(--groesse-klein);
+	font-weight: 800;
+	color: var(--farbe-text-leise);
+}
+
+.werkzeug-symbol {
+	flex: none;
+	width: 1.25rem;
+	height: 1.25rem;
+}
+
+.knopf.werkzeug-knopf {
+	width: 100%;
+	justify-content: flex-start;
+	padding: var(--abstand-1) var(--abstand-3);
+	border-radius: var(--radius);
+	font-size: var(--groesse-klein);
+	text-align: left;
+}
+
+/* Steuerkreuz */
+.werkzeug-kreuz {
+	display: grid;
+	grid-template-columns: repeat(3, 3rem);
+	grid-template-rows: repeat(3, 3rem);
+	grid-template-areas:
+		". oben ."
+		"links mitte rechts"
+		". unten .";
+	gap: 0.25rem;
+}
+
+.werkzeug-kreuz::before {
+	content: "";
+	grid-area: mitte;
+	margin: 0.75rem;
+	border: var(--rahmen-breite) solid var(--farbe-rahmen-leise);
+	border-radius: 50%;
+}
+
+.knopf.werkzeug-pfeil {
+	width: 3rem;
+	height: 3rem;
+	padding: 0;
+	border-radius: var(--radius);
+}
+
+.werkzeug-pfeil .werkzeug-symbol {
+	width: 1.5rem;
+	height: 1.5rem;
+}
+
+.kreuz-oben {
+	grid-area: oben;
+}
+
+.kreuz-links {
+	grid-area: links;
+}
+
+.kreuz-rechts {
+	grid-area: rechts;
+}
+
+.kreuz-unten {
+	grid-area: unten;
+}
+
+.knopf.collage-entfernen {
+	border-color: var(--farbe-fehler);
+	color: var(--farbe-fehler);
+	box-shadow: 0 0.1875rem 0 var(--farbe-fehler);
+}
+
+.knopf.collage-entfernen:hover {
+	background: var(--farbe-fehler-hell);
+	color: var(--farbe-fehler);
+}
+
+/* So geht’s: Bedienhinweise zu Tastatur und Ziehen, eingeklappt */
+.collage-tipps {
+	margin: 0;
+	border-top: var(--rahmen-breite) dashed var(--farbe-rahmen-leise);
+}
+
+.collage-tipps summary {
+	display: flex;
+	align-items: center;
+	min-height: var(--bedienflaeche);
+	font-weight: 700;
+	color: var(--farbe-primaer);
+	cursor: pointer;
+}
+
+.collage-tipps p {
+	margin: 0 0 var(--abstand-2);
+	font-size: var(--groesse-klein);
+}
+
+@container (min-width: 30rem) {
+	.collage-hintergruende[data-anzahl="4"] {
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+	}
+}
+
+@container (min-width: 42rem) {
+	.collage-hintergruende:is([data-anzahl="5"], [data-anzahl="6"]) {
+		grid-template-columns: repeat(6, minmax(0, 1fr));
+	}
+}
+
+/* 2 x 2 auf dem Handy: flacherer Bildausschnitt, damit der Streifen niedrig bleibt (das Bild ist "slice"). */
+@container (max-width: 29.99rem) {
+	.collage-hintergruende[data-anzahl="4"] .collage-hintergrund-bild {
+		aspect-ratio: 3 / 1;
+	}
+}
+
+@container (max-width: 19rem) {
+	.collage-hintergruende {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+
+@container (max-width: 13rem) {
+	.collage-hintergruende {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+
+/*
+  Speichern: Der Hauptknopf haftet als Leiste am unteren Rand, solange man darüber gestaltet;
+  am Ende der Seite steht er an seinem Platz. Nur bei genug Höhe (em in Media-Abfragen folgt der
+  Schriftgröße des Browsers): Bei 200 % Zoom oder großer Schrift steht er einfach im Fluss.
+  scroll-padding hält fokussierte Elemente beim Tabben über der Leiste (nichts wird verdeckt).
+*/
+.collage-speichern-leiste {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--abstand-1) var(--abstand-3);
+	margin: 0;
+}
+
+.collage-speichern-leiste .collage-export-meldung {
+	flex: 1 1 10rem;
+	margin: 0;
+}
+
+.collage-speichern-leiste .collage-export-meldung:empty {
+	display: none;
+}
+
+@media (min-height: 30em) {
+	.collage-speichern-leiste {
+		position: sticky;
+		bottom: 0;
+		z-index: 30;
+		margin: 0 calc(-1 * var(--abstand-4));
+		padding: var(--abstand-2) var(--abstand-4);
+		background: var(--farbe-hintergrund);
+		border-top: var(--rahmen-breite) solid var(--farbe-rahmen-leise);
+		box-shadow: 0 -0.375rem 1rem rgb(42 33 27 / 0.1);
+	}
+
+	:root:has(.collage-speichern-leiste) {
+		scroll-padding-bottom: 6rem;
+	}
+
+	:root[data-kontrast="hoch"] .collage-speichern-leiste {
+		background: #ffffff;
+		border-top-color: #000000;
+		box-shadow: none;
+	}
+}
+
+.collage-export {
+	margin-top: var(--abstand-2);
+}
+
+/* Speichern */
+
+.collage-export .feld-hilfe {
+	margin: var(--abstand-2) 0 0;
+}
+
+.collage-export-meldung {
+	font-weight: 700;
+}
+
+.collage-export-meldung:empty,
+.collage-export .fehler:empty {
+	margin: 0;
+}
+
+.collage-dateien {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--abstand-3) var(--abstand-4);
+	align-items: flex-start;
+}
+
+.collage-dateien-text {
+	flex: 1 1 12rem;
+}
+
+.collage-dateien ul {
+	list-style: none;
+	padding: 0;
+	margin: 0;
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: var(--abstand-2);
+}
+
+.collage-vorschau {
+	display: block;
+	flex: none;
+	width: 8rem;
+	max-width: 100%;
+	height: auto;
+	padding: 0.25rem;
+	background: #c48a52;
+	border: var(--rahmen-breite) solid var(--farbe-linie);
+	border-radius: 0.375rem;
+}
+
+.collage-ausstellung {
+	flex: 1 1 100%;
+	margin: 0;
+	padding-top: var(--abstand-3);
+	border-top: var(--rahmen-breite) dashed var(--farbe-rahmen-leise);
+}
+
+/* ---------- Darstellung "forschen" (Klasse 6 bis 8) ----------
+   Gleiche Farben, ruhigere Flächen, keine Schrägen und keine Stempel-Animation, Symbole kleiner. */
+
+:root[data-alter="forschen"] .album-karte {
+	background: var(--farbe-flaeche);
+	border: var(--rahmen-breite) solid var(--farbe-rahmen-leise);
+	border-left: 0.25rem solid var(--farbe-primaer);
+	border-radius: var(--radius);
+	box-shadow: none;
+}
+
+:root[data-alter="forschen"] .album-karte-offen {
+	background: transparent;
+	border-style: dashed;
+	border-left-style: solid;
+	border-left-color: var(--farbe-rahmen);
+}
+
+:root[data-alter="forschen"] .album-bildfeld {
+	width: 3.75rem;
+	background: var(--farbe-sand-hell);
+	border: 1px solid var(--farbe-rahmen-leise);
+	border-radius: 0.25rem;
+}
+
+:root[data-alter="forschen"] .album-karte-offen .album-bildfeld {
+	background: transparent;
+	border-style: dashed;
+	border-color: var(--farbe-rahmen);
+}
+
+:root[data-alter="forschen"] .album-name {
+	font-size: 1.125rem;
+}
+
+:root[data-alter="forschen"] .album-marke {
+	border-radius: 0.25rem;
+	font-family: var(--schrift);
+	font-weight: 800;
+	transform: none;
+	animation: none;
+}
+
+:root[data-alter="forschen"] .album-marke-gefunden {
+	color: var(--farbe-erfolg);
+	background: var(--farbe-erfolg-hell);
+}
+
+:root[data-alter="forschen"] .knopf.collage-sticker {
+	box-shadow: none;
+}
+
+:root[data-alter="forschen"] .collage-sticker-symbol {
+	width: 2.25rem;
+	padding: 0;
+	background: none;
+	border-radius: 0;
+}
+
+:root[data-alter="forschen"] .collage-hintergrund-wahl:has(input:checked) {
+	box-shadow: none;
+}
+
+:root[data-alter="forschen"] .collage-hintergrund-bild {
+	border-width: 1px;
+	border-color: var(--farbe-rahmen);
+	border-radius: 0.25rem;
+}
+
+/* Schlichter Rahmen: Passepartout statt Holzrahmen */
+:root[data-alter="forschen"] .collage-rahmen {
+	padding: var(--abstand-2);
+	background: var(--farbe-flaeche);
+	border: 1px solid var(--farbe-rahmen);
+	border-radius: 0.25rem;
+	box-shadow: none;
+}
+
+:root[data-alter="forschen"] .collage-flaeche {
+	border-width: 1px;
+	border-color: var(--farbe-rahmen-leise);
+}
+
+:root[data-alter="forschen"] .collage-ansage {
+	font-weight: 600;
+}
+
+/* Ruhigere Werkzeugleiste: flache Knöpfe, keine Schatten, kein Kreis im Steuerkreuz */
+:root[data-alter="forschen"] .collage-werkzeug {
+	padding: var(--abstand-3) var(--abstand-4) var(--abstand-1);
+	background: var(--farbe-flaeche);
+	border: 1px solid var(--farbe-rahmen);
+	border-radius: var(--radius);
+	box-shadow: none;
+}
+
+:root[data-alter="forschen"] .collage-auswahl {
+	padding: var(--abstand-1) 0 var(--abstand-1) var(--abstand-3);
+	background: none;
+	border-left: 0.25rem solid var(--farbe-primaer);
+	border-radius: 0;
+}
+
+:root[data-alter="forschen"] .collage-auswahl-symbol {
+	width: 2rem;
+}
+
+:root[data-alter="forschen"] .werkzeugleiste .knopf {
+	box-shadow: none;
+	font-weight: 700;
+}
+
+:root[data-alter="forschen"] .werkzeug-kreuz::before {
+	display: none;
+}
+
+:root[data-alter="forschen"] .werkzeug-gruppe legend {
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+}
+
+:root[data-alter="forschen"] .collage-tipps,
+:root[data-alter="forschen"] .collage-ausstellung {
+	border-top-style: solid;
+	border-top-width: 1px;
+}
+
+:root[data-alter="forschen"] .collage-vorschau {
+	background: var(--farbe-flaeche);
+	border-width: 1px;
+	border-color: var(--farbe-rahmen);
+	border-radius: 0.25rem;
+}
+
+:root[data-alter="forschen"][data-kontrast="hoch"] .album-karte,
+:root[data-alter="forschen"][data-kontrast="hoch"] .album-bildfeld,
+:root[data-alter="forschen"][data-kontrast="hoch"] .collage-rahmen,
+:root[data-alter="forschen"][data-kontrast="hoch"] .collage-werkzeug {
+	border-color: #000000;
+}
+
+/* ---------- Hoher Kontrast ---------- */
+
+:root[data-kontrast="hoch"] .album-karte,
+:root[data-kontrast="hoch"] .album-bildfeld,
+:root[data-kontrast="hoch"] .collage-hintergrund-wahl,
+:root[data-kontrast="hoch"] .collage-vorschau {
+	border-color: var(--farbe-rahmen);
+	box-shadow: none;
+}
+
+:root[data-kontrast="hoch"] .collage-rahmen,
+:root[data-kontrast="hoch"] .collage-vorschau {
+	background: #ffffff;
+	box-shadow: none;
+}
+
+:root[data-kontrast="hoch"] .collage-hintergrund-wahl:has(input:checked) {
+	box-shadow: inset 0 0 0 0.1875rem #000000;
+}
+
+:root[data-kontrast="hoch"] .item-symbol-umriss {
+	color: #000000;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.album-marke-gefunden {
+		animation: none;
+	}
+}
+
+@media (forced-colors: active) {
+	.collage-flaeche,
+	.collage-rahmen,
+	.album-karte,
+	.album-marke {
+		border-color: CanvasText;
+	}
+
+	.collage-element-auswahl {
+		outline-color: Highlight;
+	}
+}

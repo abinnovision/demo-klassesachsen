@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-labelledby="t">
+  <title id="t">klasseSachsen Demonstrator</title>
+  <g stroke="#2a211b" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
+    <circle cx="24" cy="24" r="22" fill="#c6e4f4"/>
+    <path d="M2.8 30 Q24 21 45.2 30 A22 22 0 0 1 2.8 30 Z" fill="#8fc27b"/>
+    <path d="M15 34 V21 h3 v-3 h4 v3 h4 v-3 h4 v3 h3 V34 Z" fill="#f2dfb8"/>
+    <path d="M21 34 v-5 a3 3 0 0 1 6 0 v5 Z" fill="#2a211b"/>
+    <path d="M10.5 35 V17 h7 V35 Z" fill="#f2dfb8"/>
+    <path d="M30.5 35 V17 h7 V35 Z" fill="#f2dfb8"/>
+    <path d="M9 17.5 L14 7.5 L19 17.5 Z" fill="#b4401c"/>
+    <path d="M29 17.5 L34 7.5 L39 17.5 Z" fill="#b4401c"/>
+    <path d="M13 26 v-2.5 a1 1 0 0 1 2 0 V26 Z M33 26 v-2.5 a1 1 0 0 1 2 0 V26 Z" fill="#2a211b" stroke-width="1.5"/>
+  </g>
+</svg>

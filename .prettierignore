@@ -1,0 +1,2 @@
+# Quest content keeps its authored layout; check-content validates it against the schema.
+apps/web/content/
