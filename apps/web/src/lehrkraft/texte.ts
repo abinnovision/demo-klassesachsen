@@ -5,6 +5,7 @@
  */
 
 import { textIn } from "../content/useText";
+import { abstandWort, stufenText } from "../minigames/schaetzfrage/strings";
 import {
 	BEREICHE,
 	beobachteteStationen,
@@ -15,6 +16,7 @@ import {
 import { BAUSTEINE, STUFEN_NAME } from "./raster";
 import { lk, lkStrings, ohneDoppelteGruppe } from "./strings";
 
+import type { Altersstufe } from "../app/alter";
 import type { Rolle } from "../app/ereignisse";
 import type { MinigameTyp, Quest, Sprache, Text } from "../content/types";
 import type {
@@ -51,7 +53,8 @@ function dauer(sekunden: number, sprache: Sprache): string {
 
 /**
  * Versuche (E3) beschreibend, in den Worten der Aufgabe: Puzzle "geprüft" und "ohne passende Reihenfolge",
- * Schätzfrage "Schätzung abgegeben" und "noch nicht im Zielbereich". Keine wertenden Wörter (Anlage 2, 1.2).
+ * Schätzfrage "Schätzung abgegeben" und "noch nicht im Zielbereich" (Zielbereich wie bei der Gruppe, siehe
+ * zielbereichTexte()). Keine wertenden Wörter (Anlage 2, 1.2).
  */
 function versuchText(
 	s: StationAuswertung,
@@ -306,6 +309,42 @@ export function stationName(
 	return s
 		? lk("stationName", sprache, { nr, titel: textIn(s.titel, sprache) })
 		: lk("stationKurz", sprache, { nr, gesamt: quest.stationen.length });
+}
+
+/**
+ * Zielbereich jeder Schätzfrage der Quest, in denselben Worten wie die Ergebnis-Karte der Gruppe
+ * (gemeinsamer Maßstab, siehe imZielbereich() in src/minigames/schaetzfrage/bewertung.ts):
+ * bis einschließlich `stufen.nah_dran` aus den Inhalten.
+ */
+export function zielbereichTexte(quest: Quest, sprache: Sprache): string[] {
+	return quest.stationen.flatMap((s) => {
+		if (s.typ !== "schaetzfrage") {
+			return [];
+		}
+
+		const { stufen, einheit } = s.config;
+		const wort = (stufe: "ganz_nah" | "nah_dran", alter: Altersstufe) =>
+			stufenText({
+				bewertung: { stufe, abstand: stufen[stufe] },
+				sprache,
+				alter,
+			});
+
+		return [
+			lk("zielbereich", sprache, {
+				station: stationName(quest, s.nr, sprache),
+				bis: abstandWort({
+					abstand: stufen.nah_dran,
+					einheit: einheit?.trim() === "" ? undefined : einheit?.trim(),
+					sprache,
+				}),
+				ganzNah: wort("ganz_nah", "entdecken"),
+				nahDran: wort("nah_dran", "entdecken"),
+				ganzNahForschen: wort("ganz_nah", "forschen"),
+				nahDranForschen: wort("nah_dran", "forschen"),
+			}),
+		];
+	});
 }
 
 export function wegName(weg: string, sprache: Sprache): string {

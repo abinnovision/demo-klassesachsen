@@ -16,7 +16,12 @@ import { Kompetenzraster } from "./Kompetenzraster";
 import { GERAET_ID, springeZu } from "./modell";
 import { BEREICH_NAME, BEREICH_QUELLE } from "./raster";
 import { useLkT } from "./strings";
-import { beobachtungen, entwurfErzeugen, zeitText } from "./texte";
+import {
+	beobachtungen,
+	entwurfErzeugen,
+	zeitText,
+	zielbereichTexte,
+} from "./texte";
 
 import type { GruppeMitDaten } from "./modell";
 import type { LkSchluessel } from "./strings";
@@ -100,6 +105,9 @@ function Woher() {
 					))}
 				</ul>
 				<p data-zitat-ausschreibung="">{l("woherBegriffe")}</p>
+				{zielbereichTexte(albrechtsburg, sprache).map((z) => (
+					<p key={z}>{z}</p>
+				))}
 				<p>{l("woherAbgrenzung")}</p>
 			</div>
 		</details>

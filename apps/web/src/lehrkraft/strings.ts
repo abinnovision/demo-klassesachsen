@@ -426,6 +426,13 @@ export const lkStrings = {
 		einfach: "davon {anzahl} noch nicht nah genug",
 	},
 	schaetzungImZiel: { standard: "im Zielbereich", einfach: "nah genug" },
+	// Gemeinsamer Maßstab mit der Ergebnis-Karte der Gruppe; die Stufen-Wörter kommen aus der Schätzfrage.
+	zielbereich: {
+		standard:
+			"Zielbereich der Schätzfrage an {station}: höchstens {bis} Abstand zur Lösung. Die Gruppe sieht dann „{ganzNah}“ oder „{nahDran}“, in der Darstellung Forschen „{ganzNahForschen}“ oder „{nahDranForschen}“. Erst bei größerem Abstand zählt eine Schätzung als noch nicht im Zielbereich.",
+		einfach:
+			"Schätzfrage an {station}: Nah genug heißt höchstens {bis} daneben. Die Gruppe sieht dann „{ganzNah}“ oder „{nahDran}“, bei Forschen „{ganzNahForschen}“ oder „{nahDranForschen}“.",
+	},
 	hilfeGenutzt: {
 		standard: "Hilfe {mal} genutzt",
 		einfach: "Hilfe {mal} geholt",

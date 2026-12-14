@@ -21,36 +21,24 @@ import { useMinigameHilfe } from "../Hilfe";
 import {
 	anteil,
 	bewerte,
+	imZielbereich,
 	leseEingabe,
 	marken,
 	normalisiere,
 	zahlText,
 } from "./bewertung";
 import "./schaetzfrage.css";
-import { ts } from "./strings";
+import { abstandWort, stufenText as stufenWort, ts } from "./strings";
 
 import type { Stimmung } from "../../app/Erzaehler";
 import type { SchaetzfrageConfig } from "../../content/types";
 import type { MinigameProps } from "../types";
-import type { Bewertung, Stufe } from "./bewertung";
+import type { Bewertung } from "./bewertung";
 import type { SchaetzfrageSchluessel } from "./strings";
 import type { CSSProperties, SubmitEvent } from "react";
 
 /** Wartezeit, bis ein neuer Wert angesagt wird (damit Pfeiltasten am Regler die Ansage nicht überladen). */
 const ANSAGE_VERZOEGERUNG_MS = 700;
-
-const STUFEN_SCHLUESSEL = {
-	ganz_nah: "ganzNah",
-	nah_dran: "nahDran",
-	weit_weg: "nochWeitWeg",
-} as const satisfies Record<Stufe, string>;
-
-/** Sachliche Stufen für die Darstellung "forschen". */
-const STUFEN_FORSCHEN = {
-	ganz_nah: "stufeGanzNah",
-	nah_dran: "stufeNahDran",
-	weit_weg: "stufeWeitWeg",
-} as const satisfies Record<Stufe, SchaetzfrageSchluessel>;
 
 function doroReaktion(b: Bewertung): {
 	text: SchaetzfrageSchluessel;
@@ -180,7 +168,8 @@ export default function Schaetzfrage({
 	const abgeben = (ereignis: SubmitEvent<HTMLFormElement>) => {
 		ereignis.preventDefault();
 		const ergebnis = bewerte(feldUebernehmen(), config);
-		beobachter.abgegeben(ergebnis.stufe === "ganz_nah");
+		// Gemeinsamer Maßstab: bis einschließlich "nah dran" im Zielbereich, kein Fehlversuch.
+		beobachter.abgegeben(imZielbereich(ergebnis.stufe));
 		setBewertung(ergebnis);
 		setAnsage(`${stufenText(ergebnis)} ${abstandText(ergebnis)}`);
 		// Abgegeben heißt fertig: Die Station zeigt sofort den Fund, das Ergebnis bleibt darunter stehen.
@@ -190,21 +179,12 @@ export default function Schaetzfrage({
 		}
 	};
 
-	const stufenText = (b: Bewertung) => {
-		if (b.abstand === 0) {
-			return st("genauGetroffen");
-		}
-
-		return forschen
-			? st(STUFEN_FORSCHEN[b.stufe])
-			: uebersetze(STUFEN_SCHLUESSEL[b.stufe], sprache);
-	};
+	const stufenText = (b: Bewertung) =>
+		stufenWort({ bewertung: b, sprache, alter });
 
 	/** Abstand mit Einheit. Ohne Einheit aus den Inhalten ist es eine Jahreszahl-Frage: "29 Jahre". */
 	const abstandMitEinheit = (abstand: number) =>
-		einheit
-			? zahlText(abstand, einheit)
-			: st(abstand === 1 ? "jahr" : "jahre", { anzahl: zahlText(abstand) });
+		abstandWort({ abstand, einheit, sprache, alter });
 
 	const abstandText = (b: Bewertung) =>
 		b.abstand === 0

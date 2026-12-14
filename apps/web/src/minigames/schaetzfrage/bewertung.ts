@@ -83,6 +83,16 @@ export function stufeFuer(
 	return "weit_weg";
 }
 
+/**
+ * Gemeinsamer Maßstab für Team und Lehrkraft: Im Zielbereich ist alles bis einschließlich `stufen.nah_dran`
+ * aus den Inhalten, also "Ganz nah!" bzw. "Sehr genau" und "Nah dran!" bzw. "Gute Näherung".
+ * Nur eine Schätzung außerhalb ("Noch weit weg." bzw. "Deutliche Abweichung") meldet die Schätzfrage als
+ * Versuch, der noch nicht passte (E3 mit richtig = false).
+ */
+export function imZielbereich(stufe: Stufe): boolean {
+	return stufe !== "weit_weg";
+}
+
 /** Bewertet eine Schätzung. Werte außerhalb von min bis max werden vorher geklemmt. */
 export function bewerte(
 	wert: number,

@@ -4,6 +4,7 @@ import { albrechtsburg } from "../../content/quest";
 import {
 	anteil,
 	bewerte,
+	imZielbereich,
 	klemme,
 	leseEingabe,
 	marken,
@@ -11,7 +12,7 @@ import {
 	stufeFuer,
 	zahlText,
 } from "./bewertung";
-import { schaetzfrageStrings } from "./strings";
+import { schaetzfrageStrings, stufenText } from "./strings";
 
 import type { SchaetzfrageConfig } from "../../content/types";
 
@@ -178,6 +179,43 @@ describe("stufeFuer", () => {
 		expect(stufeFuer(10.5, stufen)).toBe("nah_dran");
 		expect(stufeFuer(50, stufen)).toBe("nah_dran");
 		expect(stufeFuer(50.5, stufen)).toBe("weit_weg");
+	});
+});
+
+describe("imZielbereich (gemeinsamer Maßstab für Gruppe und Lehrkraft)", () => {
+	it("alles bis einschließlich nah_dran ist im Zielbereich", () => {
+		expect(imZielbereich("ganz_nah")).toBe(true);
+		expect(imZielbereich("nah_dran")).toBe(true);
+		expect(imZielbereich("weit_weg")).toBe(false);
+	});
+
+	it("die Worte der Gruppe passen zum Zielbereich", () => {
+		const config = {
+			min: 1300,
+			max: 1700,
+			schritt: 1,
+			loesung: 1471,
+			stufen: { ganz_nah: 10, nah_dran: 50 },
+		};
+		const b = bewerte(1500, config);
+		expect(b.abstand).toBe(29);
+		expect(imZielbereich(b.stufe)).toBe(true);
+		expect(
+			stufenText({ bewertung: b, sprache: "standard", alter: "forschen" }),
+		).toBe("Gute Näherung");
+		expect(stufenText({ bewertung: b, sprache: "standard" })).toBe("Nah dran!");
+		const weit = bewerte(1522, config);
+		expect(imZielbereich(weit.stufe)).toBe(false);
+		expect(
+			stufenText({ bewertung: weit, sprache: "standard", alter: "forschen" }),
+		).toBe("Deutliche Abweichung");
+		expect(
+			stufenText({
+				bewertung: bewerte(1471, config),
+				sprache: "einfach",
+				alter: "forschen",
+			}),
+		).toBe("Genau richtig");
 	});
 });
 
