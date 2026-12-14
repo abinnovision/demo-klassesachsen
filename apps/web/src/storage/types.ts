@@ -35,6 +35,30 @@ export interface CollageElement {
 	groesse: number;
 }
 
+/**
+ * Ergebnis der Gruppe an einer Station, für Forschungsbericht und Urkunde. Nur auf dem Gerät,
+ * keine Namen, keine Punkte, keine Freitexte: feste Kennungen aus den Inhalten und Zahlen.
+ * `typ` ist der Minigame-Typ der Station; passt er nicht (mehr) zur Station, wird das Ergebnis nicht gezeigt.
+ */
+export type StationErgebnis =
+	| {
+			typ: "puzzle";
+			/** Wie oft die Gruppe "Prüfen" gedrückt hat, bis die Reihenfolge stimmte (mindestens 1). */
+			pruefungen: number;
+	  }
+	| {
+			typ: "schaetzfrage";
+			/** Die abgegebene Schätzung; Lösung und Stufe kommen aus den Inhalten. */
+			schaetzung: number;
+	  }
+	| {
+			typ: "dilemma";
+			/** ID der gewählten Option. */
+			option: string;
+			/** ID der gewählten Begründung (nur Darstellung "forschen"). */
+			begruendung?: string;
+	  };
+
 export interface Fortschritt {
 	/** Frei wählbar, bleibt nur auf dem Gerät, nie im Export. */
 	teamname: string;
@@ -44,6 +68,11 @@ export interface Fortschritt {
 	items: string[];
 	/** Entwurf der Collage. */
 	collage: CollageElement[];
+	/**
+	 * Ergebnisse je Station, Schlüssel ist die Stationsnummer als Text. Ältere Stände ohne das Feld
+	 * bleiben gültig (dann leer). "Daten löschen" entfernt sie mit dem übrigen Fortschritt.
+	 */
+	ergebnisse: Record<string, StationErgebnis>;
 }
 
 export interface GespeicherterStand {
@@ -69,6 +98,8 @@ export interface FortschrittKontext {
 	setzeTeamname: (name: string) => void;
 	/** Markiert eine Station als erledigt (mehrfacher Aufruf ist harmlos). */
 	stationAbschliessen: (nr: number) => void;
+	/** Merkt das Ergebnis der Gruppe an einer Station (ein neues ersetzt ein älteres). */
+	ergebnisMerken: (nr: number, ergebnis: StationErgebnis) => void;
 	/** Legt ein Item ins Album (mehrfacher Aufruf ist harmlos). */
 	itemSammeln: (itemId: string) => void;
 	setzeCollage: (elemente: CollageElement[]) => void;
@@ -89,4 +120,5 @@ export const LEERER_FORTSCHRITT: Fortschritt = {
 	erledigteStationen: [],
 	items: [],
 	collage: [],
+	ergebnisse: {},
 };

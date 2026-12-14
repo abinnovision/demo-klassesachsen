@@ -276,12 +276,25 @@ export default function Dilemma({
 		}
 
 		// Die endgültige Begründung einmal melden (E8 'begruendung', E4 'begruendung-<id>').
-		if (begruendungNoetig && begruendung) {
+		const begruendet = begruendungNoetig && begruendung !== null;
+		if (begruendet) {
 			beobachter.begruendet(begruendung);
+			// Die Aufforderung "Gebt sie ab, ..." darf nach dem Abgeben nicht stehen bleiben.
+			setAnsage(d("ansageBegruendungAbgegeben"));
 		}
 
 		setBeendet(true);
-		onFertig({ geloest: true });
+		// Für Bericht und Urkunde: gewählte Option und, falls gegeben, die Begründung (nur Kennungen).
+		onFertig({
+			geloest: true,
+			...(zustand.wahl && {
+				ergebnis: {
+					typ: "dilemma",
+					option: zustand.wahl,
+					...(begruendet && { begruendung }),
+				},
+			}),
+		});
 	};
 
 	const beiAndereSeite = () => {

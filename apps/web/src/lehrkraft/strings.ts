@@ -211,6 +211,14 @@ export const lkStrings = {
 			"Aufgezeichnet wird nur bei Klasse 4 bis 8. Klasse 4 und 5 sehen „Entdecken“, Klasse 6 bis 8 „Forschen“.",
 	},
 	"lg-k1-3": { standard: "Klassenstufe 1 bis 3", einfach: "Klasse 1 bis 3" },
+	"lg-k4-5": {
+		standard: "Klassenstufe 4 und 5",
+		einfach: "Klasse 4 und 5",
+	},
+	"lg-k6-8": {
+		standard: "Klassenstufe 6 bis 8",
+		einfach: "Klasse 6 bis 8",
+	},
 	"lg-k4": { standard: "Klassenstufe 4", einfach: "Klasse 4" },
 	"lg-k5": { standard: "Klassenstufe 5", einfach: "Klasse 5" },
 	"lg-k6": { standard: "Klassenstufe 6", einfach: "Klasse 6" },
@@ -223,6 +231,12 @@ export const lkStrings = {
 	"lg-ausserschulisch": {
 		standard: "außerschulische Gruppe",
 		einfach: "keine Schulklasse",
+	},
+	lerngruppeVorbelegt: {
+		standard:
+			"Vorbelegt mit der Klassenwahl auf der Startseite dieses Geräts. Sie können die Lerngruppe ändern.",
+		einfach:
+			"Das hat die Gruppe auf der Startseite gewählt. Sie können es ändern.",
 	},
 	lerngruppeOffen: {
 		standard: "noch nicht zugeordnet",
@@ -426,6 +440,13 @@ export const lkStrings = {
 		einfach: "davon {anzahl} noch nicht nah genug",
 	},
 	schaetzungImZiel: { standard: "im Zielbereich", einfach: "nah genug" },
+	// Gemeinsamer Maßstab mit der Ergebnis-Karte der Gruppe; die Stufen-Wörter kommen aus der Schätzfrage.
+	zielbereich: {
+		standard:
+			"Zielbereich der Schätzfrage an {station}: höchstens {bis} Abstand zur Lösung. Die Gruppe sieht dann „{ganzNah}“ oder „{nahDran}“, in der Darstellung Forschen „{ganzNahForschen}“ oder „{nahDranForschen}“. Erst bei größerem Abstand zählt eine Schätzung als noch nicht im Zielbereich.",
+		einfach:
+			"Schätzfrage an {station}: Nah genug heißt höchstens {bis} daneben. Die Gruppe sieht dann „{ganzNah}“ oder „{nahDran}“, bei Forschen „{ganzNahForschen}“ oder „{nahDranForschen}“.",
+	},
 	hilfeGenutzt: {
 		standard: "Hilfe {mal} genutzt",
 		einfach: "Hilfe {mal} geholt",

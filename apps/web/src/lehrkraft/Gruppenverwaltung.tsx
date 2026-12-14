@@ -179,6 +179,7 @@ export function Gruppenverwaltung({
 						g.lerngruppe !== "" && !inKernzielgruppe(g.lerngruppe);
 					const lgId = `lk-lg-${g.id}`;
 					const fehlerId = `lk-lg-fehler-${g.id}`;
+					const vorbelegtId = `lk-lg-vorbelegt-${g.id}`;
 					// Auf diesem Gerät gilt die eingestellte Darstellung, sonst die aus der Klassenstufe.
 					const darstellung = geraet
 						? geraetAltersstufe
@@ -204,11 +205,13 @@ export function Gruppenverwaltung({
 									id={lgId}
 									className="eingabe"
 									value={g.lerngruppe}
-									aria-describedby={
-										freigabeFehler === g.id
-											? `${fehlerId} lk-lg-hilfe`
-											: "lk-lg-hilfe"
-									}
+									aria-describedby={[
+										freigabeFehler === g.id ? fehlerId : "",
+										d.lerngruppeVorbelegt ? vorbelegtId : "",
+										"lk-lg-hilfe",
+									]
+										.filter(Boolean)
+										.join(" ")}
 									onChange={(e) => {
 										aktionen.lerngruppe(
 											g.id,
@@ -226,6 +229,11 @@ export function Gruppenverwaltung({
 										</option>
 									))}
 								</select>
+								{d.lerngruppeVorbelegt && (
+									<p id={vorbelegtId} className="feld-hilfe">
+										{l("lerngruppeVorbelegt")}
+									</p>
+								)}
 							</div>
 
 							<p className="lk-freigabe-stand">

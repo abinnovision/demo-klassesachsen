@@ -17,6 +17,7 @@ const stand: GespeicherterStand = {
 		erledigteStationen: [1],
 		items: ["baustein"],
 		collage: [],
+		ergebnisse: {},
 	},
 	einstellungen: {
 		sprache: "standard",

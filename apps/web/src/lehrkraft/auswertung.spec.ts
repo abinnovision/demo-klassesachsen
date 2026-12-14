@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 
+import { strings } from "../app/strings";
 import { albrechtsburg } from "../content/quest";
+import { bewerte, imZielbereich } from "../minigames/schaetzfrage/bewertung";
+import { stufenText } from "../minigames/schaetzfrage/strings";
 import {
 	auswerten,
 	BEREICHE,
@@ -14,16 +17,23 @@ import {
 	bereinige,
 	inKernzielgruppe,
 	istVorschlag,
+	LERNGRUPPE_ZUR_KLASSE,
 	LERNGRUPPEN,
 	VORSCHLAEGE,
 	wirdErfasst,
 } from "./gruppen";
 import { BAUSTEINE, RASTER, STUFEN_NAME, TAXONOMIE } from "./raster";
 import { lkStrings } from "./strings";
-import { beobachtungen, entwurfErzeugen, gruendeText, mal } from "./texte";
+import {
+	beobachtungen,
+	entwurfErzeugen,
+	gruendeText,
+	mal,
+	zielbereichTexte,
+} from "./texte";
 
 import type { Ereignis } from "../app/ereignisse";
-import type { Sprache } from "../content/types";
+import type { Sprache, Station } from "../content/types";
 import type { Auswertung } from "./auswertung";
 
 const STATIONEN = [1, 2, 3];
@@ -34,6 +44,19 @@ const DILEMMA = albrechtsburg.stationen
 const SPRACHEN: Sprache[] = ["standard", "einfach"];
 let t = Date.parse("2026-11-30T09:00:00Z");
 const z = () => new Date((t += 60_000)).toISOString();
+
+/** Die Schätzfrage der Quest, über den Minigame-Typ gefunden (nicht über die Nummer). */
+function schaetzStation(): Extract<Station, { typ: "schaetzfrage" }> {
+	const station = albrechtsburg.stationen.find(
+		(s): s is Extract<Station, { typ: "schaetzfrage" }> =>
+			s.typ === "schaetzfrage",
+	);
+	if (!station) {
+		throw new Error("keine Schätzfrage in der Quest");
+	}
+
+	return station;
+}
 
 /** Verbotene Ausgaben nach G3: Noten, Punkte, Prozentwerte, Rangfolgen. */
 const VERBOTEN =
@@ -242,6 +265,76 @@ describe("auswerten", () => {
 		expect(gruendeText(stufenVorschlag(a).problemloesung, "standard")).toBe(
 			"Versuche, die noch nicht passten: 1",
 		);
+	});
+
+	it("schätzfrage: Lehrkraft-Text und Text der Gruppe nutzen denselben Maßstab (Gute Näherung ist im Zielbereich)", () => {
+		const station = schaetzStation();
+		const { config } = station;
+		const nrn = albrechtsburg.stationen.map((s) => s.nr);
+		const textBei = (abstand: number, sprache: Sprache) => {
+			// Schätzung unterhalb der Lösung, falls oberhalb nicht mehr im Bereich.
+			const wert =
+				config.loesung + abstand <= config.max
+					? config.loesung + abstand
+					: config.loesung - abstand;
+			const bewertung = bewerte(wert, config);
+			const e: Ereignis[] = [
+				{ nr: "E1", typ: "station-beginn", station: station.nr, zeit: z() },
+				{
+					nr: "E3",
+					typ: "versuch",
+					station: station.nr,
+					zeit: z(),
+					// So meldet die Schätzfrage den Versuch (src/minigames/schaetzfrage/index.tsx).
+					richtig: imZielbereich(bewertung.stufe),
+				},
+			];
+			const lehrkraft = beobachtungen(auswerten(e, nrn), albrechtsburg, sprache)
+				.problemloesung[0];
+
+			return {
+				lehrkraft: lehrkraft ?? "",
+				entdecken: stufenText({ bewertung, sprache, alter: "entdecken" }),
+				forschen: stufenText({ bewertung, sprache, alter: "forschen" }),
+				fehlversuche: stufenVorschlag(auswerten(e, nrn)).problemloesung.gruende,
+			};
+		};
+
+		// Das Beispiel aus der Rückmeldung: 29 Jahre Abstand.
+		const beispiel = textBei(29, "standard");
+		expect(beispiel.forschen).toBe("Gute Näherung");
+		expect(beispiel.entdecken).toBe("Nah dran!");
+		expect(beispiel.lehrkraft).toContain("im Zielbereich");
+		expect(beispiel.lehrkraft).not.toContain("noch nicht");
+		expect(beispiel.fehlversuche).toEqual([{ art: "ohneFehlversuch" }]);
+
+		for (const sprache of SPRACHEN) {
+			const ziel = lkStrings.schaetzungImZiel[sprache];
+			const nicht = lkStrings.schaetzungNichtImZiel[sprache].replace(
+				/^davon \{anzahl\} /,
+				"",
+			);
+			const [zielbereich] = zielbereichTexte(albrechtsburg, sprache);
+			// Im Zielbereich: "Ganz nah!"/"Sehr genau" und "Nah dran!"/"Gute Näherung", bis einschließlich nah_dran.
+			for (const abstand of [
+				config.stufen.ganz_nah,
+				config.stufen.ganz_nah + 1,
+				config.stufen.nah_dran,
+			]) {
+				const b = textBei(abstand, sprache);
+				expect(b.lehrkraft, String(abstand)).toContain(ziel);
+				expect(b.lehrkraft).not.toContain(nicht);
+				// Die Erklärung für die Lehrkraft nennt genau die Worte, die die Gruppe sieht.
+				expect(zielbereich).toContain(`„${b.entdecken}“`);
+				expect(zielbereich).toContain(`„${b.forschen}“`);
+			}
+
+			expect(textBei(0, sprache).lehrkraft).toContain(ziel);
+			const weit = textBei(config.stufen.nah_dran + 1, sprache);
+			expect(weit.lehrkraft).toContain(nicht);
+			expect(zielbereich).not.toContain(`„${weit.entdecken}“`);
+			expect(zielbereich).not.toContain(`„${weit.forschen}“`);
+		}
 	});
 
 	it("wertet Ereignisse in zeitlicher Reihenfolge aus, auch wenn sie unsortiert ankommen", () => {
@@ -766,8 +859,10 @@ describe("keine Noten, Punkte, Prozentwerte oder Rangfolgen (G3)", () => {
 describe("gruppen", () => {
 	it("kernzielgruppe sind die Klassenstufen 4 bis 8", () => {
 		expect(LERNGRUPPEN.filter(inKernzielgruppe)).toEqual([
+			"k4-5",
 			"k4",
 			"k5",
+			"k6-8",
 			"k6",
 			"k7",
 			"k8",
@@ -800,8 +895,10 @@ describe("gruppen", () => {
 	it("lerngruppe setzt die Darstellung: Klasse 4 und 5 Entdecken, 6 bis 8 Forschen, sonst unverändert", () => {
 		expect(LERNGRUPPEN.map((l) => [l, altersstufeFuer(l)])).toEqual([
 			["k1-3", null],
+			["k4-5", "entdecken"],
 			["k4", "entdecken"],
 			["k5", "entdecken"],
+			["k6-8", "forschen"],
 			["k6", "forschen"],
 			["k7", "forschen"],
 			["k8", "forschen"],
@@ -809,6 +906,21 @@ describe("gruppen", () => {
 			["ausserschulisch", null],
 		]);
 		expect(altersstufeFuer("")).toBeNull();
+	});
+
+	it("die Klassenwahl der Startseite entspricht einer Lerngruppe in der Kernzielgruppe mit derselben Darstellung", () => {
+		for (const stufe of ["entdecken", "forschen"] as const) {
+			const l = LERNGRUPPE_ZUR_KLASSE[stufe];
+			expect(inKernzielgruppe(l)).toBe(true);
+			expect(altersstufeFuer(l)).toBe(stufe);
+			expect(
+				wirdErfasst({ herkunft: "geraet", lerngruppe: l, freigegeben: true }),
+			).toBe(true);
+		}
+
+		// Gleiche Worte wie die Karten der Klassenwahl ("Klasse 4 und 5", "Klasse 6 bis 8").
+		expect(lkStrings["lg-k4-5"].einfach).toBe(strings.klasseKleinTitel.einfach);
+		expect(lkStrings["lg-k6-8"].einfach).toBe(strings.klasseGrossTitel.einfach);
 	});
 
 	it("beispielgruppen haben plausible Klassenstufen in der Kernzielgruppe, beide Darstellungen kommen vor", () => {

@@ -57,11 +57,16 @@ let zaehler = 0;
 
 export type Herkunft = "geraet" | "beispiel" | "neu";
 
-/** Lerngruppenzuordnung bei der Questfreigabe (Anlage 2, 2 Abs. 3). '' = noch nicht gewählt. */
+/**
+ * Lerngruppenzuordnung bei der Questfreigabe (Anlage 2, 2 Abs. 3). '' = noch nicht gewählt.
+ * "k4-5" und "k6-8" entsprechen der Klassenwahl auf der Startseite ("Klasse 4 und 5", "Klasse 6 bis 8").
+ */
 export const LERNGRUPPEN = [
 	"k1-3",
+	"k4-5",
 	"k4",
 	"k5",
+	"k6-8",
 	"k6",
 	"k7",
 	"k8",
@@ -71,9 +76,15 @@ export const LERNGRUPPEN = [
 
 export type Lerngruppe = (typeof LERNGRUPPEN)[number];
 
+/** Lerngruppe zur Klassenwahl auf der Startseite (Vorbelegung für die Gruppe auf diesem Gerät). */
+export const LERNGRUPPE_ZUR_KLASSE: Record<Altersstufe, Lerngruppe> = {
+	entdecken: "k4-5",
+	forschen: "k6-8",
+};
+
 /** Kernzielgruppe nach Abschnitt 2.1: Klassenstufen 4 bis 8. */
 export function inKernzielgruppe(l: Lerngruppe | ""): boolean {
-	return l === "k4" || l === "k5" || l === "k6" || l === "k7" || l === "k8";
+	return altersstufeFuer(l) !== null;
 }
 
 /**
@@ -81,11 +92,11 @@ export function inKernzielgruppe(l: Lerngruppe | ""): boolean {
  * Klasse 6 bis 8 'forschen'. Außerhalb der Kernzielgruppe oder ohne Zuordnung: `null` (bleibt, wie sie ist).
  */
 export function altersstufeFuer(l: Lerngruppe | ""): Altersstufe | null {
-	if (l === "k4" || l === "k5") {
+	if (l === "k4-5" || l === "k4" || l === "k5") {
 		return "entdecken";
 	}
 
-	if (l === "k6" || l === "k7" || l === "k8") {
+	if (l === "k6-8" || l === "k6" || l === "k7" || l === "k8") {
 		return "forschen";
 	}
 
