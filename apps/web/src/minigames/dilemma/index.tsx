@@ -279,6 +279,8 @@ export default function Dilemma({
 		const begruendet = begruendungNoetig && begruendung !== null;
 		if (begruendet) {
 			beobachter.begruendet(begruendung);
+			// Die Aufforderung "Gebt sie ab, ..." darf nach dem Abgeben nicht stehen bleiben.
+			setAnsage(d("ansageBegruendungAbgegeben"));
 		}
 
 		setBeendet(true);

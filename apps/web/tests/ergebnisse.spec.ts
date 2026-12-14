@@ -1,6 +1,6 @@
 /*
  * Ergebnisse der Gruppe auf Urkunde und Forschungsbericht (nur auf dem Gerät, beide Darstellungen,
- * beide Sprachfassungen, Druckansicht, "Daten löschen").
+ * beide Sprachfassungen, Druckansicht, "Daten löschen") und Live-Region nach "Begründung abgeben".
  * Stationen werden über ihren Minigame-Typ gefunden, nie über feste Nummern.
  */
 import { expect, test } from "@playwright/test";
@@ -8,7 +8,7 @@ import { expect, test } from "@playwright/test";
 import quest from "../content/quests/albrechtsburg.json" with { type: "json" };
 import { begruendungenFuer } from "../src/minigames/dilemma/begruendungen";
 import { pruefeBarrierefreiheit } from "./helfer";
-import { loeseDilemma } from "./minigames/dilemma.loesen";
+import { dilemmaTeile, loeseDilemma } from "./minigames/dilemma.loesen";
 import { loesePuzzle } from "./minigames/puzzle.loesen";
 import { schaetzungAbgeben } from "./minigames/schaetzfrage.loesen";
 import { perTastatur } from "./quest.helfer";
@@ -160,7 +160,7 @@ test.describe("Ergebnisse der Gruppe", () => {
 		await expect(neu.locator(".urkunde-team")).toHaveText("Dieses Team");
 	});
 
-	test("Forschungsbericht (Forschen, beide Sprachfassungen): Klassenstufe, Gute Näherung, Begründung", async ({
+	test("Forschungsbericht (Forschen, beide Sprachfassungen): Klassenstufe, Gute Näherung, Begründung; Live-Region nach dem Abgeben", async ({
 		page,
 		browserName,
 	}) => {
@@ -170,6 +170,9 @@ test.describe("Ergebnisse der Gruppe", () => {
 			page.getByRole("heading", { level: 2, name: "Gute Näherung" }),
 		).toBeVisible();
 		await dilemmaSpielen(page, browserName);
+		// Die Aufforderung "Gebt sie ab, ..." bleibt nach dem Abgeben nicht stehen.
+		const ansage = dilemmaTeile(page).ansage;
+		await expect(ansage).toHaveText("Begründung abgegeben.");
 
 		await page.goto("./#/fertig");
 		const bericht = page.getByRole("region", { name: "Forschungsbericht" });
