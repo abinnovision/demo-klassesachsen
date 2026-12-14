@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { strings } from "../app/strings";
 import { albrechtsburg } from "../content/quest";
 import { bewerte, imZielbereich } from "../minigames/schaetzfrage/bewertung";
 import { stufenText } from "../minigames/schaetzfrage/strings";
@@ -16,6 +17,7 @@ import {
 	bereinige,
 	inKernzielgruppe,
 	istVorschlag,
+	LERNGRUPPE_ZUR_KLASSE,
 	LERNGRUPPEN,
 	VORSCHLAEGE,
 	wirdErfasst,
@@ -856,8 +858,10 @@ describe("keine Noten, Punkte, Prozentwerte oder Rangfolgen (G3)", () => {
 describe("gruppen", () => {
 	it("kernzielgruppe sind die Klassenstufen 4 bis 8", () => {
 		expect(LERNGRUPPEN.filter(inKernzielgruppe)).toEqual([
+			"k4-5",
 			"k4",
 			"k5",
+			"k6-8",
 			"k6",
 			"k7",
 			"k8",
@@ -890,8 +894,10 @@ describe("gruppen", () => {
 	it("lerngruppe setzt die Darstellung: Klasse 4 und 5 Entdecken, 6 bis 8 Forschen, sonst unverändert", () => {
 		expect(LERNGRUPPEN.map((l) => [l, altersstufeFuer(l)])).toEqual([
 			["k1-3", null],
+			["k4-5", "entdecken"],
 			["k4", "entdecken"],
 			["k5", "entdecken"],
+			["k6-8", "forschen"],
 			["k6", "forschen"],
 			["k7", "forschen"],
 			["k8", "forschen"],
@@ -899,6 +905,21 @@ describe("gruppen", () => {
 			["ausserschulisch", null],
 		]);
 		expect(altersstufeFuer("")).toBeNull();
+	});
+
+	it("die Klassenwahl der Startseite entspricht einer Lerngruppe in der Kernzielgruppe mit derselben Darstellung", () => {
+		for (const stufe of ["entdecken", "forschen"] as const) {
+			const l = LERNGRUPPE_ZUR_KLASSE[stufe];
+			expect(inKernzielgruppe(l)).toBe(true);
+			expect(altersstufeFuer(l)).toBe(stufe);
+			expect(
+				wirdErfasst({ herkunft: "geraet", lerngruppe: l, freigegeben: true }),
+			).toBe(true);
+		}
+
+		// Gleiche Worte wie die Karten der Klassenwahl ("Klasse 4 und 5", "Klasse 6 bis 8").
+		expect(lkStrings["lg-k4-5"].einfach).toBe(strings.klasseKleinTitel.einfach);
+		expect(lkStrings["lg-k6-8"].einfach).toBe(strings.klasseGrossTitel.einfach);
 	});
 
 	it("beispielgruppen haben plausible Klassenstufen in der Kernzielgruppe, beide Darstellungen kommen vor", () => {

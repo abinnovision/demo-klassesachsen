@@ -211,6 +211,14 @@ export const lkStrings = {
 			"Aufgezeichnet wird nur bei Klasse 4 bis 8. Klasse 4 und 5 sehen „Entdecken“, Klasse 6 bis 8 „Forschen“.",
 	},
 	"lg-k1-3": { standard: "Klassenstufe 1 bis 3", einfach: "Klasse 1 bis 3" },
+	"lg-k4-5": {
+		standard: "Klassenstufe 4 und 5",
+		einfach: "Klasse 4 und 5",
+	},
+	"lg-k6-8": {
+		standard: "Klassenstufe 6 bis 8",
+		einfach: "Klasse 6 bis 8",
+	},
 	"lg-k4": { standard: "Klassenstufe 4", einfach: "Klasse 4" },
 	"lg-k5": { standard: "Klassenstufe 5", einfach: "Klasse 5" },
 	"lg-k6": { standard: "Klassenstufe 6", einfach: "Klasse 6" },
@@ -223,6 +231,12 @@ export const lkStrings = {
 	"lg-ausserschulisch": {
 		standard: "außerschulische Gruppe",
 		einfach: "keine Schulklasse",
+	},
+	lerngruppeVorbelegt: {
+		standard:
+			"Vorbelegt mit der Klassenwahl auf der Startseite dieses Geräts. Sie können die Lerngruppe ändern.",
+		einfach:
+			"Das hat die Gruppe auf der Startseite gewählt. Sie können es ändern.",
 	},
 	lerngruppeOffen: {
 		standard: "noch nicht zugeordnet",

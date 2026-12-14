@@ -48,7 +48,10 @@ export function StartSeite() {
 	const { fortschritt, setzeTeamname } = useFortschritt();
 	const [ansage, setAnsage] = useState("");
 	const anzahl = albrechtsburg.stationen.length;
-	// Hat das Team die Klasse schon gewählt? "forschen" ist immer eine Wahl (Standard ist "entdecken").
+	/*
+	 * Hat das Team die Klasse schon gewählt? "forschen" ist immer eine Wahl (Standard ist "entdecken").
+	 * Gleiche Regel wie gewaehlteKlasse() in klassenwahlMerken.ts (Urkunde, Bericht, Lehrkräfte-Ansicht).
+	 */
 	const [gewaehlt, setGewaehlt] = useState(klasseGewaehltLesen);
 	const klasseGewaehlt = gewaehlt || forschen;
 	const mitDoro = klasseGewaehlt && !forschen;

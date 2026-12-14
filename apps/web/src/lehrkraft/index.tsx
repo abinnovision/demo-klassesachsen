@@ -19,6 +19,7 @@ import {
 	useEreignisse,
 } from "../app/ereignisse";
 import { Seite } from "../app/Seite";
+import { useGewaehlteKlasse } from "../app/seiten/klassenwahlMerken";
 import { useT } from "../app/strings";
 import { useEinstellungen, useFortschritt } from "../app/zustand";
 import { albrechtsburg } from "../content/quest";
@@ -31,6 +32,7 @@ import { Detail } from "./Detail";
 import {
 	altersstufeFuer,
 	inKernzielgruppe,
+	LERNGRUPPE_ZUR_KLASSE,
 	LERNGRUPPEN,
 	neueId,
 	wirdErfasst,
@@ -76,6 +78,11 @@ export function LehrkraftSeite() {
 	const { fortschritt, setzeTeamname } = useFortschritt();
 	const { einstellungen, aendereEinstellungen } = useEinstellungen();
 	const geraetEreignisse = useEreignisse();
+	// Klassenwahl auf der Startseite: belegt die Lerngruppe dieses Geräts vor, bis die Lehrkraft selbst wählt.
+	const gewaehlteKlasse = useGewaehlteKlasse();
+	const [geraetVorbelegen, setGeraetVorbelegen] = useState(
+		() => geraetLerngruppe() === "",
+	);
 
 	const [gruppen, setGruppen] = useState<Gruppe[]>(() => [
 		{
@@ -113,7 +120,18 @@ export function LehrkraftSeite() {
 
 	const daten: GruppeMitDaten[] = useMemo(
 		() =>
-			gruppen.map((g) => {
+			gruppen.map((eingetragen) => {
+				const lerngruppeVorbelegt =
+					eingetragen.herkunft === "geraet" &&
+					eingetragen.lerngruppe === "" &&
+					geraetVorbelegen &&
+					gewaehlteKlasse !== null;
+				const g: Gruppe = lerngruppeVorbelegt
+					? {
+							...eingetragen,
+							lerngruppe: LERNGRUPPE_ZUR_KLASSE[gewaehlteKlasse],
+						}
+					: eingetragen;
 				const erfasst = wirdErfasst(g);
 				const ereignisse = !erfasst
 					? []
@@ -129,13 +147,21 @@ export function LehrkraftSeite() {
 					gruppe: g,
 					name,
 					ohneNamen,
+					lerngruppeVorbelegt,
 					erfasst,
 					ereignisse,
 					auswertung,
 					vorschlag: stufenVorschlag(auswertung),
 				};
 			}),
-		[gruppen, geraetEreignisse, geraetName, teamname],
+		[
+			gruppen,
+			geraetEreignisse,
+			geraetName,
+			teamname,
+			geraetVorbelegen,
+			gewaehlteKlasse,
+		],
 	);
 
 	const aendere = (id: string, teil: Partial<Gruppe>) => {
@@ -187,6 +213,8 @@ export function LehrkraftSeite() {
 				return;
 			}
 
+			// Ab jetzt gilt die Wahl der Lehrkraft, auch "bitte wählen".
+			setGeraetVorbelegen(false);
 			erfassungSetzen({
 				lerngruppe,
 				aktiv: lerngruppe === "" || inKernzielgruppe(lerngruppe),

@@ -20,6 +20,8 @@ export interface GruppeMitDaten {
 	name: string;
 	/** Gruppe auf diesem Gerät ohne Teamnamen: Der Ersatzname sagt schon "auf diesem Gerät", kein Etikett dazu. */
 	ohneNamen: boolean;
+	/** Gruppe auf diesem Gerät: Lerngruppe aus der Klassenwahl auf der Startseite vorbelegt (noch nicht von der Lehrkraft gewählt). */
+	lerngruppeVorbelegt: boolean;
 	/** false: außerhalb der Kernzielgruppe oder Quest nicht freigegeben, dann keine Daten. */
 	erfasst: boolean;
 	ereignisse: readonly Ereignis[];
