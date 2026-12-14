@@ -132,8 +132,8 @@
       },
       "config": {
         "lage": {
-          "standard": "Wir schreiben das Jahr 1712. Ihr arbeitet in der Porzellanwerkstatt in der Albrechtsburg. Nur wenige wissen, wie man Porzellan herstellt. Ein Händler aus einer anderen Stadt bietet euch viel Geld, wenn ihr ihm das Rezept verratet.",
-          "einfach": "Es ist das Jahr 1712. Ihr macht Porzellan in der Burg. Nur wenige wissen, wie das geht. Ein Händler will das Rezept. Er bietet euch viel Geld."
+          "standard": "Wir schreiben das Jahr 1712. Ihr arbeitet in der Porzellanwerkstatt in der Albrechtsburg. Nur wenige wissen, wie man Porzellan herstellt. Ihr habt versprochen, das Rezept niemandem zu verraten. Ein Händler bietet euch viel Geld dafür.",
+          "einfach": "Es ist das Jahr 1712. Ihr macht Porzellan in der Burg. Nur wenige wissen, wie das geht. Ihr habt versprochen: Ihr verratet das Rezept nicht. Ein Händler will das Rezept. Er bietet euch viel Geld."
         },
         "optionen": [
           {
@@ -169,7 +169,7 @@
         }
       },
       "item": "porzellantasse",
-      "pruefen": false
+      "pruefen": true
     }
   ],
   "items": [
