@@ -299,8 +299,14 @@ export default function Puzzle({
 		beobachter.geprueft(neu.geloest);
 		if (neu.geloest) {
 			setMeldung(null);
-			// Gelöst: sofort weiter. Die Station zeigt den Fund oben und setzt den Fokus auf seine Überschrift.
-			onFertig({ geloest: true });
+			/*
+			 * Gelöst: sofort weiter. Die Station zeigt den Fund oben und setzt den Fokus auf seine Überschrift.
+			 * Für Bericht und Urkunde: wie oft geprüft wurde (Fehlversuche plus dieses Prüfen).
+			 */
+			onFertig({
+				geloest: true,
+				ergebnis: { typ: "puzzle", pruefungen: neu.fehlversuche + 1 },
+			});
 
 			return;
 		}

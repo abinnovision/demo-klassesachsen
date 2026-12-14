@@ -1638,6 +1638,64 @@
 	color: var(--farbe-text-leise);
 }
 
+/* ---------- Abschluss: Ergebnisse der Gruppe (Urkunde und Forschungsbericht) ---------- */
+
+.urkunde-klasse {
+	margin: 0 0 var(--abstand-2);
+	font-weight: 700;
+	color: var(--farbe-text-leise);
+}
+
+.ergebnisse-liste {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+
+.ergebnisse-station {
+	padding: var(--abstand-2) 0;
+	border-bottom: 1px dotted var(--farbe-rahmen);
+}
+
+.ergebnisse-station-titel {
+	margin: 0;
+	font-size: 1rem;
+}
+
+.ergebnisse-art {
+	margin: 0;
+	font-size: var(--groesse-klein);
+	color: var(--farbe-text-leise);
+}
+
+.ergebnisse-angaben {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+	gap: var(--abstand-1) var(--abstand-3);
+	margin: var(--abstand-1) 0 0;
+}
+
+.ergebnisse-angaben dt {
+	font-size: var(--groesse-klein);
+	font-weight: 700;
+	color: var(--farbe-text-leise);
+}
+
+.ergebnisse-angaben dd {
+	margin: 0;
+	font-weight: 700;
+}
+
+/* Auf der Urkunde schmal und mittig wie der übrige Text, ohne Linie unter der letzten Station. */
+.ergebnisse-urkunde {
+	max-width: 34rem;
+	margin-inline: auto;
+}
+
+.ergebnisse-urkunde .ergebnisse-station:last-child {
+	border-bottom: 0;
+}
+
 /* ---------- Bewegung: alles aus bei prefers-reduced-motion ---------- */
 
 @media (prefers-reduced-motion: reduce) {
@@ -1684,7 +1742,8 @@
 	}
 
 	.bericht-stationen li,
-	.bericht-funde li {
+	.bericht-funde li,
+	.ergebnisse-station {
 		break-inside: avoid;
 	}
 
@@ -1710,6 +1769,40 @@
 	.urkunde-siegel .siegel {
 		width: 8rem;
 		animation: none;
+	}
+
+	/* Mit den Ergebnissen der Gruppe bleibt die Urkunde auf einer Seite: etwas kleiner, Siegel zwischen Datum und Unterschrift. */
+	.urkunde:has(.ergebnisse) .urkunde-innen {
+		padding-block: var(--abstand-3);
+	}
+
+	.urkunde:has(.ergebnisse) .urkunde-titel-wort {
+		font-size: 2.75rem;
+	}
+
+	.urkunde:has(.ergebnisse) .urkunde-team {
+		font-size: 2rem;
+	}
+
+	.urkunde:has(.ergebnisse) .urkunde-bestaetigt {
+		margin-top: var(--abstand-3);
+	}
+
+	.urkunde:has(.ergebnisse) .urkunde-fund-symbol {
+		width: 3.5rem;
+	}
+
+	.urkunde:has(.ergebnisse) .urkunde-siegel {
+		flex: 0 0 auto;
+		order: 0;
+	}
+
+	.urkunde:has(.ergebnisse) .urkunde-siegel .siegel {
+		width: 5.5rem;
+	}
+
+	.ergebnisse-urkunde .ergebnisse-station {
+		padding-block: var(--abstand-1);
 	}
 
 	.nur-druck {

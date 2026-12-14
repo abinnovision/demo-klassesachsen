@@ -175,7 +175,11 @@ export default function Schaetzfrage({
 		// Abgegeben heißt fertig: Die Station zeigt sofort den Fund, das Ergebnis bleibt darunter stehen.
 		if (!fertig) {
 			setFertig(true);
-			onFertig({ geloest: true, punkte: ergebnis.punkte });
+			onFertig({
+				geloest: true,
+				punkte: ergebnis.punkte,
+				ergebnis: { typ: "schaetzfrage", schaetzung: ergebnis.schaetzung },
+			});
 		}
 	};
 

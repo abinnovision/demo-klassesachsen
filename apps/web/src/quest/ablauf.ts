@@ -1,7 +1,8 @@
 // Reine Logik des Quest-Ablaufs (ohne React), getestet in ablauf.spec.ts.
 
+import type { StringSchluessel } from "../app/strings";
 import type { Item, MinigameTyp, Quest, Station } from "../content/types";
-import type { Fortschritt } from "../storage/types";
+import type { Altersstufe, Fortschritt } from "../storage/types";
 import type { QuestStringSchluessel } from "./strings";
 
 /** Beschriftung der Minigame-Art im Forschungsbericht. */
@@ -9,6 +10,12 @@ export const ART_SCHLUESSEL: Record<MinigameTyp, QuestStringSchluessel> = {
 	puzzle: "artPuzzle",
 	schaetzfrage: "artSchaetzfrage",
 	dilemma: "artDilemma",
+};
+
+/** Gewählte Klasse in Worten wie auf der Startseite ("Klasse 4 und 5", "Klasse 6 bis 8"). */
+export const KLASSE_TITEL: Record<Altersstufe, StringSchluessel> = {
+	entdecken: "klasseKleinTitel",
+	forschen: "klasseGrossTitel",
 };
 
 /** Die Station nach `nr` in der Reihenfolge der Inhalte, oder undefined nach der letzten. */

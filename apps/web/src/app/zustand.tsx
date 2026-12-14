@@ -113,6 +113,12 @@ export function ZustandProvider({ children }: { children: ReactNode }) {
 					),
 				}));
 			},
+			ergebnisMerken: (nr, ergebnis) => {
+				aendereFortschritt((alt) => ({
+					...alt,
+					ergebnisse: { ...alt.ergebnisse, [String(nr)]: ergebnis },
+				}));
+			},
 			itemSammeln: (itemId) => {
 				aendereFortschritt((alt) => ({
 					...alt,
