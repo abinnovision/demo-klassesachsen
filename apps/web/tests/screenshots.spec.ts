@@ -2,7 +2,8 @@
  * Bildschirmfotos für das Angebot (yarn shots): 390 x 844, deviceScaleFactor 2, nach screenshots/.
  * Jeweils der erste Bildschirm, keine privaten Daten (kein Teamname).
  * 01 bis 03 sind die drei Fotos aus dem Entwicklungsplan (Karte, Minigame, Collage),
- * 04 und 05 zeigen die Darstellung für Klasse 6 bis 8 und die Lehrkräfte-Ansicht.
+ * 04 und 05 zeigen die Darstellung für Klasse 6 bis 8 und die Lehrkräfte-Ansicht,
+ * 06 den Forschungsbericht mit den Ergebnissen der Gruppe, 07 die Auswertung einer Gruppe für Lehrkräfte.
  */
 import { expect, test } from "@playwright/test";
 
@@ -21,6 +22,7 @@ async function standSetzen(
 		erledigteStationen?: number[];
 		items?: string[];
 		collage?: unknown[];
+		ergebnisse?: Record<string, unknown>;
 	} = {},
 ): Promise<void> {
 	await page.addInitScript(
@@ -33,6 +35,7 @@ async function standSetzen(
 						teamname: "",
 						erledigteStationen: [],
 						items: [],
+						ergebnisse: {},
 						collage: [],
 						...fortschritt,
 					},
@@ -51,11 +54,14 @@ async function standSetzen(
 	);
 }
 
-async function foto(page: Page, datei: string): Promise<void> {
-	await page.evaluate(() => {
+async function foto(page: Page, datei: string, obenAn?: string): Promise<void> {
+	await page.evaluate((selektor) => {
 		(document.activeElement as HTMLElement | null)?.blur();
 		window.scrollTo(0, 0);
-	});
+		if (selektor) {
+			document.querySelector(selektor)?.scrollIntoView({ block: "start" });
+		}
+	}, obenAn);
 	await page.mouse.move(0, 0);
 	// Animationen (Doro, Fund) ausklingen lassen
 	await page.waitForTimeout(700);
@@ -72,7 +78,10 @@ test("01-karte.png", async ({ page }) => {
 });
 
 test("02-minigame-puzzle.png", async ({ page }) => {
-	await standSetzen(page, "entdecken");
+	await standSetzen(page, "entdecken", {
+		erledigteStationen: [1],
+		items: ["sanduhr"],
+	});
 	await page.goto("./#/ort/albrechtsburg/station/2");
 	await expect(page.getByRole("heading", { level: 1 })).toHaveText(
 		"Was geschah wann?",
@@ -135,4 +144,35 @@ test("05-lehrkraefte.png", async ({ page }) => {
 	await page.goto("./#/lehrkraft");
 	await expect(page.getByRole("tablist")).toBeVisible();
 	await foto(page, "05-lehrkraefte.png");
+});
+
+test("06-forschungsbericht.png", async ({ page }) => {
+	await standSetzen(page, "forschen", {
+		erledigteStationen: [1, 2, 3],
+		items: ALLE_FUNDSTUECKE,
+		ergebnisse: {
+			"1": { typ: "schaetzfrage", schaetzung: 1480 },
+			"2": { typ: "puzzle", pruefungen: 2 },
+			"3": { typ: "dilemma", option: "bewahren", begruendung: "versprechen" },
+		},
+	});
+	await page.goto("./#/fertig");
+	await expect(page.locator("section.bericht")).toBeVisible();
+	await foto(
+		page,
+		"06-forschungsbericht.png",
+		"section.bericht [data-testid=ergebnisse]",
+	);
+});
+
+test("07-lehrkraefte-auswertung.png", async ({ page }) => {
+	await standSetzen(page, "entdecken");
+	await page.goto("./#/lehrkraft");
+	await expect(page.getByRole("tablist")).toBeVisible();
+	// Jury-Pfad: aus der Übersicht in die Auswertung der ersten Beispielgruppe
+	await page.getByRole("button", { name: "Auswertung ansehen" }).nth(1).click();
+	await expect(page.getByRole("tab", { selected: true })).toContainText(
+		"Auswertung",
+	);
+	await foto(page, "07-lehrkraefte-auswertung.png", "[role=tabpanel]");
 });

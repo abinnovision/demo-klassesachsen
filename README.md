@@ -4,7 +4,7 @@
 
 Eine spielbare Quest an der Albrechtsburg Meißen als Progressive Web App für Schulklassen (Klassen 4 bis 8). Der Demonstrator gehört zu einem Angebot der abi group GmbH für die Ausschreibung klasseSachsen. Er zeigt Spielelemente mit Bildungsbezug, Open Source, Barrierefreiheit und eine mobile Web-Anwendung, bei der keine Daten das Gerät verlassen. Er nutzt keine Logos, Markenfarben, Bilder oder Inhalte der Auftraggeberin.
 
-Stand: Version 1.0.0, 13.12.2026.
+Stand: Version 1.1.0, 14.12.2026.
 
 | Karte                                          | Minigame                                                      | Collage                                                     |
 | ---------------------------------------------- | ------------------------------------------------------------- | ----------------------------------------------------------- |
@@ -14,9 +14,13 @@ Stand: Version 1.0.0, 13.12.2026.
 | --------------------------------------------------------------------------- | ----------------------------------------------------------------- |
 | ![Dilemma in der Darstellung forschen](screenshots/04-forschen-dilemma.png) | ![Lehrkräfte-Ansicht mit Reitern](screenshots/05-lehrkraefte.png) |
 
+| Forschungsbericht mit Ergebnissen                                          | Auswertung für Lehrkräfte                                             |
+| -------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| ![Forschungsbericht mit Ergebnissen](screenshots/06-forschungsbericht.png) | ![Auswertung einer Gruppe](screenshots/07-lehrkraefte-auswertung.png) |
+
 ## Funktionen
 
-- **Ablauf:** Start mit freiwilligem Teamnamen, Karte von Sachsen, Ort mit zwei Wegen ("vor Ort" mit QR-Code oder Knopf, "im Klassenzimmer"), drei Stationen, Abschluss mit Zusammenfassung in Worten.
+- **Ablauf:** Start mit freiwilligem Teamnamen, Karte von Sachsen, Ort mit zwei Wegen ("vor Ort" mit QR-Code oder Knopf, "im Klassenzimmer"), drei Stationen, Abschluss mit Zusammenfassung in Worten: Urkunde bzw. Forschungsbericht mit den Ergebnissen der Gruppe (Schätzung und Lösung, Prüfversuche der Chronologie, Entscheidung und Begründung im Dilemma), ohne Namen und ohne Noten, nur auf dem Gerät.
 - **Drei Minigames:** Schätzfrage (Baujahr mit Regler und Zahlenfeld), Puzzle (Ereignisse ordnen), Dilemma (gemeinsam entscheiden, Gegenposition lesen, ohne Richtig oder Falsch). Kein Minigame kann verloren werden, keines hat ein Zeitlimit.
 - **Feste Belohnungen:** Jede Station vergibt genau ein Fundstück aus den Inhalten, vorher sichtbar. Keine Zufallsbelohnungen, keine Ranglisten.
 - **Album und Collage:** gesammelte Fundstücke im Album, Collage auf einer quadratischen Fläche, Export als PNG 2048 x 2048 mit Vorschau 512 x 512 und Metadaten (JSON) ohne Namen.
@@ -95,7 +99,7 @@ Nur für die App (`yarn workspace @internal/app-web <befehl>` oder in `apps/web`
 
 ```
 yarn e2e          # Playwright mit axe (Chromium und WebKit, 390 x 844)
-yarn shots        # drei Bildschirmfotos nach screenshots/
+yarn shots        # sieben Bildschirmfotos nach screenshots/
 yarn sbom         # Softwarestückliste (CycloneDX) nach apps/web/sbom.json
 yarn icons        # PWA-Icons aus public/icons/icon.svg erzeugen
 ```
