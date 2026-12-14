@@ -112,7 +112,7 @@ Einmalig für die Tests: `yarn workspace @internal/app-web playwright install ch
 
 Die geschichtlichen Angaben stammen aus den Quellen im Feld `quellen` von `apps/web/content/quests/albrechtsburg.json`:
 
-- Albrechtsburg, Wikipedia (englisch), abgerufen am 27.11.2026
+- Albrechtsburg, Wikipedia (deutsch), abgerufen am 14.12.2026
 - Albrechtsburg Meissen, Schlösserland Sachsen, abgerufen am 27.11.2026
 
 Das Dilemma an Station 3 ist eine ausgedachte Szene.

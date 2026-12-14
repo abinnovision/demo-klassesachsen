@@ -275,7 +275,7 @@ test.describe("Info", () => {
 		await expect(main).toContainText("EUPL-1.2");
 		await expect(main).toContainText("CC BY-SA 4.0");
 		await expect(
-			page.getByRole("link", { name: "Albrechtsburg, Wikipedia (englisch)" }),
+			page.getByRole("link", { name: "Albrechtsburg, Wikipedia" }),
 		).toBeVisible();
 		await pruefeBarrierefreiheit(page);
 	});
