@@ -35,7 +35,8 @@ describe("inhalte", () => {
 	it("findet Quest und Stationen", () => {
 		expect(questNachId("albrechtsburg")).toBe(albrechtsburg);
 		expect(questNachId("gibtsnicht")).toBeUndefined();
-		expect(stationNachNr(albrechtsburg, 1)?.typ).toBe("puzzle");
+		expect(stationNachNr(albrechtsburg, 1)?.typ).toBe("schaetzfrage");
+		expect(stationNachNr(albrechtsburg, 2)?.typ).toBe("puzzle");
 		expect(stationNachNr(albrechtsburg, 99)).toBeUndefined();
 	});
 });

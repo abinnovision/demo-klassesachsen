@@ -17,7 +17,7 @@ Stand: Version 1.0.0, 13.12.2026.
 ## Funktionen
 
 - **Ablauf:** Start mit freiwilligem Teamnamen, Karte von Sachsen, Ort mit zwei Wegen ("vor Ort" mit QR-Code oder Knopf, "im Klassenzimmer"), drei Stationen, Abschluss mit Zusammenfassung in Worten.
-- **Drei Minigames:** Puzzle (Ereignisse ordnen), Schätzfrage (Baujahr mit Regler und Zahlenfeld), Dilemma (gemeinsam entscheiden, Gegenposition lesen, ohne Richtig oder Falsch). Kein Minigame kann verloren werden, keines hat ein Zeitlimit.
+- **Drei Minigames:** Schätzfrage (Baujahr mit Regler und Zahlenfeld), Puzzle (Ereignisse ordnen), Dilemma (gemeinsam entscheiden, Gegenposition lesen, ohne Richtig oder Falsch). Kein Minigame kann verloren werden, keines hat ein Zeitlimit.
 - **Feste Belohnungen:** Jede Station vergibt genau ein Fundstück aus den Inhalten, vorher sichtbar. Keine Zufallsbelohnungen, keine Ranglisten.
 - **Album und Collage:** gesammelte Fundstücke im Album, Collage auf einer quadratischen Fläche, Export als PNG 2048 x 2048 mit Vorschau 512 x 512 und Metadaten (JSON) ohne Namen.
 - **Zwei Altersdarstellungen:** "entdecken" für Klasse 4 und 5 (verspielt, Erzählerfigur Doro, die Dohle, Urkunde) und "forschen" für Klasse 6 bis 8 (sachlich, Forschungsauftrag, Forschungsbericht, Begründung im Dilemma). Gleiche Inhalte, Wahl auf der Startseite oder über die Klassenstufe in der Lehrkräfte-Ansicht.

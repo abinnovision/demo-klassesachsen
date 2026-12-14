@@ -73,7 +73,7 @@ test("01-karte.png", async ({ page }) => {
 
 test("02-minigame-puzzle.png", async ({ page }) => {
 	await standSetzen(page, "entdecken");
-	await page.goto("./#/ort/albrechtsburg/station/1");
+	await page.goto("./#/ort/albrechtsburg/station/2");
 	await expect(page.getByRole("heading", { level: 1 })).toHaveText(
 		"Was geschah wann?",
 	);

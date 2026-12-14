@@ -82,35 +82,36 @@ describe("auswerten", () => {
 
 	it("zählt Versuche, Fehlversuche, Hilfen, Wechsel, Eingaben je Rolle und Zeit je Station", () => {
 		const e: Ereignis[] = [
-			{ nr: "E1", typ: "station-beginn", station: 1, zeit: z() },
-			{ nr: "E7", typ: "eingabe", station: 1, zeit: z(), rolle: "navigation" },
-			{ nr: "E3", typ: "versuch", station: 1, zeit: z(), richtig: false },
+			{ nr: "E1", typ: "station-beginn", station: 2, zeit: z() },
+			{ nr: "E7", typ: "eingabe", station: 2, zeit: z(), rolle: "navigation" },
+			{ nr: "E3", typ: "versuch", station: 2, zeit: z(), richtig: false },
 			{
 				nr: "E6",
 				typ: "vorgehen-gewechselt",
-				station: 1,
+				station: 2,
 				zeit: z(),
 				gewechselt: true,
 			},
-			{ nr: "E5", typ: "hilfe", station: 1, zeit: z(), art: "loesungshilfe" },
-			{ nr: "E4", typ: "loesungsweg", station: 1, zeit: z(), weg: "ziehen" },
-			{ nr: "E4", typ: "loesungsweg", station: 1, zeit: z(), weg: "knoepfe" },
-			{ nr: "E7", typ: "eingabe", station: 1, zeit: z(), rolle: "ohne" },
-			{ nr: "E3", typ: "versuch", station: 1, zeit: z(), richtig: true },
+			{ nr: "E5", typ: "hilfe", station: 2, zeit: z(), art: "loesungshilfe" },
+			{ nr: "E4", typ: "loesungsweg", station: 2, zeit: z(), weg: "ziehen" },
+			{ nr: "E4", typ: "loesungsweg", station: 2, zeit: z(), weg: "knoepfe" },
+			{ nr: "E7", typ: "eingabe", station: 2, zeit: z(), rolle: "ohne" },
+			{ nr: "E3", typ: "versuch", station: 2, zeit: z(), richtig: true },
 			{
 				nr: "E2",
 				typ: "station-ende",
-				station: 1,
+				station: 2,
 				zeit: z(),
 				status: "abgeschlossen",
 			},
-			{ nr: "E9", typ: "aktive-zeit", station: 1, zeit: z(), sekunden: 300 },
+			{ nr: "E9", typ: "aktive-zeit", station: 2, zeit: z(), sekunden: 300 },
 			{ nr: "E10", typ: "verbindung", zeit: z(), online: false },
-			{ nr: "E1", typ: "station-beginn", station: 2, zeit: z() },
+			{ nr: "E1", typ: "station-beginn", station: 1, zeit: z() },
 		];
 		const a = auswerten(e, STATIONEN);
-		const s1 = a.stationen[0];
-		expect(s1).toMatchObject({
+		// Das Puzzle ist Station 2, danach beginnt die Schätzfrage (Station 1).
+		const s2 = a.stationen[1];
+		expect(s2).toMatchObject({
 			status: "abgeschlossen",
 			versuche: 2,
 			fehlversuche: 1,
@@ -120,20 +121,20 @@ describe("auswerten", () => {
 			wege: ["ziehen", "knoepfe"],
 			sekunden: 300,
 		});
-		expect(s1?.eingaben).toEqual({
+		expect(s2?.eingaben).toEqual({
 			navigation: 1,
 			protokoll: 0,
 			recherche: 0,
 			ohne: 1,
 		});
-		expect(a.stationen[1]?.status).toBe("laeuft");
-		expect(a.aktuell).toEqual({ station: 2, status: "laeuft" });
+		expect(a.stationen[0]?.status).toBe("laeuft");
+		expect(a.aktuell).toEqual({ station: 1, status: "laeuft" });
 		expect(a.offlinePhasen).toBe(1);
 		expect(a.letzteSynchronisation).toBeNull();
 
 		const b = beobachtungen(a, albrechtsburg, "standard");
 		expect(b.problemloesung[0]).toBe(
-			"Station 1 „Was geschah wann?“: Zweimal geprüft, davon einmal ohne passende Reihenfolge. Hilfe einmal genutzt. Beim nächsten Versuch einmal das Vorgehen gewechselt. Lösungswege: Ziehen, dann Knöpfe.",
+			"Station 2 „Was geschah wann?“: Zweimal geprüft, davon einmal ohne passende Reihenfolge. Hilfe einmal genutzt. Beim nächsten Versuch einmal das Vorgehen gewechselt. Lösungswege: Ziehen, dann Knöpfe.",
 		);
 		expect(
 			beobachtungen(a, albrechtsburg, "einfach").problemloesung[0],
@@ -141,10 +142,10 @@ describe("auswerten", () => {
 			"Zweimal geprüft, einmal hat die Reihenfolge noch nicht gepasst.",
 		);
 		expect(b.teamleistung).toContain(
-			"Station 1 „Was geschah wann?“: abgeschlossen.",
+			"Station 2 „Was geschah wann?“: abgeschlossen.",
 		);
 		expect(b.teamleistung).toContain(
-			"Station 2 „Schätzt mal!“: in Bearbeitung.",
+			"Station 1 „Schätzt mal!“: in Bearbeitung.",
 		);
 		expect(b.beteiligung[0]).toContain("Navigation 1");
 		expect(b.kontext[0]).toContain("etwa 5 Minuten");
@@ -201,8 +202,8 @@ describe("auswerten", () => {
 			albrechtsburg,
 			"standard",
 		).teamleistung;
-		expect(t).toContain("Station 1 „Was geschah wann?“: unterbrochen.");
-		expect(t).toContain("Station 2 „Schätzt mal!“: noch offen.");
+		expect(t).toContain("Station 1 „Schätzt mal!“: unterbrochen.");
+		expect(t).toContain("Station 2 „Was geschah wann?“: noch offen.");
 		expect(t).toContain("0 von 3 Stationen abgeschlossen.");
 	});
 
@@ -210,33 +211,33 @@ describe("auswerten", () => {
 		const beginn: Ereignis = {
 			nr: "E1",
 			typ: "station-beginn",
-			station: 2,
+			station: 1,
 			zeit: z(),
 		};
 		const daneben: Ereignis = {
 			nr: "E3",
 			typ: "versuch",
-			station: 2,
+			station: 1,
 			zeit: z(),
 			richtig: false,
 		};
 		const nah: Ereignis = {
 			nr: "E3",
 			typ: "versuch",
-			station: 2,
+			station: 1,
 			zeit: z(),
 			richtig: true,
 		};
 		const e = [beginn, daneben, nah];
 		const a = auswerten(e, STATIONEN);
 		expect(beobachtungen(a, albrechtsburg, "standard").problemloesung[0]).toBe(
-			"Station 2 „Schätzt mal!“: 2 Schätzungen abgegeben, davon 1 noch nicht im Zielbereich.",
+			"Station 1 „Schätzt mal!“: 2 Schätzungen abgegeben, davon 1 noch nicht im Zielbereich.",
 		);
 		const nurPassend = auswerten([beginn, nah], STATIONEN);
 		expect(
 			beobachtungen(nurPassend, albrechtsburg, "standard").problemloesung[0],
 		).toBe(
-			"Station 2 „Schätzt mal!“: Eine Schätzung abgegeben, im Zielbereich.",
+			"Station 1 „Schätzt mal!“: Eine Schätzung abgegeben, im Zielbereich.",
 		);
 		expect(gruendeText(stufenVorschlag(a).problemloesung, "standard")).toBe(
 			"Versuche, die noch nicht passten: 1",

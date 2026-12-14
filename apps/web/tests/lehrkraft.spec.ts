@@ -86,34 +86,37 @@ function stufenKarte(page: Page, bereich: string) {
 		.filter({ has: page.getByRole("heading", { name: bereich, exact: true }) });
 }
 
-/** Schreibt Ereignisse (E1 bis E10) in den Mitschnitt auf dem Gerät, Zeiten relativ zu jetzt. */
+/**
+ * Schreibt Ereignisse (E1 bis E10) in den Mitschnitt auf dem Gerät, Zeiten relativ zu jetzt: Die Gruppe hat das
+ * Puzzle (Station 2) abgeschlossen und danach die Schätzfrage (Station 1) begonnen.
+ */
 async function legeEreignisseAn(page: Page) {
 	await page.evaluate((praefix) => {
 		let t = Date.now() - 30 * 60_000;
 		const z = () => new Date((t += 60_000)).toISOString();
 		const e = [
-			{ nr: "E1", typ: "station-beginn", station: 1, zeit: z() },
-			{ nr: "E7", typ: "eingabe", station: 1, zeit: z(), rolle: "navigation" },
-			{ nr: "E3", typ: "versuch", station: 1, zeit: z(), richtig: false },
+			{ nr: "E1", typ: "station-beginn", station: 2, zeit: z() },
+			{ nr: "E7", typ: "eingabe", station: 2, zeit: z(), rolle: "navigation" },
+			{ nr: "E3", typ: "versuch", station: 2, zeit: z(), richtig: false },
 			{
 				nr: "E6",
 				typ: "vorgehen-gewechselt",
-				station: 1,
+				station: 2,
 				zeit: z(),
 				gewechselt: true,
 			},
-			{ nr: "E5", typ: "hilfe", station: 1, zeit: z(), art: "loesungshilfe" },
-			{ nr: "E7", typ: "eingabe", station: 1, zeit: z(), rolle: "protokoll" },
-			{ nr: "E3", typ: "versuch", station: 1, zeit: z(), richtig: true },
+			{ nr: "E5", typ: "hilfe", station: 2, zeit: z(), art: "loesungshilfe" },
+			{ nr: "E7", typ: "eingabe", station: 2, zeit: z(), rolle: "protokoll" },
+			{ nr: "E3", typ: "versuch", station: 2, zeit: z(), richtig: true },
 			{
 				nr: "E2",
 				typ: "station-ende",
-				station: 1,
+				station: 2,
 				zeit: z(),
 				status: "abgeschlossen",
 			},
-			{ nr: "E9", typ: "aktive-zeit", station: 1, zeit: z(), sekunden: 240 },
-			{ nr: "E1", typ: "station-beginn", station: 2, zeit: z() },
+			{ nr: "E9", typ: "aktive-zeit", station: 2, zeit: z(), sekunden: 240 },
+			{ nr: "E1", typ: "station-beginn", station: 1, zeit: z() },
 		];
 		localStorage.setItem(`${praefix}:ereignisse`, JSON.stringify(e));
 	}, PRAEFIX);
@@ -818,7 +821,7 @@ test.describe("Lehrkräfte-Ansicht", () => {
 
 		await expect(
 			auswertung.getByRole("region", { name: /Teamleistung/ }),
-		).toContainText("Station 1 „Was geschah wann?“: abgeschlossen.");
+		).toContainText("Station 1 „Schätzt mal!“: abgeschlossen.");
 	});
 
 	test("F4 bis F8: Beobachtungen, Raster mit Wahl, Entwurf, Bericht und Löschen", async ({
@@ -829,7 +832,7 @@ test.describe("Lehrkräfte-Ansicht", () => {
 		await page.reload();
 		await expect(
 			page.getByRole("row").filter({ hasText: "Die Elbpiraten" }),
-		).toContainText("Station 2 von 3");
+		).toContainText("Station 1 von 3");
 		await expect(
 			page.getByRole("row").filter({ hasText: "Die Elbpiraten" }),
 		).toContainText("in Bearbeitung");
@@ -839,11 +842,11 @@ test.describe("Lehrkräfte-Ansicht", () => {
 		// F4: beschreibend, gegliedert nach Indikatorgruppen
 		await expect(
 			auswertung.getByRole("region", { name: /Teamleistung/ }),
-		).toContainText("Station 1 „Was geschah wann?“: abgeschlossen.");
+		).toContainText("Station 2 „Was geschah wann?“: abgeschlossen.");
 		await expect(
 			auswertung.getByRole("region", { name: /Problemlösung/ }),
 		).toContainText(
-			"Station 1 „Was geschah wann?“: Zweimal geprüft, davon einmal ohne passende Reihenfolge. Hilfe einmal genutzt. Beim nächsten Versuch einmal das Vorgehen gewechselt.",
+			"Station 2 „Was geschah wann?“: Zweimal geprüft, davon einmal ohne passende Reihenfolge. Hilfe einmal genutzt. Beim nächsten Versuch einmal das Vorgehen gewechselt.",
 		);
 		await expect(
 			auswertung.getByRole("region", { name: /Beteiligung/ }),
