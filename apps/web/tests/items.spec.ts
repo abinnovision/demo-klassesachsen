@@ -308,7 +308,7 @@ test.describe("Collage", () => {
 	}) => {
 		await page.addInitScript(() => {
 			const stand = {
-				version: 1,
+				version: 2,
 				fortschritt: {
 					teamname: "",
 					erledigteStationen: [1, 2, 3],
@@ -360,7 +360,7 @@ test.describe("Collage", () => {
 
 			sessionStorage.setItem("test-stand-gesetzt", "1");
 			const stand = {
-				version: 1,
+				version: 2,
 				fortschritt: {
 					teamname: "",
 					erledigteStationen: [1, 2, 3],

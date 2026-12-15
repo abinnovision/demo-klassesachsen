@@ -681,7 +681,8 @@ test.describe("Station", () => {
 		page.evaluate(() =>
 			(
 				JSON.parse(
-					localStorage.getItem("klassesachsen-demonstrator:ereignisse") ?? "[]",
+					localStorage.getItem("klassesachsen-demonstrator:ereignisse-2") ??
+						"[]",
 				) as {
 					nr: string;
 					status?: string;

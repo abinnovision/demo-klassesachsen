@@ -76,7 +76,7 @@ export interface Fortschritt {
 }
 
 export interface GespeicherterStand {
-	version: 1;
+	version: 2;
 	fortschritt: Fortschritt;
 	einstellungen: Einstellungen;
 }

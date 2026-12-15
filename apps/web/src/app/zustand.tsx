@@ -69,7 +69,7 @@ export function ZustandProvider({ children }: { children: ReactNode }) {
 		}
 
 		speicher
-			.speichern({ version: 1, einstellungen, fortschritt })
+			.speichern({ version: 2, einstellungen, fortschritt })
 			.catch(() => undefined);
 	}, [einstellungen, fortschritt]);
 

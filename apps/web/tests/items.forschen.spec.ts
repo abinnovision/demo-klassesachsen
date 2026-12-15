@@ -24,7 +24,7 @@ async function standVorgeben(
 	} = {},
 ): Promise<void> {
 	const stand = {
-		version: 1,
+		version: 2,
 		fortschritt: {
 			teamname: "",
 			erledigteStationen: items.map((_, i) => i + 1),

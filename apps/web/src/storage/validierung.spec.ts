@@ -6,7 +6,7 @@ import { MAX_TEAMNAME, pruefeStand } from "./validierung";
 import type { GespeicherterStand } from "./types";
 
 const gueltig: GespeicherterStand = {
-	version: 1,
+	version: 2,
 	fortschritt: {
 		teamname: "Klasse 6b",
 		erledigteStationen: [1, 3],
@@ -42,13 +42,13 @@ describe("pruefeStand", () => {
 			"text",
 			[],
 			{},
-			{ version: 2, fortschritt: {}, einstellungen: {} },
+			{ version: 1, fortschritt: {}, einstellungen: {} },
 		]) {
 			expect(pruefeStand(roh)).toBeNull();
 		}
 
-		expect(pruefeStand({ version: 1 })).toBeNull();
-		expect(pruefeStand({ ...gueltig, version: "1" })).toBeNull();
+		expect(pruefeStand({ version: 2 })).toBeNull();
+		expect(pruefeStand({ ...gueltig, version: "2" })).toBeNull();
 	});
 
 	it("setzt kaputte Einstellungen auf den Standard", () => {
@@ -62,7 +62,7 @@ describe("pruefeStand", () => {
 
 	it("setzt einen fehlenden Fortschritt auf leer", () => {
 		const stand = pruefeStand({
-			version: 1,
+			version: 2,
 			einstellungen: gueltig.einstellungen,
 		});
 		expect(stand?.fortschritt).toEqual(LEERER_FORTSCHRITT);
@@ -70,7 +70,7 @@ describe("pruefeStand", () => {
 
 	it("verwirft kaputte Listeneinträge und Doppelte", () => {
 		const stand = pruefeStand({
-			version: 1,
+			version: 2,
 			fortschritt: {
 				teamname: 7,
 				erledigteStationen: [3, "zwei", 1, 1.5, -1, 0, 3],

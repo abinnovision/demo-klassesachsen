@@ -208,7 +208,7 @@ test.describe("Speicher", () => {
 			localStorage.setItem(
 				s,
 				JSON.stringify({
-					version: 1,
+					version: 2,
 					fortschritt: {
 						teamname: "Gespeichert",
 						erledigteStationen: [2, "x"],

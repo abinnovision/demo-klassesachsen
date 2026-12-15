@@ -11,7 +11,7 @@ import { schaetzfrage } from "./schaetzfrage.loesen";
 
 import type { Page } from "@playwright/test";
 
-const SCHLUESSEL = "klassesachsen-demonstrator:ereignisse";
+const SCHLUESSEL = "klassesachsen-demonstrator:ereignisse-2";
 
 interface Eintrag {
 	nr: string;

@@ -41,7 +41,7 @@ async function oeffne(
 	await page.evaluate(
 		([praefix, o]) => {
 			const stand = {
-				version: 1,
+				version: 2,
 				einstellungen: {
 					sprache: o.einfach ? "einfach" : "standard",
 					kontrast: o.kontrast ? "hoch" : "normal",
@@ -118,7 +118,7 @@ async function legeEreignisseAn(page: Page) {
 			{ nr: "E9", typ: "aktive-zeit", station: 2, zeit: z(), sekunden: 240 },
 			{ nr: "E1", typ: "station-beginn", station: 1, zeit: z() },
 		];
-		localStorage.setItem(`${praefix}:ereignisse`, JSON.stringify(e));
+		localStorage.setItem(`${praefix}:ereignisse-2`, JSON.stringify(e));
 	}, PRAEFIX);
 }
 
@@ -220,7 +220,7 @@ test.describe("Lehrkräfte-Ansicht", () => {
 
 		// Beispieldaten werden nie gespeichert.
 		const gespeichert = await page.evaluate(
-			(p) => localStorage.getItem(`${p}:ereignisse`),
+			(p) => localStorage.getItem(`${p}:ereignisse-2`),
 			PRAEFIX,
 		);
 		expect(gespeichert).toBeNull();
@@ -792,7 +792,8 @@ test.describe("Lehrkräfte-Ansicht", () => {
 		).toBeVisible();
 
 		const anzahl = await page.evaluate(
-			(p) => JSON.parse(localStorage.getItem(`${p}:ereignisse`) ?? "[]").length,
+			(p) =>
+				JSON.parse(localStorage.getItem(`${p}:ereignisse-2`) ?? "[]").length,
 			PRAEFIX,
 		);
 		if (anzahl > 0) {
@@ -947,7 +948,7 @@ test.describe("Lehrkräfte-Ansicht", () => {
 		);
 		expect(
 			await page.evaluate(
-				(p) => localStorage.getItem(`${p}:ereignisse`),
+				(p) => localStorage.getItem(`${p}:ereignisse-2`),
 				PRAEFIX,
 			),
 		).toBeNull();

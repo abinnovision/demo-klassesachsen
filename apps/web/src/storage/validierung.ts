@@ -217,7 +217,7 @@ export const MAX_TEAMNAME = 40;
  * `null` heißt: nichts Brauchbares gespeichert, die App startet leer.
  */
 export function pruefeStand(roh: unknown): GespeicherterStand | null {
-	if (!istObjekt(roh) || roh["version"] !== 1) {
+	if (!istObjekt(roh) || roh["version"] !== 2) {
 		return null;
 	}
 
@@ -226,7 +226,7 @@ export function pruefeStand(roh: unknown): GespeicherterStand | null {
 	}
 
 	return {
-		version: 1,
+		version: 2,
 		fortschritt: pruefeFortschritt(roh["fortschritt"]),
 		einstellungen: pruefeEinstellungen(roh["einstellungen"]),
 	};

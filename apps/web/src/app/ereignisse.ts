@@ -21,7 +21,8 @@ import { useSyncExternalStore } from "react";
 
 import { SCHLUESSEL_PRAEFIX } from "../storage";
 
-const EREIGNISSE_SCHLUESSEL = `${SCHLUESSEL_PRAEFIX}:ereignisse`;
+// Suffix 2: Ereignisse unter dem alten Schlüssel stammen aus der alten Stationsreihenfolge und werden verworfen.
+const EREIGNISSE_SCHLUESSEL = `${SCHLUESSEL_PRAEFIX}:ereignisse-2`;
 
 const BEITRAEGE_SCHLUESSEL = `${SCHLUESSEL_PRAEFIX}:bildbeitraege`;
 
@@ -52,6 +53,12 @@ function ablage(): Pick<Storage, "getItem" | "setItem" | "removeItem"> | null {
 	} catch {
 		return null;
 	}
+}
+
+try {
+	ablage()?.removeItem(`${SCHLUESSEL_PRAEFIX}:ereignisse`);
+} catch {
+	// nichts zu tun
 }
 
 function lies<T>(schluessel: string): T[] {

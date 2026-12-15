@@ -61,7 +61,7 @@ async function starteForschen(
 		localStorage.setItem(
 			"klassesachsen-demonstrator:stand",
 			JSON.stringify({
-				version: 1,
+				version: 2,
 				fortschritt: {
 					teamname: v.teamname ?? "",
 					erledigteStationen: v.erledigteStationen ?? [],

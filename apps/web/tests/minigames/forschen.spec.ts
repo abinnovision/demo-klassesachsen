@@ -36,7 +36,7 @@ async function oeffneInForschen(
 	await page.evaluate(
 		([praefix, o]) => {
 			const stand = {
-				version: 1,
+				version: 2,
 				einstellungen: {
 					sprache: o.einfach ? "einfach" : "standard",
 					kontrast: o.kontrast ? "hoch" : "normal",
@@ -67,7 +67,7 @@ async function meldungen(page: Page): Promise<Array<Record<string, unknown>>> {
 			JSON.parse(localStorage.getItem(s) ?? "[]") as Array<
 				Record<string, unknown>
 			>,
-		`${PRAEFIX}:ereignisse`,
+		`${PRAEFIX}:ereignisse-2`,
 	);
 
 	return liste
