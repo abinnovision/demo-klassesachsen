@@ -1,7 +1,7 @@
 /*
- * Lehrkräfte-Ansicht (Anlage 2, F1 bis F8): vier Reiter mit F-Nummern (Übersicht, Gruppen, Auswertung, Bildbeiträge),
- * Jury-Pfad aus der Übersicht in die Auswertung, Sprungmarken F4 bis F8, Beispielgruppen, Gruppenverwaltung mit
- * Namenshinweis, Ereignisse einer gespielten Station, Kompetenzraster, Entwurf, Bericht, Löschen, Bildbeiträge, axe,
+ * Lehrkräfte-Ansicht nach Bieterinformation 8: Freigabe der Bildbeiträge als erster Reiter, dazu Übersicht und
+ * Gruppen. Keine Bewertung von Teamleistung, Problemlösung oder Urteilskraft, keine Funktionsnummern.
+ * Beispielgruppen, Gruppenverwaltung mit Namenshinweis, Ereignisse einer gespielten Station, Bildbeiträge, axe,
  * keine wertenden Wörter in den sichtbaren Texten.
  */
 import { expect, test } from "@playwright/test";
@@ -16,14 +16,9 @@ import { stationLoesen } from "./quest.helfer";
 import type { Page } from "@playwright/test";
 
 const PRAEFIX = "klassesachsen-demonstrator";
-/** Kompetenzstufen-Taxonomie der sächsischen Lehrpläne (LV 2.1), aufsteigend. */
-const TAXONOMIE = [
-	"Einblick gewinnen",
-	"Kennen",
-	"Anwenden",
-	"Beurteilen / Sich positionieren",
-	"Gestalten",
-];
+/** Wörter, die eine Bewertung von Teamleistung, Problemlösung oder Urteilskraft nahelegen (Abnahme Punkt 8). */
+const BEWERTUNG =
+	/teamleistung|problemlösung|urteilskraft|kompetenz|niveaustufe|verbaleinschätzung|auswertung|einblick gewinnen|beurteilen|anlage 2|\bF[1-8]\b/i;
 const PNG_1X1 =
 	"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=";
 
@@ -78,14 +73,6 @@ async function reiter(page: Page, name: string) {
 	return page.getByRole("tabpanel", { name });
 }
 
-/** Karte eines Bereichs im Kompetenzraster (geltende Stufe und Auswahl). */
-function stufenKarte(page: Page, bereich: string) {
-	return page
-		.getByRole("tabpanel", { name: "Auswertung" })
-		.locator(".lk-stufe")
-		.filter({ has: page.getByRole("heading", { name: bereich, exact: true }) });
-}
-
 /**
  * Schreibt Ereignisse (E1 bis E10) in den Mitschnitt auf dem Gerät, Zeiten relativ zu jetzt: Die Gruppe hat das
  * Puzzle (Station 2) abgeschlossen und danach die Schätzfrage (Station 1) begonnen.
@@ -122,34 +109,15 @@ async function legeEreignisseAn(page: Page) {
 	}, PRAEFIX);
 }
 
-/**
- * Wertende Wörter (Anlage 2, 1.2: kein Kontrollinstrument). Nur der Satz, der die Begriffe der Ausschreibung
- * zitiert (data-zitat-ausschreibung), darf sie enthalten.
- */
+/** Wertende Wörter: Die Ansicht ist kein Kontrollinstrument. */
 const WERTEND =
 	/fehler|fehlversuch|falsch|schlecht|gescheitert|abgebrochen|abbruch|abbrüche|abbricht|\bbricht\b/i;
 
-/** Sichtbarer Text der Hauptfläche, mit den Werten der Textfelder (F7), ohne das Zitat der Ausschreibung. */
+/** Sichtbarer Text der Hauptfläche. */
 async function sichtbarerText(page: Page): Promise<string> {
-	return await page.evaluate(() => {
-		const main = document.querySelector("main");
-		if (!main) {
-			return "";
-		}
-
-		let text = main.innerText;
-		for (const z of main.querySelectorAll<HTMLElement>(
-			"[data-zitat-ausschreibung]",
-		)) {
-			text = text.replace(z.innerText, "");
-		}
-
-		const felder = [
-			...main.querySelectorAll<HTMLTextAreaElement>("textarea"),
-		].filter((f) => f.offsetParent !== null);
-
-		return [text, ...felder.map((f) => f.value)].join("\n");
-	});
+	return await page.evaluate(
+		() => document.querySelector("main")?.innerText ?? "",
+	);
 }
 
 const status = (page: Page) =>
@@ -173,19 +141,23 @@ test.describe("Lehrkräfte-Ansicht", () => {
 		const reiterListe = page.getByRole("tablist", {
 			name: "Bereiche der Lehrkräfte-Ansicht",
 		});
-		// Die Reiter tragen die Funktionen der Ausschreibung (Antwort 29a), damit Bewertende nicht suchen müssen.
+		// Geschuldet ist die Freigabe der Bildbeiträge: erster Reiter, beim Öffnen gewählt.
 		await expect(reiterListe.getByRole("tab")).toHaveText([
-			"Übersicht F3",
-			"Gruppen F1 F2",
-			"Auswertung F4 bis F8",
-			"Bildbeiträge",
+			"Bildbeiträge freigeben",
+			"Übersicht",
+			"Gruppen",
 		]);
 		await expect(reiterListe).toBeInViewport();
-		await expect(page.getByRole("tab", { name: "Übersicht" })).toHaveAttribute(
-			"aria-selected",
-			"true",
-		);
+		await expect(
+			page.getByRole("tab", { name: "Bildbeiträge freigeben" }),
+		).toHaveAttribute("aria-selected", "true");
+		await expect(
+			page
+				.getByRole("tabpanel", { name: "Bildbeiträge freigeben" })
+				.getByRole("heading", { level: 2 }),
+		).toHaveText("Bildbeiträge freigeben");
 
+		await reiter(page, "Übersicht");
 		const uebersicht = page.getByRole("table", { name: /Laufende Übersicht/ });
 		await expect(uebersicht).toBeInViewport();
 		const zeilen = uebersicht.getByRole("rowheader");
@@ -204,16 +176,13 @@ test.describe("Lehrkräfte-Ansicht", () => {
 		await expect(
 			uebersicht.getByRole("row").filter({ hasText: "Kompass" }),
 		).toContainText("unterbrochen");
-		// Keine Niveaustufen in der Übersicht (F3), keine Prozentwerte oder Punkte (G3).
-		for (const stufe of TAXONOMIE) {
-			await expect(uebersicht).not.toContainText(stufe);
-		}
-
+		// Keine Bewertung, keine Prozentwerte oder Punkte.
+		expect(await sichtbarerText(page)).not.toMatch(BEWERTUNG);
 		await expect(main).not.toContainText("%");
 		await expect(main).toContainText("Schullogin");
 
 		// Die Abgrenzung bleibt in jedem Reiter sichtbar.
-		for (const name of ["Gruppen", "Auswertung", "Bildbeiträge"]) {
+		for (const name of ["Gruppen", "Bildbeiträge freigeben"]) {
 			await reiter(page, name);
 			await expect(abgrenzung).toBeVisible();
 		}
@@ -233,81 +202,34 @@ test.describe("Lehrkräfte-Ansicht", () => {
 	}) => {
 		await oeffne(page);
 		const tab = (name: string) => page.getByRole("tab", { name });
-		await tab("Übersicht").focus();
+		await tab("Bildbeiträge freigeben").focus();
 		await page.keyboard.press("ArrowRight");
-		await expect(tab("Gruppen")).toBeFocused();
-		await expect(tab("Gruppen")).toHaveAttribute("aria-selected", "true");
-		await expect(page.getByRole("tabpanel", { name: "Gruppen" })).toBeVisible();
-		await expect(
-			page.getByRole("tabpanel", { name: "Übersicht" }),
-		).toBeHidden();
-		await page.keyboard.press("End");
-		await expect(tab("Bildbeiträge")).toBeFocused();
-		await page.keyboard.press("ArrowRight");
-		await expect(tab("Übersicht")).toBeFocused();
-		await page.keyboard.press("ArrowLeft");
-		await expect(tab("Bildbeiträge")).toBeFocused();
-		await page.keyboard.press("Home");
 		await expect(tab("Übersicht")).toBeFocused();
 		await expect(tab("Übersicht")).toHaveAttribute("aria-selected", "true");
+		await expect(
+			page.getByRole("tabpanel", { name: "Übersicht" }),
+		).toBeVisible();
+		await expect(
+			page.getByRole("tabpanel", { name: "Bildbeiträge freigeben" }),
+		).toBeHidden();
+		await page.keyboard.press("End");
+		await expect(tab("Gruppen")).toBeFocused();
+		await page.keyboard.press("ArrowRight");
+		await expect(tab("Bildbeiträge freigeben")).toBeFocused();
+		await page.keyboard.press("ArrowLeft");
+		await expect(tab("Gruppen")).toBeFocused();
+		await page.keyboard.press("Home");
+		await expect(tab("Bildbeiträge freigeben")).toBeFocused();
+		await expect(tab("Bildbeiträge freigeben")).toHaveAttribute(
+			"aria-selected",
+			"true",
+		);
 		// Nur der gewählte Reiter liegt in der Tab-Reihenfolge; danach kommt die Fläche.
 		await expect(tab("Gruppen")).toHaveAttribute("tabindex", "-1");
 		await page.keyboard.press(tabTaste(browserName));
 		await expect(
-			page.getByRole("tabpanel", { name: "Übersicht" }),
+			page.getByRole("tabpanel", { name: "Bildbeiträge freigeben" }),
 		).toBeFocused();
-		await expect(page).toHaveURL(/#\/lehrkraft$/);
-	});
-
-	test("Jury-Pfad: aus der Übersicht in die Auswertung einer Gruppe, dort Sprungmarken zu F4 bis F8", async ({
-		page,
-	}) => {
-		await oeffne(page);
-		await page
-			.getByRole("button", { name: "Auswertung ansehen: Türkis" })
-			.click();
-		await expect(page.getByRole("tab", { name: "Auswertung" })).toHaveAttribute(
-			"aria-selected",
-			"true",
-		);
-		const titel = page.getByRole("heading", {
-			level: 2,
-			name: /Auswertung für Türkis/,
-		});
-		await expect(titel).toBeFocused();
-		await expect(page.getByLabel("Gruppe auswählen")).toHaveValue(
-			"beispiel-tuerkis",
-		);
-		const flaeche = page.getByRole("tabpanel", { name: "Auswertung" });
-		for (const f of ["F4", "F5", "F6", "F7", "F8"]) {
-			await expect(
-				flaeche.getByRole("heading", { name: new RegExp(f) }),
-			).toBeVisible();
-		}
-
-		// Sprungmarken oben im Reiter: in der Reihenfolge der Ausschreibung, im ersten Bildschirm.
-		const sprung = flaeche.getByRole("navigation", {
-			name: "Abschnitte der Auswertung",
-		});
-		await expect(sprung.getByRole("button")).toHaveText([
-			"F4 Gruppenansicht",
-			"F5 Kompetenzraster",
-			"F6 Gruppenbericht",
-			"F7 Formulierungsentwurf",
-			"F8 Löschfunktion",
-		]);
-		await expect(sprung).toBeInViewport();
-		for (const [knopf, titel] of [
-			["F8 Löschfunktion", /Daten dieser Gruppe löschen/],
-			["F6 Gruppenbericht", /Gruppenbericht/],
-			["F5 Kompetenzraster", /Kompetenzraster/],
-		] as const) {
-			await sprung.getByRole("button", { name: knopf }).click();
-			const ziel = flaeche.getByRole("heading", { level: 3, name: titel });
-			await expect(ziel).toBeFocused();
-			await expect(ziel).toBeInViewport();
-		}
-
 		await expect(page).toHaveURL(/#\/lehrkraft$/);
 	});
 
@@ -315,25 +237,12 @@ test.describe("Lehrkräfte-Ansicht", () => {
 		page,
 	}) => {
 		await oeffne(page);
+		await reiter(page, "Übersicht");
 		const zeile = page
 			.getByRole("table", { name: /Laufende Übersicht/ })
 			.getByRole("rowheader")
 			.first();
 		await expect(zeile).toHaveText("Gruppe auf diesem Gerät");
-		await page
-			.getByRole("button", {
-				name: "Auswertung ansehen: Gruppe auf diesem Gerät",
-			})
-			.click();
-		const flaeche = page.getByRole("tabpanel", { name: "Auswertung" });
-		await expect(flaeche.getByRole("heading", { level: 2 })).toHaveText(
-			"Auswertung für Gruppe auf diesem Gerät",
-		);
-		await expect(
-			flaeche.getByLabel(/^Entwurf der Verbaleinschätzung/),
-		).toHaveAccessibleName(
-			"Entwurf der Verbaleinschätzung für Gruppe auf diesem Gerät",
-		);
 		const gruppen = await reiter(page, "Gruppen");
 		const karte = gruppen.getByRole("listitem").filter({
 			has: page.getByRole("heading", { name: "Gruppe auf diesem Gerät" }),
@@ -348,7 +257,7 @@ test.describe("Lehrkräfte-Ansicht", () => {
 	});
 
 	for (const einfach of [false, true]) {
-		test(`keine wertenden Wörter in sichtbaren Texten, Entwürfen und Berichten: ${einfach ? "einfache Sprache" : "Standard"}`, async ({
+		test(`keine wertenden Wörter und keine Bewertung in sichtbaren Texten: ${einfach ? "einfache Sprache" : "Standard"}`, async ({
 			page,
 		}) => {
 			await oeffne(page, { einfach, teamname: "Die Elbpiraten" });
@@ -356,60 +265,21 @@ test.describe("Lehrkräfte-Ansicht", () => {
 			await legeEreignisseAn(page);
 			await page.reload();
 			await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-			const texte: string[] = [];
 			const namen = einfach
-				? ["Übersicht", "Gruppen", "Auswertung", "Bilder"]
-				: ["Übersicht", "Gruppen", "Auswertung", "Bildbeiträge"];
+				? ["Bilder freigeben", "Übersicht", "Gruppen"]
+				: ["Bildbeiträge freigeben", "Übersicht", "Gruppen"];
+			await expect(page.getByRole("tab")).toHaveText(namen);
 			for (const name of namen) {
-				const flaeche = await reiter(page, name);
-				if (name !== "Auswertung") {
-					texte.push(await sichtbarerText(page));
-					continue;
-				}
-
-				const auswahl = page.getByLabel(
-					einfach ? "Gruppe wählen" : "Gruppe auswählen",
-				);
-				const werte = await auswahl
-					.locator("option")
-					.evaluateAll((o) => o.map((x) => (x as HTMLOptionElement).value));
-				expect(werte).toHaveLength(4);
-				for (const wert of werte) {
-					await auswahl.selectOption(wert);
-					await flaeche.locator("details").evaluateAll((liste) => {
-						liste.forEach((d) => {
-							d.setAttribute("open", "");
-						});
-					});
-					const alle = flaeche.getByRole("button", {
-						name: /Alle Stufen (anzeigen|zeigen)/,
-					});
-					if (await alle.isVisible()) {
-						await alle.click();
-					}
-
-					texte.push(await sichtbarerText(page));
-					// F6: Der Bericht (nur im Druck sichtbar) enthält Beobachtungen und Entwurf.
-					texte.push(
-						await page
-							.getByTestId("gruppenbericht")
-							.evaluate((e) => e.textContent),
-					);
+				await reiter(page, name);
+				const text = await sichtbarerText(page);
+				for (const muster of [WERTEND, BEWERTUNG]) {
+					const treffer = muster.exec(text);
+					const umfeld = treffer
+						? text.slice(Math.max(0, treffer.index - 80), treffer.index + 40)
+						: "";
+					expect(treffer?.[0] ?? null, `${name}: ${umfeld}`).toBeNull();
 				}
 			}
-
-			for (const text of texte) {
-				const treffer = WERTEND.exec(text);
-				const umfeld = treffer
-					? text.slice(Math.max(0, treffer.index - 80), treffer.index + 40)
-					: "";
-				expect(treffer?.[0] ?? null, umfeld).toBeNull();
-			}
-
-			// Die Zuordnung zu den Begriffen der Ausschreibung (E2) steht in der einklappbaren Erklärung.
-			await expect(page.locator("[data-zitat-ausschreibung]")).toContainText(
-				einfach ? "„abgebrochen“ heißt hier „unterbrochen“" : "E2",
-			);
 		});
 	}
 
@@ -444,37 +314,30 @@ test.describe("Lehrkräfte-Ansicht", () => {
 				.click();
 			await pruefeBarrierefreiheit(page);
 
-			// Auswertung: Erklärungen und das ganze Raster aufgeklappt.
-			const auswertung = await reiter(page, "Auswertung");
-			for (const summary of await auswertung.locator("summary").all()) {
-				await summary.click();
-			}
-
-			await auswertung
-				.getByRole("button", { name: /Alle Stufen (anzeigen|zeigen)/ })
-				.click();
-			await pruefeBarrierefreiheit(page);
-
-			await reiter(page, modus.einfach ? "Bilder" : "Bildbeiträge");
+			await reiter(page, "Übersicht");
 			await pruefeBarrierefreiheit(page);
 		});
 	}
 
-	test("200 % Schrift: kein waagerechtes Scrollen in allen Reitern", async ({
-		page,
-	}) => {
-		await oeffne(page);
-		await page.addStyleTag({ content: "html { font-size: 200% !important; }" });
-		for (const name of ["Übersicht", "Gruppen", "Auswertung", "Bildbeiträge"]) {
-			await reiter(page, name);
-			const breite = await page.evaluate(
-				() => document.documentElement.scrollWidth - window.innerWidth,
-			);
-			expect(breite, name).toBeLessThanOrEqual(1);
-		}
-	});
+	for (const forschen of [false, true]) {
+		test(`200 % Schrift: kein waagerechtes Scrollen in allen Reitern${forschen ? " (Darstellung Forschen)" : ""}`, async ({
+			page,
+		}) => {
+			await oeffne(page, { forschen });
+			await page.addStyleTag({
+				content: "html { font-size: 200% !important; }",
+			});
+			for (const name of ["Bildbeiträge freigeben", "Übersicht", "Gruppen"]) {
+				await reiter(page, name);
+				const breite = await page.evaluate(
+					() => document.documentElement.scrollWidth - window.innerWidth,
+				);
+				expect(breite, name).toBeLessThanOrEqual(1);
+			}
+		});
+	}
 
-	test("F2: Klassenstufe der Gruppe auf diesem Gerät setzt die Darstellung (4 und 5 Entdecken, 6 bis 8 Forschen)", async ({
+	test("Klassenstufe der Gruppe auf diesem Gerät setzt die Darstellung (4 und 5 Entdecken, 6 bis 8 Forschen)", async ({
 		page,
 	}) => {
 		await oeffne(page, { teamname: "Die Elbpiraten" });
@@ -541,132 +404,7 @@ test.describe("Lehrkräfte-Ansicht", () => {
 		);
 	});
 
-	test("F5: zuerst nur die Stufe je Bereich, aufgeklappt das ganze Raster; Urteilskraft aus dem Dilemma", async ({
-		page,
-	}) => {
-		await oeffne(page);
-		const auswertung = await reiter(page, "Auswertung");
-		await page
-			.getByLabel("Gruppe auswählen")
-			.selectOption({ label: "Türkis (Beispiel)" });
-
-		// Kompakt: je Bereich eine Karte mit der vorgeschlagenen Stufe, ohne die Tabelle.
-		await expect(
-			auswertung.locator(".lk-stufe").getByRole("heading"),
-		).toHaveText([
-			"Teamleistung",
-			"Problemlösung",
-			"Beteiligung",
-			"Urteilskraft",
-		]);
-		await expect(auswertung.getByRole("table")).toHaveCount(0);
-		const urteil = stufenKarte(page, "Urteilskraft");
-		await expect(urteil).toContainText("Vorschlag");
-		await expect(urteil).toContainText("mehrere Begründungen");
-		await expect(urteil).toContainText(
-			"Position gewählt: „Wir bewahren das Geheimnis“. Wahl einmal geändert.",
-		);
-		// Herleitung eingeklappt, auf Wunsch lesbar.
-		const herleitung = urteil.locator("details");
-		await expect(
-			herleitung.getByText(/Beide Seiten sind gleichwertig\./),
-		).toBeHidden();
-		await herleitung.getByText("Woraus Urteilskraft abgeleitet wird").click();
-		await expect(
-			herleitung.getByText(/Beide Seiten sind gleichwertig\./),
-		).toBeVisible();
-		await expect(
-			page.getByLabel("Ihre Einschätzung: Urteilskraft"),
-		).toHaveValue("");
-		await expect(
-			auswertung.getByText("Grundlage des Vorschlags: Position gewählt"),
-		).toBeVisible();
-
-		// F4 bleibt nach Teamleistung, Problemlösung, Beteiligung gegliedert; Fachbegriffe nur eingeklappt.
-		for (const name of ["Teamleistung", "Problemlösung", "Beteiligung"]) {
-			await expect(
-				auswertung.getByRole("region", { name: new RegExp(`^${name}`) }),
-			).toBeVisible();
-		}
-
-		await expect(
-			auswertung.getByRole("region", { name: /^Urteilskraft/ }),
-		).toHaveCount(0);
-		const woher = auswertung
-			.locator("details")
-			.filter({ hasText: "Woher kommen die Beobachtungen?" });
-		await expect(woher.getByText(/E1 bis E10/)).toBeHidden();
-		await woher.getByText("Woher kommen die Beobachtungen?").click();
-		await expect(woher).toContainText("Problemlösung (E3 bis E6)");
-		await expect(woher).toContainText("Indikatorgruppen");
-		await expect(woher).toContainText(
-			"„abgeschlossen“, „unterbrochen“ und „noch offen“",
-		);
-
-		// Alle Stufen: das ganze Raster mit den fünf Taxonomie-Stufen.
-		const knopf = auswertung.getByRole("button", {
-			name: "Alle Stufen anzeigen",
-		});
-		await expect(knopf).toHaveAttribute("aria-expanded", "false");
-		await knopf.click();
-		await expect(
-			auswertung.getByRole("button", { name: "Alle Stufen ausblenden" }),
-		).toHaveAttribute("aria-expanded", "true");
-		const raster = auswertung.getByRole("table", {
-			name: "Kompetenzraster für Gruppe Türkis",
-		});
-		await expect(raster.getByRole("columnheader")).toHaveText([
-			"Indikatorgruppe",
-			...TAXONOMIE,
-		]);
-		await expect(raster.getByRole("rowheader")).toHaveText([
-			"Teamleistung",
-			"Problemlösung",
-			"Beteiligung",
-			"Urteilskraft",
-		]);
-		await expect(auswertung).toContainText("Kompetenzstufen der Stationen");
-
-		// Die Lehrkraft ändert den Vorschlag; Karte, Raster und Entwurf übernehmen ihre Wahl.
-		await page
-			.getByLabel("Ihre Einschätzung: Urteilskraft")
-			.selectOption({ label: "Beurteilen / Sich positionieren" });
-		await expect(urteil).toContainText("Ihre Einschätzung");
-		await expect(urteil).toContainText("positioniert sich begründet");
-		const zeile = raster.getByRole("row").filter({ hasText: "Urteilskraft" });
-		await expect(
-			zeile.getByRole("cell").filter({ hasText: "Ihre Einschätzung" }),
-		).toContainText("positioniert sich begründet");
-		await expect(
-			page.getByLabel("Entwurf der Verbaleinschätzung für Türkis"),
-		).toHaveValue(
-			/In der Entscheidungsaufgabe hat sie sich begründet positioniert\./,
-		);
-		await expect(auswertung).not.toContainText("%");
-	});
-
-	test("200 % Schrift in der Darstellung Forschen: kein waagerechtes Scrollen, auch im aufgeklappten Raster", async ({
-		page,
-	}) => {
-		await oeffne(page, { forschen: true });
-		await page.addStyleTag({ content: "html { font-size: 200% !important; }" });
-		const auswertung = await reiter(page, "Auswertung");
-		await page
-			.getByLabel("Gruppe auswählen")
-			.selectOption({ label: "Türkis (Beispiel)" });
-		await auswertung
-			.getByRole("button", { name: "Alle Stufen anzeigen" })
-			.click();
-		await auswertung
-			.getByRole("table", { name: "Kompetenzraster für Gruppe Türkis" })
-			.scrollIntoViewIfNeeded();
-		const breite = await page.evaluate(
-			() => document.documentElement.scrollWidth - window.innerWidth,
-		);
-		expect(breite).toBeLessThanOrEqual(1);
-	});
-
-	test("F1/F2: Gruppe aus Vorschlag anlegen, freie Bezeichnung erst nach Namenshinweis, freigeben, löschen", async ({
+	test("Gruppe aus Vorschlag anlegen, freie Bezeichnung erst nach Namenshinweis, freigeben, löschen", async ({
 		page,
 	}) => {
 		await oeffne(page);
@@ -787,6 +525,7 @@ test.describe("Lehrkräfte-Ansicht", () => {
 		await expect(page.getByRole("heading", { level: 1 })).toHaveText(
 			"Für Lehrkräfte",
 		);
+		await reiter(page, "Übersicht");
 		await expect(
 			page.getByRole("row").filter({ hasText: "Die Turmfalken" }),
 		).toBeVisible();
@@ -796,166 +535,10 @@ test.describe("Lehrkräfte-Ansicht", () => {
 				JSON.parse(localStorage.getItem(`${p}:ereignisse-2`) ?? "[]").length,
 			PRAEFIX,
 		);
-		if (anzahl > 0) {
-			await expect(
-				page.getByRole("row").filter({ hasText: "Die Turmfalken" }),
-			).toContainText("Station 1 von 3");
-		}
-
-		await page
-			.getByRole("button", { name: "Auswertung ansehen: Die Turmfalken" })
-			.click();
-		const auswertung = page.getByRole("tabpanel", { name: "Auswertung" });
-		await expect(page.getByLabel("Gruppe auswählen")).toHaveValue("geraet");
-		if (anzahl === 0) {
-			// Die Station meldet noch keine Ereignisse (stationBeginnen/stationBeenden fehlen im Quest-Ablauf).
-			test.info().annotations.push({
-				type: "offen",
-				description: "Station meldet noch keine Ereignisse E1/E2",
-			});
-			await expect(auswertung).toContainText(
-				"Für diese Gruppe liegen noch keine Beobachtungen vor.",
-			);
-
-			return;
-		}
-
+		expect(anzahl).toBeGreaterThan(0);
 		await expect(
-			auswertung.getByRole("region", { name: /Teamleistung/ }),
-		).toContainText("Station 1 „Schätzt mal!“: abgeschlossen.");
-	});
-
-	test("F4 bis F8: Beobachtungen, Raster mit Wahl, Entwurf, Bericht und Löschen", async ({
-		page,
-	}) => {
-		await oeffne(page, { teamname: "Die Elbpiraten" });
-		await legeEreignisseAn(page);
-		await page.reload();
-		await expect(
-			page.getByRole("row").filter({ hasText: "Die Elbpiraten" }),
+			page.getByRole("row").filter({ hasText: "Die Turmfalken" }),
 		).toContainText("Station 1 von 3");
-		await expect(
-			page.getByRole("row").filter({ hasText: "Die Elbpiraten" }),
-		).toContainText("in Bearbeitung");
-		const auswertung = await reiter(page, "Auswertung");
-		await expect(page.getByLabel("Gruppe auswählen")).toHaveValue("geraet");
-
-		// F4: beschreibend, gegliedert nach Indikatorgruppen
-		await expect(
-			auswertung.getByRole("region", { name: /Teamleistung/ }),
-		).toContainText("Station 2 „Was geschah wann?“: abgeschlossen.");
-		await expect(
-			auswertung.getByRole("region", { name: /Problemlösung/ }),
-		).toContainText(
-			"Station 2 „Was geschah wann?“: Zweimal geprüft, davon einmal ohne passende Reihenfolge. Hilfe einmal genutzt. Beim nächsten Versuch einmal das Vorgehen gewechselt.",
-		);
-		await expect(
-			auswertung.getByRole("region", { name: /Beteiligung/ }),
-		).toContainText("Navigation 1, Protokoll 1");
-		await expect(
-			auswertung.getByRole("region", { name: /Kontext/ }),
-		).toContainText("etwa 4 Minuten");
-
-		// F5: Vorschlag je Bereich, Lehrkraft wählt anders
-		const problem = stufenKarte(page, "Problemlösung");
-		await expect(problem).toContainText("Vorschlag");
-		await expect(problem).toContainText(
-			"wechselt das Vorgehen, wenn ein Versuch noch nicht passt",
-		);
-		await page
-			.getByLabel("Ihre Einschätzung: Problemlösung")
-			.selectOption({ label: "Gestalten" });
-		await expect(problem).toContainText("Ihre Einschätzung");
-		await expect(problem).toContainText("entwickelt eigene Lösungswege");
-		await expect(status(page)).toHaveText(/Problemlösung: Gestalten gewählt/);
-		// Urteilskraft: die Dilemma-Station ist noch nicht begonnen, also kein Vorschlag.
-		const urteil = stufenKarte(page, "Urteilskraft");
-		await expect(urteil).toContainText("Noch kein Vorschlag");
-		await expect(urteil).toContainText(
-			"Die Gruppe hat die Entscheidungsaufgabe noch nicht begonnen.",
-		);
-
-		// F7: Entwurf aus den Stufen, bearbeitbar, nicht gespeichert
-		const entwurf = page.getByLabel(
-			"Entwurf der Verbaleinschätzung für Die Elbpiraten",
-		);
-		await expect(entwurf).toHaveValue(
-			/Entwurf, bitte prüfen und anpassen\. Quest „Albrechtsburg Meißen“/,
-		);
-		await expect(entwurf).toHaveValue(
-			/Lösungswege hat sie selbstständig entwickelt/,
-		);
-		await entwurf.fill("Eigener Text der Lehrkraft.");
-		const gespeichert = await page.evaluate(() =>
-			JSON.stringify(Object.fromEntries(Object.entries(localStorage))),
-		);
-		expect(gespeichert).not.toContain("Eigener Text der Lehrkraft");
-		// Der Text bleibt beim Wechsel der Reiter erhalten.
-		await reiter(page, "Übersicht");
-		await reiter(page, "Auswertung");
-		await expect(entwurf).toHaveValue("Eigener Text der Lehrkraft.");
-
-		// F6: Druckansicht mit Quest, Datum, Stufen, Entwurf, ohne Noten
-		await page.evaluate(() => {
-			const w = window as unknown as { gedruckt: number; print: () => void };
-			w.gedruckt = 0;
-			w.print = () => {
-				w.gedruckt++;
-			};
-		});
-		await auswertung
-			.getByRole("button", { name: "Bericht drucken oder als PDF speichern" })
-			.click();
-		expect(
-			await page.evaluate(
-				() => (window as unknown as { gedruckt: number }).gedruckt,
-			),
-		).toBe(1);
-		const bericht = page.getByTestId("gruppenbericht");
-		await expect(bericht).toBeHidden();
-		await page.emulateMedia({ media: "print" });
-		await expect(bericht).toBeVisible();
-		await expect(page.getByRole("heading", { level: 1 })).toBeHidden();
-		await expect(page.getByRole("tablist")).toBeHidden();
-		await expect(bericht).toContainText("Gruppenbericht: Die Elbpiraten");
-		await expect(bericht).toContainText("Albrechtsburg Meißen");
-		await expect(bericht).toContainText("Gestalten");
-		await expect(
-			bericht.getByRole("rowheader", { name: "Urteilskraft" }),
-		).toBeVisible();
-		await expect(bericht).toContainText("Lehrkraft");
-		await expect(bericht).toContainText("Eigener Text der Lehrkraft.");
-		await expect(bericht).not.toContainText("%");
-		await page.emulateMedia({ media: "screen" });
-
-		// F8: Löschen mit Rückfrage
-		await expect(auswertung).toContainText("12 Wochen");
-		await auswertung
-			.getByRole("button", { name: "Daten von Die Elbpiraten löschen" })
-			.click();
-		await auswertung.getByRole("button", { name: "Ja, löschen" }).click();
-		await expect(status(page)).toHaveText(
-			/Daten der Gruppe Die Elbpiraten gelöscht/,
-		);
-		await expect(
-			page.getByRole("heading", {
-				level: 2,
-				name: /Auswertung für Die Elbpiraten/,
-			}),
-		).toBeFocused();
-		await expect(auswertung).toContainText(
-			"Für diese Gruppe liegen noch keine Beobachtungen vor.",
-		);
-		expect(
-			await page.evaluate(
-				(p) => localStorage.getItem(`${p}:ereignisse-2`),
-				PRAEFIX,
-			),
-		).toBeNull();
-		await reiter(page, "Übersicht");
-		await expect(
-			page.getByRole("row").filter({ hasText: "Die Elbpiraten" }),
-		).toContainText("noch nicht begonnen");
 	});
 
 	test("Bildbeiträge einzeln und gesammelt freigeben oder ablehnen", async ({
@@ -981,7 +564,7 @@ test.describe("Lehrkräfte-Ansicht", () => {
 		);
 		await page.goto("./#/lehrkraft");
 		await page.reload();
-		const bereich = await reiter(page, "Bildbeiträge");
+		const bereich = await reiter(page, "Bildbeiträge freigeben");
 		await expect(bereich.getByRole("heading", { level: 2 })).toHaveText(
 			"Bildbeiträge freigeben",
 		);

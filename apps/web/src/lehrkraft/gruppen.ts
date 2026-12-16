@@ -1,6 +1,6 @@
 /*
- * Gruppen der Lehrkräfte-Ansicht (Anlage 2, 4.1; Bieterinformation 2, Antwort 29a, F1 und F2).
- * Eine Gruppe hat nur eine Bezeichnung, keine Mitglieder (4.1 Abs. 4). Im Demonstrator leben
+ * Gruppen der Lehrkräfte-Ansicht.
+ * Eine Gruppe hat nur eine Bezeichnung, keine Mitglieder. Im Demonstrator leben
  * angelegte Gruppen nur im Arbeitsspeicher; die Gruppe "auf diesem Gerät" nutzt den Teamnamen.
  */
 
@@ -58,7 +58,7 @@ let zaehler = 0;
 export type Herkunft = "geraet" | "beispiel" | "neu";
 
 /**
- * Lerngruppenzuordnung bei der Questfreigabe (Anlage 2, 2 Abs. 3). '' = noch nicht gewählt.
+ * Lerngruppenzuordnung bei der Questfreigabe. '' = noch nicht gewählt.
  * "k4-5" und "k6-8" entsprechen der Klassenwahl auf der Startseite ("Klasse 4 und 5", "Klasse 6 bis 8").
  */
 export const LERNGRUPPEN = [
@@ -113,7 +113,7 @@ export interface Gruppe {
 	ereignisse: Ereignis[];
 }
 
-/** Ob für die Gruppe erfasst und angezeigt wird (Anlage 2, 2 Abs. 2). */
+/** Ob für die Gruppe erfasst und angezeigt wird (nur Kernzielgruppe, Quest freigegeben). */
 export function wirdErfasst(
 	g: Pick<Gruppe, "lerngruppe" | "freigegeben" | "herkunft">,
 ): boolean {

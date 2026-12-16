@@ -1,7 +1,7 @@
 /*
  * Fundstück und Rolle an der Station in einer Zeile: "Fundstück: Sanduhr, Wer tippt: Protokoll" (je mit Symbol) und ein kleiner
  * Link-Knopf "Rolle ändern", der die Auswahl aufklappt (aria-expanded). Das Fundstück kommt als `children` von der
- * Station. Rollen sind Positionen, keine Personen (keine Namen, Anlage 2, G1).
+ * Station. Rollen sind Positionen, keine Personen (keine Namen).
  * Vorgeschlagen ist die Rolle, die an dieser Station an der Reihe ist (Rotation, teamrollen.ts);
  * die Wahl ist freiwillig, "ohne Rollen" ist möglich. Die gewählte Rolle geht in den Mitschnitt (setzeRolle).
  */

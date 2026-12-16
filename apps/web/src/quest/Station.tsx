@@ -7,7 +7,7 @@
  * Zeile und Anleitung: oben kompakt (Symbol, Überschrift mit Namen, ohne Knopf), der Fokus springt auf ihre
  * Überschrift. Darunter bleibt das Ergebnis des Minigames mit dem Lerninhalt stehen (Zeitstrahl, Erklärung) und
  * erst danach kommt der eine Hauptknopf (nächste Station bzw. Abschluss): erst lernen, dann weiter.
- * Mitschnitt nach Anlage 2: E1 beim Öffnen, E2/E9 nach onFertig oder beim Verlassen (siehe mitschnitt.ts).
+ * Mitschnitt: E1 beim Öffnen, E2/E9 nach onFertig oder beim Verlassen (siehe mitschnitt.ts).
  */
 import { useEffect, useId, useRef, useState } from "react";
 

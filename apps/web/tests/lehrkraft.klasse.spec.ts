@@ -1,7 +1,7 @@
 /*
  * Lehrkräfte-Ansicht und Startseite: Die auf der Startseite gewählte Klasse belegt die Lerngruppe der Gruppe
- * auf diesem Gerät vor (statt "noch nicht zugeordnet"), und die Schätzfrage nutzt für Gruppe und Lehrkraft
- * denselben Maßstab ("Gute Näherung" ist im Zielbereich). Stationen über den Minigame-Typ, nie über Nummern.
+ * auf diesem Gerät vor (statt "noch nicht zugeordnet"). "Gute Näherung" zählt bei der Schätzfrage als im
+ * Zielbereich. Stationen über den Minigame-Typ, nie über Nummern.
  */
 import { expect, test } from "@playwright/test";
 
@@ -75,7 +75,7 @@ test.describe("Klassenwahl in der Lehrkräfte-Ansicht", () => {
 		);
 	});
 
-	test("Lehrkräfte-Ansicht: gewählte Klassenstufe vorbelegt, Gute Näherung zählt als im Zielbereich", async ({
+	test("Lehrkräfte-Ansicht: gewählte Klassenstufe vorbelegt, nach einer guten Näherung", async ({
 		page,
 		browserName,
 	}) => {
@@ -89,6 +89,7 @@ test.describe("Klassenwahl in der Lehrkräfte-Ansicht", () => {
 		).toBeVisible();
 
 		await page.goto("./#/lehrkraft");
+		await page.getByRole("tab", { name: "Übersicht" }).click();
 		// Übersicht: Lerngruppe aus der Klassenwahl statt "noch nicht zugeordnet".
 		const uebersicht = page.getByRole("tabpanel", { name: "Übersicht" });
 		const zeile = uebersicht.getByRole("row").filter({ hasText: TEAM });
@@ -107,21 +108,6 @@ test.describe("Klassenwahl in der Lehrkräfte-Ansicht", () => {
 			"forschen",
 		);
 		await pruefeBarrierefreiheit(page);
-
-		// Auswertung: dieselbe Schätzung ist im Zielbereich, kein Versuch, der noch nicht passte.
-		await page.getByRole("tab", { name: /Auswertung/ }).click();
-		const auswertung = page.getByRole("tabpanel", { name: /Auswertung/ });
-		const problem = auswertung.getByRole("region", { name: /Problemlösung/ });
-		await expect(problem).toContainText(
-			"Eine Schätzung abgegeben, im Zielbereich.",
-		);
-		await expect(problem).not.toContainText("noch nicht im Zielbereich");
-		// Die Erklärung nennt den Maßstab in den Worten der Gruppe.
-		await expect(
-			auswertung
-				.locator(".lk-erklaerung")
-				.filter({ hasText: "Woher kommen die Beobachtungen?" }),
-		).toContainText("„Gute Näherung“");
 
 		// Wählt die Lehrkraft selbst, gilt ihre Wahl (auch "bitte wählen").
 		await page.getByRole("tab", { name: /Gruppen/ }).click();

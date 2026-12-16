@@ -1,5 +1,5 @@
 /*
- * F1 Gruppenverwaltung und F2 Questfreigabe (Anlage 2, 2 und 4.1).
+ * Gruppenverwaltung und Questfreigabe.
  * - Vorschlagsliste neutraler Bezeichnungen (Tiere, Farben, Dinge).
  * - Bei freier Eingabe erscheint vor dem Speichern der Hinweis, keine Namen von Lernenden zu verwenden.
  * - Freigabe mit Lerngruppenzuordnung; außerhalb der Kernzielgruppe wird nichts erfasst.
@@ -121,7 +121,7 @@ export function Gruppenverwaltung({
 		}
 
 		setFehler("");
-		// Freie Bezeichnung: erst der Hinweis, dann das Speichern (Anlage 2, 4.1 Abs. 3).
+		// Freie Bezeichnung: erst der Hinweis, dann das Speichern.
 		if (!istVorschlag(bezeichnung)) {
 			setHinweisFuer(bezeichnung);
 

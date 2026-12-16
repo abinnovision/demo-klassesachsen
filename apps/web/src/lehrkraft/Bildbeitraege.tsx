@@ -1,5 +1,6 @@
 /*
- * Bildbeiträge freigeben (Anlage 2, 1.1; LV 4.4): einzeln oder gesammelt freigeben oder ablehnen.
+ * Bildbeiträge freigeben (Bieterinformation 8; LV 4.4): einzeln oder gesammelt freigeben oder ablehnen.
+ * Das ist der geschuldete Teil der Lehrkräfte-Ansicht: Freigabe durch die Lehrkraft am Gerät.
  * Im fertigen System gingen nur freigegebene Beiträge über die Schnittstelle in die Ausstellung.
  */
 import { freigabeSetzen, useBildbeitraege } from "../app/ereignisse";

@@ -1,11 +1,11 @@
 /*
- * Mitschnitt der Beobachtungsdaten für die Lehrkräfte-Ansicht (Vergabeunterlagen Anlage 2, Abschnitt 4.2).
+ * Mitschnitt der Ereignisse für die Lehrkräfte-Ansicht (Bearbeitungsstand der Gruppen) und Bildbeiträge.
  *
- * Grundsätze (Anlage 2, Abschnitt 3), hier technisch umgesetzt:
+ * Grundsätze, hier technisch umgesetzt:
  * - G1 nur Gruppenebene: Kein Ereignis trägt eine Person. Rollen sind Positionen (Navigation, Protokoll,
  *   Recherche), keine Personen.
  * - Erfasst wird abschließend E1 bis E10, nichts sonst: keine Standorte, keine Freitexte, keine Gerätekennung.
- * - Aufbewahrung: Ereignisse älter als 12 Wochen werden beim Lesen verworfen (Anlage 2, 4.4 Abs. 1).
+ * - Aufbewahrung: Ereignisse älter als 12 Wochen werden beim Lesen verworfen.
  * - Speicher nur auf dem Gerät (localStorage mit dem Präfix des Demonstrators, sonst Arbeitsspeicher).
  *   "Daten löschen" entfernt alles.
  *
@@ -186,7 +186,7 @@ export const ROLLEN = ["navigation", "protokoll", "recherche"] as const;
 
 export type Rolle = (typeof ROLLEN)[number];
 
-/** Ereignisse nach Anlage 2, 4.2. `zeit` als ISO-Zeit, `station` ist die Stationsnummer. */
+/** Ereignisse. `zeit` als ISO-Zeit, `station` ist die Stationsnummer. */
 export type Ereignis =
 	| { nr: "E1"; typ: "station-beginn"; station: number; zeit: string }
 	| {
@@ -256,7 +256,7 @@ export interface Bildbeitrag {
 	freigabe: Freigabe;
 }
 
-// ---------- Erfassung nur für die Kernzielgruppe (Anlage 2, Abschnitt 2) ----------
+// ---------- Erfassung nur für die Kernzielgruppe ----------
 
 /** Lerngruppenzuordnung dieses Geräts, gewählt von der Lehrkraft. '' = nicht gewählt (Demonstrator: erfassen). */
 export interface Erfassung {
@@ -275,7 +275,7 @@ export function erfassungLesen(): Erfassung {
 }
 
 /**
- * Außerhalb der Kernzielgruppe entstehen keine Datensätze (Anlage 2, 2 Abs. 2): Mit `aktiv: false`
+ * Außerhalb der Kernzielgruppe entstehen keine Datensätze: Mit `aktiv: false`
  * werden alle weiteren Ereignisse verworfen, nicht nur ausgeblendet.
  */
 export function erfassungSetzen(erfassung: Erfassung): void {
@@ -417,7 +417,7 @@ export function bildbeitraegeLesen(): Bildbeitrag[] {
 	return cacheBeitraege;
 }
 
-/** F8 und "Daten löschen": entfernt alle Ereignisse und Bildbeiträge auf dem Gerät. */
+/** "Daten löschen": entfernt alle Ereignisse und Bildbeiträge auf dem Gerät. */
 export function ereignisseLoeschen(): void {
 	for (const s of [EREIGNISSE_SCHLUESSEL, BEITRAEGE_SCHLUESSEL]) {
 		try {

@@ -1,21 +1,18 @@
 /*
- * Lehrkräfte-Ansicht (Vergabeunterlagen 4.3 und Anlage 2; Bieterinformation 2, Antwort 29a, F1 bis F8).
+ * Lehrkräfte-Ansicht. Geschuldet ist die Freigabe der Bildbeiträge durch die Lehrkraft am Gerät
+ * (Bieterinformation 8); sie ist der erste Reiter. Dazu Übersicht und Gruppen, ohne jede Bewertung.
  * Im Demonstrator: die Gruppe auf diesem Gerät (Ereignisse aus src/app/ereignisse.ts) und erfundene
  * Beispielgruppen. Alles bleibt im Arbeitsspeicher bzw. auf dem Gerät; nichts geht an einen Server.
  *
- * Aufbau: eine immer sichtbare Zeile zur Abgrenzung (Anlage 2, 1.2) und vier Reiter
- * (Übersicht F3, Gruppen F1/F2, Auswertung F4 bis F8, Bildbeiträge); die F-Nummern stehen klein im Reiter,
- * damit Bewertende die Funktionen ohne Suchen finden. Die Reiter sind interner Zustand,
- * der Hash bleibt beim Router (#/lehrkraft). Alle Reiterflächen bleiben gerendert (nur `hidden`),
- * damit Eingaben beim Wechsel erhalten bleiben.
+ * Aufbau: eine immer sichtbare Zeile zur Abgrenzung und drei Reiter (Bildbeiträge, Übersicht, Gruppen).
+ * Die Reiter sind interner Zustand, der Hash bleibt beim Router (#/lehrkraft). Alle Reiterflächen
+ * bleiben gerendert (nur `hidden`), damit Eingaben beim Wechsel erhalten bleiben.
  */
 import { useCallback, useMemo, useRef, useState } from "react";
 
 import {
 	erfassungLesen,
 	erfassungSetzen,
-	ereignisseLesen,
-	ereignisseLoeschen,
 	useEreignisse,
 } from "../app/ereignisse";
 import { Seite } from "../app/Seite";
@@ -24,11 +21,9 @@ import { useT } from "../app/strings";
 import { useEinstellungen, useFortschritt } from "../app/zustand";
 import { albrechtsburg } from "../content/quest";
 import { useSprache } from "../content/useText";
-import { auswerten, stufenVorschlag } from "./auswertung";
+import { auswerten } from "./auswertung";
 import { beispielGruppen } from "./beispiele";
-import { Bericht } from "./Bericht";
 import { Bildbeitraege } from "./Bildbeitraege";
-import { Detail } from "./Detail";
 import {
 	altersstufeFuer,
 	inKernzielgruppe,
@@ -39,28 +34,15 @@ import {
 } from "./gruppen";
 import { Gruppenverwaltung } from "./Gruppenverwaltung";
 import "./lehrkraft.css";
-import { GERAET_ID, ohne, REITER, springeZu } from "./modell";
+import { GERAET_ID, REITER } from "./modell";
 import { lk, useLkT } from "./strings";
 import { Uebersicht } from "./Uebersicht";
 
 import type { Gruppe, Lerngruppe } from "./gruppen";
 import type { GruppeMitDaten, ReiterId } from "./modell";
-import type { Wahl } from "./texte";
 import type { KeyboardEvent, ReactNode } from "react";
 
 const STATIONEN = albrechtsburg.stationen.map((s) => s.nr);
-/** Entscheidungsaufgaben: Quelle der Urteilskraft (LV 2.1). */
-const DILEMMA_STATIONEN = albrechtsburg.stationen
-	.filter((s) => s.typ === "dilemma")
-	.map((s) => s.nr);
-
-/** Überschrift je Reiterfläche: Fokusziel, wenn ein Knopf auf der Seite in einen Reiter springt. */
-const REITER_TITEL: Record<ReiterId, string> = {
-	uebersicht: "lk-uebersicht",
-	gruppen: "lk-gruppen",
-	auswertung: "lk-auswertung",
-	bilder: "lk-bilder",
-};
 
 /** Gespeicherte Lerngruppenzuordnung dieses Geräts (überlebt das Neuladen). */
 function geraetLerngruppe(): Lerngruppe | "" {
@@ -95,16 +77,9 @@ export function LehrkraftSeite() {
 		},
 		...beispielGruppen(),
 	]);
-	const [auswahl, setAuswahl] = useState<string>(() =>
-		ereignisseLesen().length > 0 ? GERAET_ID : "beispiel-eule",
-	);
-	const [reiter, setReiter] = useState<ReiterId>("uebersicht");
+	const [reiter, setReiter] = useState<ReiterId>("bilder");
 	const reiterKnoepfeRef = useRef<
 		Partial<Record<ReiterId, HTMLButtonElement | null>>
-	>({});
-	const [wahlen, setWahlen] = useState<Record<string, Wahl>>({});
-	const [entwuerfe, setEntwuerfe] = useState<
-		Record<string, string | undefined>
 	>({});
 	const [ansage, setAnsage] = useState("");
 	const ansageZaehlerRef = useRef(0);
@@ -138,7 +113,7 @@ export function LehrkraftSeite() {
 					: g.herkunft === "geraet"
 						? geraetEreignisse
 						: g.ereignisse;
-				const auswertung = auswerten(ereignisse, STATIONEN, DILEMMA_STATIONEN);
+				const auswertung = auswerten(ereignisse, STATIONEN);
 				const geraet = g.herkunft === "geraet";
 				const name = geraet ? geraetName : g.bezeichnung;
 				const ohneNamen = geraet && teamname === "";
@@ -151,7 +126,6 @@ export function LehrkraftSeite() {
 					erfasst,
 					ereignisse,
 					auswertung,
-					vorschlag: stufenVorschlag(auswertung),
 				};
 			}),
 		[
@@ -196,11 +170,6 @@ export function LehrkraftSeite() {
 		loeschen: (id: string) => {
 			const g = daten.find((d) => d.gruppe.id === id);
 			setGruppen((alt) => alt.filter((x) => x.id !== id));
-			setWahlen((alt) => ohne(alt, id));
-			setEntwuerfe((alt) => ohne(alt, id));
-			if (auswahl === id) {
-				setAuswahl(GERAET_ID);
-			}
 
 			if (g) {
 				sage(l("geloeschtGruppe", { gruppe: g.name }));
@@ -208,7 +177,7 @@ export function LehrkraftSeite() {
 		},
 		lerngruppe: (id: string, lerngruppe: Lerngruppe | "") => {
 			aendere(id, { lerngruppe });
-			// Für dieses Gerät wirkt die Zuordnung auf die Erfassung selbst (Anlage 2, 2 Abs. 2).
+			// Für dieses Gerät wirkt die Zuordnung auf die Erfassung selbst (nur Kernzielgruppe).
 			if (id !== GERAET_ID) {
 				return;
 			}
@@ -249,36 +218,6 @@ export function LehrkraftSeite() {
 		},
 	};
 
-	const datenLoeschen = (id: string) => {
-		if (id === GERAET_ID) {
-			ereignisseLoeschen();
-		} else {
-			aendere(id, { ereignisse: [] });
-		}
-
-		setWahlen((alt) => ohne(alt, id));
-		setEntwuerfe((alt) => ohne(alt, id));
-		const g = daten.find((d) => d.gruppe.id === id);
-		if (g) {
-			sage(l("datenGeloescht", { gruppe: g.name }));
-		}
-	};
-
-	/** Wechselt den Reiter und setzt den Fokus auf seine Überschrift (Sprung aus einem Knopf). */
-	const oeffneReiter = (r: ReiterId) => {
-		setReiter(r);
-		// Nach dem Rendern: Fläche ist sichtbar, dann Fokus und Sicht auf die Überschrift.
-		requestAnimationFrame(() => {
-			springeZu(REITER_TITEL[r]);
-		});
-	};
-
-	/** Jury-Pfad: aus der Übersicht direkt zur Auswertung einer Gruppe. */
-	const auswertungAnsehen = (id: string) => {
-		setAuswahl(id);
-		oeffneReiter("auswertung");
-	};
-
 	/** Tastatur in der Reiterliste (WAI-ARIA Tabs): Pfeile links/rechts, Pos1, Ende; Auswahl folgt dem Fokus. */
 	const reiterTaste = (e: KeyboardEvent<HTMLButtonElement>) => {
 		const i = REITER.indexOf(reiter);
@@ -300,8 +239,6 @@ export function LehrkraftSeite() {
 		setReiter(ziel);
 		reiterKnoepfeRef.current[ziel]?.focus();
 	};
-
-	const aktiv = daten.find((d) => d.gruppe.id === auswahl) ?? daten[0];
 
 	const flaeche = (r: ReiterId, inhalt: ReactNode) => (
 		<div
@@ -349,12 +286,6 @@ export function LehrkraftSeite() {
 							onKeyDown={reiterTaste}
 						>
 							<span className="lk-reiter-name">{l(`reiter_${r}`)}</span>
-							{r !== "bilder" && (
-								<>
-									{" "}
-									<span className="lk-f lk-reiter-f">{l(`reiterF_${r}`)}</span>
-								</>
-							)}
 						</button>
 					))}
 				</div>
@@ -363,10 +294,9 @@ export function LehrkraftSeite() {
 					{ansage}
 				</p>
 
-				{flaeche(
-					"uebersicht",
-					<Uebersicht daten={daten} onAnsehen={auswertungAnsehen} />,
-				)}
+				{flaeche("bilder", <Bildbeitraege sage={sage} />)}
+
+				{flaeche("uebersicht", <Uebersicht daten={daten} />)}
 
 				{flaeche(
 					"gruppen",
@@ -376,39 +306,6 @@ export function LehrkraftSeite() {
 						sage={sage}
 						geraetAltersstufe={einstellungen.altersstufe}
 					/>,
-				)}
-
-				{flaeche(
-					"auswertung",
-					aktiv && (
-						<Detail
-							daten={daten}
-							aktiv={aktiv}
-							onAuswahl={setAuswahl}
-							wahl={wahlen[aktiv.gruppe.id] ?? {}}
-							onWahl={(w) => {
-								setWahlen((alt) => ({ ...alt, [aktiv.gruppe.id]: w }));
-							}}
-							entwurf={entwuerfe[aktiv.gruppe.id]}
-							onEntwurf={(text) => {
-								setEntwuerfe((alt) => ({ ...alt, [aktiv.gruppe.id]: text }));
-							}}
-							onDatenLoeschen={() => {
-								datenLoeschen(aktiv.gruppe.id);
-							}}
-							sage={sage}
-						/>
-					),
-				)}
-
-				{flaeche("bilder", <Bildbeitraege sage={sage} />)}
-
-				{aktiv && (
-					<Bericht
-						aktiv={aktiv}
-						wahl={wahlen[aktiv.gruppe.id] ?? {}}
-						entwurf={entwuerfe[aktiv.gruppe.id]}
-					/>
 				)}
 			</div>
 		</Seite>
