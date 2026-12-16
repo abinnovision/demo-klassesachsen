@@ -4,19 +4,19 @@
 
 Eine spielbare Quest an der Albrechtsburg Meißen als Progressive Web App für Schulklassen (Klassen 4 bis 8). Der Demonstrator gehört zu einem Angebot der abi group GmbH für die Ausschreibung klasseSachsen. Er zeigt Spielelemente mit Bildungsbezug, Open Source, Barrierefreiheit und eine mobile Web-Anwendung, bei der keine Daten das Gerät verlassen. Er nutzt keine Logos, Markenfarben, Bilder oder Inhalte der Auftraggeberin.
 
-Stand: Version 1.1.0, 14.12.2026.
+Stand: Version 1.1.0, 16.12.2026.
 
 | Karte                                          | Minigame                                                      | Collage                                                     |
 | ---------------------------------------------- | ------------------------------------------------------------- | ----------------------------------------------------------- |
 | ![Karte von Sachsen](screenshots/01-karte.png) | ![Puzzle nach dem Prüfen](screenshots/02-minigame-puzzle.png) | ![Collage mit drei Fundstücken](screenshots/03-collage.png) |
 
-| Klasse 6 bis 8 ("forschen")                                                 | Lehrkräfte-Ansicht                                                |
-| --------------------------------------------------------------------------- | ----------------------------------------------------------------- |
-| ![Dilemma in der Darstellung forschen](screenshots/04-forschen-dilemma.png) | ![Lehrkräfte-Ansicht mit Reitern](screenshots/05-lehrkraefte.png) |
+| Klasse 6 bis 8 ("forschen")                                                 | Lehrkräfte-Ansicht                                                                          |
+| --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| ![Dilemma in der Darstellung forschen](screenshots/04-forschen-dilemma.png) | ![Lehrkräfte-Ansicht: Übersicht der Gruppen ohne Bewertung](screenshots/05-lehrkraefte.png) |
 
-| Forschungsbericht mit Ergebnissen                                          | Auswertung für Lehrkräfte                                             |
-| -------------------------------------------------------------------------- | --------------------------------------------------------------------- |
-| ![Forschungsbericht mit Ergebnissen](screenshots/06-forschungsbericht.png) | ![Auswertung einer Gruppe](screenshots/07-lehrkraefte-auswertung.png) |
+| Forschungsbericht mit Ergebnissen                                          | Freigabe der Bildbeiträge                                                             |
+| -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| ![Forschungsbericht mit Ergebnissen](screenshots/06-forschungsbericht.png) | ![Lehrkraft gibt Bildbeiträge am Gerät frei](screenshots/07-lehrkraefte-freigabe.png) |
 
 ## Funktionen
 
@@ -26,7 +26,7 @@ Stand: Version 1.1.0, 14.12.2026.
 - **Album und Collage:** gesammelte Fundstücke im Album, Collage auf einer quadratischen Fläche, Export als PNG 2048 x 2048 mit Vorschau 512 x 512 und Metadaten (JSON) ohne Namen.
 - **Zwei Altersdarstellungen:** "entdecken" für Klasse 4 und 5 (verspielt, Erzählerfigur Doro, die Dohle, Urkunde) und "forschen" für Klasse 6 bis 8 (sachlich, Forschungsauftrag, Forschungsbericht, Begründung im Dilemma). Gleiche Inhalte, Wahl auf der Startseite oder über die Klassenstufe in der Lehrkräfte-Ansicht.
 - **Spielwelt:** eigene Illustrationen (Burg über der Elbe, Sachsen-Karte, Szenen), Questpfad mit vorher sichtbaren Fundstücken, Teamrollen (Navigation, Protokoll, Recherche), Abstimmung im Team beim Dilemma.
-- **Lehrkräfte-Ansicht** (`#/lehrkraft`) nach Anlage 2 der Vergabeunterlagen, in vier Reitern mit den Funktionsnummern F1 bis F8: Gruppen mit neutralen Bezeichnungen, Questfreigabe für die Kernzielgruppe (außerhalb wird nichts erfasst), laufende Übersicht, Gruppenansicht aus den Ereignissen E1 bis E10 (nur Gruppenebene, beschreibend, ohne Noten, Punkte oder Ranking), Kompetenzraster nach der Taxonomie der sächsischen Lehrpläne mit Urteilskraft (als Beispiel), Gruppenbericht als PDF, Formulierungsentwürfe, Löschen, Freigabe der Bildbeiträge. Im Demonstrator mit Beispielgruppen und den Daten dieses Geräts.
+- **Lehrkräfte-Ansicht** (`#/lehrkraft`): Im ersten Reiter gibt die Lehrkraft die Bildbeiträge am Gerät frei, einzeln oder gesammelt. Daneben eine Übersicht, an welcher Station jede Gruppe ist, und die Verwaltung der Gruppen mit neutralen Bezeichnungen, Questfreigabe und Klassenstufe. Keine Noten, keine Punkte, keine Rangfolge und keine Bewertung von Teamleistung, Problemlösung oder Urteilskraft. Im Demonstrator mit Beispielgruppen und den Daten dieses Geräts.
 - **Einstellungen auf jeder Seite:** einfache Sprache, hoher Kontrast, Vorlesen mit einstellbarem Tempo, Darstellung nach Klassenstufe.
 - **Offline:** Nach dem ersten Laden ist alles ohne Netz spielbar; als App installierbar.
 

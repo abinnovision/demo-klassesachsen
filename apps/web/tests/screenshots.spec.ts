@@ -3,7 +3,7 @@
  * Jeweils der erste Bildschirm, keine privaten Daten (kein Teamname).
  * 01 bis 03 sind die drei Fotos aus dem Entwicklungsplan (Karte, Minigame, Collage),
  * 04 und 05 zeigen die Darstellung für Klasse 6 bis 8 und die Lehrkräfte-Ansicht,
- * 06 den Forschungsbericht mit den Ergebnissen der Gruppe, 07 die Auswertung einer Gruppe für Lehrkräfte.
+ * 06 den Forschungsbericht mit den Ergebnissen der Gruppe, 07 die Freigabe der Bildbeiträge durch die Lehrkraft.
  */
 import { expect, test } from "@playwright/test";
 
@@ -14,6 +14,33 @@ test.describe.configure({ mode: "serial" });
 type Altersstufe = "entdecken" | "forschen";
 
 const ALLE_FUNDSTUECKE = ["baustein", "sanduhr", "porzellantasse"];
+
+const COLLAGE = [
+	{
+		id: "baustein-1",
+		itemId: "baustein",
+		x: 26,
+		y: 70,
+		drehung: 0,
+		groesse: 1.25,
+	},
+	{
+		id: "sanduhr-1",
+		itemId: "sanduhr",
+		x: 52,
+		y: 34,
+		drehung: 15,
+		groesse: 1,
+	},
+	{
+		id: "porzellantasse-1",
+		itemId: "porzellantasse",
+		x: 74,
+		y: 66,
+		drehung: -15,
+		groesse: 1.25,
+	},
+];
 
 async function standSetzen(
 	page: Page,
@@ -95,32 +122,7 @@ test("03-collage.png", async ({ page }) => {
 	await standSetzen(page, "entdecken", {
 		erledigteStationen: [1, 2, 3],
 		items: ALLE_FUNDSTUECKE,
-		collage: [
-			{
-				id: "baustein-1",
-				itemId: "baustein",
-				x: 26,
-				y: 70,
-				drehung: 0,
-				groesse: 1.25,
-			},
-			{
-				id: "sanduhr-1",
-				itemId: "sanduhr",
-				x: 52,
-				y: 34,
-				drehung: 15,
-				groesse: 1,
-			},
-			{
-				id: "porzellantasse-1",
-				itemId: "porzellantasse",
-				x: 74,
-				y: 66,
-				drehung: -15,
-				groesse: 1.25,
-			},
-		],
+		collage: COLLAGE,
 	});
 	await page.goto("./#/collage");
 	await expect(page.locator(".collage-flaeche")).toBeVisible();
@@ -143,6 +145,7 @@ test("05-lehrkraefte.png", async ({ page }) => {
 	await standSetzen(page, "entdecken");
 	await page.goto("./#/lehrkraft");
 	await expect(page.getByRole("tablist")).toBeVisible();
+	await page.getByRole("tab", { name: "Übersicht" }).click();
 	await foto(page, "05-lehrkraefte.png");
 });
 
@@ -165,14 +168,42 @@ test("06-forschungsbericht.png", async ({ page }) => {
 	);
 });
 
-test("07-lehrkraefte-auswertung.png", async ({ page }) => {
-	await standSetzen(page, "entdecken");
-	await page.goto("./#/lehrkraft");
-	await expect(page.getByRole("tablist")).toBeVisible();
-	// Jury-Pfad: aus der Übersicht in die Auswertung der ersten Beispielgruppe
-	await page.getByRole("button", { name: "Auswertung ansehen" }).nth(1).click();
-	await expect(page.getByRole("tab", { selected: true })).toContainText(
-		"Auswertung",
+/** Speichert eine Collage als Bildbeitrag (wie das Team am Ende der Quest). */
+async function bildbeitragSpeichern(
+	page: Page,
+	collage: typeof COLLAGE,
+): Promise<void> {
+	await standSetzen(page, "entdecken", {
+		erledigteStationen: [1, 2, 3],
+		items: ALLE_FUNDSTUECKE,
+		collage,
+	});
+	await page.goto("./#/collage");
+	await page.getByRole("button", { name: "Bild speichern" }).click();
+	await expect(
+		page.getByRole("link", { name: "Bild", exact: true }),
+	).toBeVisible();
+}
+
+test("07-lehrkraefte-freigabe.png", async ({ page, context }) => {
+	// Zwei Bildbeiträge: der ältere schon freigegeben, der neuere noch offen.
+	const erste = await context.newPage();
+	await bildbeitragSpeichern(
+		erste,
+		COLLAGE.map((t, i) => ({ ...t, x: 100 - t.x, drehung: i * 10 - 10 })),
 	);
-	await foto(page, "07-lehrkraefte-auswertung.png", "[role=tabpanel]");
+	await erste.close();
+	await bildbeitragSpeichern(page, COLLAGE);
+	await page.goto("./#/lehrkraft");
+	const flaeche = page.getByRole("tabpanel", {
+		name: "Bildbeiträge freigeben",
+	});
+	const beitraege = flaeche.getByRole("listitem");
+	await expect(beitraege).toHaveCount(2);
+	await beitraege
+		.nth(1)
+		.getByRole("button", { name: /^Freigeben:/ })
+		.click();
+	await expect(beitraege.nth(1)).toContainText("freigegeben");
+	await foto(page, "07-lehrkraefte-freigabe.png", ".lk-reiter");
 });
