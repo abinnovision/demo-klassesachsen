@@ -1,6 +1,6 @@
 {
 	"name": "@internal/app-web",
-	"version": "1.0.0",
+	"version": "1.1.0",
 	"private": true,
 	"description": "Demonstrator der abi group GmbH: spielbare Quest an der Albrechtsburg Meißen als barrierearme Progressive Web App. Kein Produkt der Auftraggeberin.",
 	"license": "EUPL-1.2",
