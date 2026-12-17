@@ -3,7 +3,7 @@ import { version } from "../../package.json";
 export const VERSION: string = version;
 
 /** Stand der Inhalte und der App, vor der Veröffentlichung aktualisieren. */
-export const STAND = "16.12.2026";
+export const STAND = "17.12.2026";
 
 /**
  * Erst auf true setzen, wenn die Stichprobe mit VoiceOver oder TalkBack (Start, ein Minigame, Collage)
