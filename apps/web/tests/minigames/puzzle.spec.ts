@@ -271,7 +271,7 @@ test.describe("Minigame Puzzle", () => {
 			/^929: /,
 			/^1471: /,
 			/^1710: /,
-			/^1864 bis 1870: /,
+			/^1864 bis 1885: /,
 		]);
 		const loesung = await page.locator(".puzzle-geloest").boundingBox();
 		const weiter = await page

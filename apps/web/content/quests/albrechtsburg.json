@@ -96,10 +96,10 @@
           },
           {
             "id": "malereien",
-            "jahr": "1864 bis 1870",
+            "jahr": "1864 bis 1885",
             "text": {
-              "standard": "Das Schloss wird umgebaut, die Wände bekommen große Malereien.",
-              "einfach": "Das Schloss wird schön gemacht. An die Wände kommen große Bilder."
+              "standard": "Das Schloss wird umgebaut. Danach bekommen die Wände große Bilder zur Geschichte Sachsens.",
+              "einfach": "Das Schloss wird schön gemacht. Später kommen große Bilder an die Wände."
             }
           }
         ],
@@ -211,8 +211,8 @@
     {
       "titel": "Albrechtsburg, Wikipedia",
       "url": "https://de.wikipedia.org/wiki/Albrechtsburg",
-      "abgerufen": "2026-12-14",
-      "belegt": "929 Heinrich I. und Burg auf dem Felsen, 1471 Ernst und Albrecht beauftragen Arnold von Westfalen, 1710 Porzellanmanufaktur durch August den Starken, 1864 bis 1870 Umbau mit Malereien an den Wänden"
+      "abgerufen": "2026-12-17",
+      "belegt": "929 Heinrich I. und Burg auf dem Felsen, 1471 Ernst und Albrecht beauftragen Arnold von Westfalen, 1710 Porzellanmanufaktur durch August den Starken, 1864 bis 1870 Umbau, 1873 bis 1885 Wandbilder zur Geschichte Sachsens"
     },
     {
       "titel": "Albrechtsburg Meissen, Schlösserland Sachsen",

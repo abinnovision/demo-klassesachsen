@@ -4,7 +4,7 @@
 
 Eine spielbare Quest an der Albrechtsburg Meißen als Progressive Web App für Schulklassen (Klassen 4 bis 8). Der Demonstrator gehört zu einem Angebot der abi group GmbH für die Ausschreibung klasseSachsen. Er zeigt Spielelemente mit Bildungsbezug, Open Source, Barrierefreiheit und eine mobile Web-Anwendung, bei der keine Daten das Gerät verlassen. Er nutzt keine Logos, Markenfarben, Bilder oder Inhalte der Auftraggeberin.
 
-Stand: Version 1.1.0, 17.12.2026.
+Stand: Version 1.1.1, 17.12.2026.
 
 | Karte                                          | Minigame                                                      | Collage                                                     |
 | ---------------------------------------------- | ------------------------------------------------------------- | ----------------------------------------------------------- |
