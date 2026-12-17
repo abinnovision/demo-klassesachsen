@@ -191,5 +191,5 @@ export function anfang(text: string, woerter = 4): string {
 	return teile
 		.slice(0, woerter)
 		.join(" ")
-		.replace(/[,;:]+$/, "");
+		.replace(/[,;:.!?]+$/, "");
 }

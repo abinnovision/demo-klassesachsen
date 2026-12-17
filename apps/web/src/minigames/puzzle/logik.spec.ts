@@ -207,6 +207,9 @@ describe("inhalte und Beschriftungen", () => {
 		expect(
 			anfang("Das Schloss wird umgebaut, die Wände bekommen große Malereien."),
 		).toBe("Das Schloss wird umgebaut");
+		expect(anfang("Das Schloss wird umgebaut. Danach mehr.")).toBe(
+			"Das Schloss wird umgebaut",
+		);
 		expect(anfang("  Zwei   Wörter ", 4)).toBe("Zwei Wörter");
 	});
 });
