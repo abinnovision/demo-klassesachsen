@@ -11,7 +11,7 @@ import { schaetzfrage } from "./schaetzfrage.loesen";
 
 import type { Page } from "@playwright/test";
 
-const SCHLUESSEL = "klassesachsen-demonstrator:ereignisse";
+const SCHLUESSEL = "klassesachsen-demonstrator:ereignisse-2";
 
 interface Eintrag {
 	nr: string;
@@ -53,7 +53,7 @@ test.describe("Beobachtungsdaten der Minigames", () => {
 	test("Puzzle: Hilfe, Verschieben, Fehlversuch, anderes Vorgehen, Lösungshilfe", async ({
 		page,
 	}) => {
-		await stationOeffnen(page, 1);
+		await stationOeffnen(page, 2);
 		await page
 			.locator(".puzzle")
 			.getByRole("button", { name: "Hilfe", exact: true })
@@ -85,7 +85,7 @@ test.describe("Beobachtungsdaten der Minigames", () => {
 	test("Schätzfrage: Regler entprellt, Zahlenfeld, Hilfe, Abgeben", async ({
 		page,
 	}) => {
-		await stationOeffnen(page, 2);
+		await stationOeffnen(page, 1);
 		const spiel = schaetzfrage(page);
 		await spiel.getByRole("button", { name: "Hilfe" }).click();
 		await spiel.getByRole("slider").focus();

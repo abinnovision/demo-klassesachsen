@@ -234,6 +234,9 @@ html:has(.schaetzfrage-abgeben-leiste) {
 
 .schaetzfrage-stufe {
 	display: inline-block;
+	/* bei 200 % Schrift nicht breiter als die Karte */
+	max-width: 100%;
+	overflow-wrap: anywhere;
 	margin: 0 0 var(--abstand-2);
 	padding: var(--abstand-1) var(--abstand-4);
 	border: var(--fokus-breite) solid currentColor;
@@ -379,12 +382,13 @@ html:has(.schaetzfrage-abgeben-leiste) {
 	}
 }
 
+/* Wächst von klein auf, nie über die Endgröße: sonst entsteht kurz waagerechtes Scrollen (200 % Schrift). */
 @keyframes schaetzfrage-stempel {
 	0% {
-		transform: scale(1.5) rotate(-6deg);
+		transform: scale(0.7) rotate(-6deg);
 	}
 	70% {
-		transform: scale(0.96) rotate(1deg);
+		transform: scale(1) rotate(1deg);
 	}
 	100% {
 		transform: scale(1) rotate(0deg);

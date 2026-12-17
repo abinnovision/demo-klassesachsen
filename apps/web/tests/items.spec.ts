@@ -116,7 +116,7 @@ test.describe("Album", () => {
 
 		// Hinweis, wo es das Fundstück gibt (Stationstitel aus den Inhalten); den Stand nennt nur Doro
 		await expect(
-			page.getByText("Gibt es an Station 1: „Was geschah wann?“"),
+			page.getByText("Gibt es an Station 2: „Was geschah wann?“"),
 		).toBeVisible();
 		await expect(
 			page.getByText("Gibt es an Station 3: „Das Geheimnis des Porzellans“"),
@@ -181,7 +181,7 @@ test.describe("Album in einfacher Sprache", () => {
 		await page.getByRole("banner").getByLabel("Einfache Sprache").check();
 		await page.keyboard.press("Escape");
 		await expect(
-			page.getByText("Das gibt es an Station 1: „Was war zuerst?“"),
+			page.getByText("Das gibt es an Station 2: „Was war zuerst?“"),
 		).toBeVisible();
 		await pruefeBarrierefreiheit(page);
 	});
@@ -308,7 +308,7 @@ test.describe("Collage", () => {
 	}) => {
 		await page.addInitScript(() => {
 			const stand = {
-				version: 1,
+				version: 2,
 				fortschritt: {
 					teamname: "",
 					erledigteStationen: [1, 2, 3],
@@ -360,7 +360,7 @@ test.describe("Collage", () => {
 
 			sessionStorage.setItem("test-stand-gesetzt", "1");
 			const stand = {
-				version: 1,
+				version: 2,
 				fortschritt: {
 					teamname: "",
 					erledigteStationen: [1, 2, 3],

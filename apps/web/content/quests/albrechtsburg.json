@@ -25,6 +25,40 @@
   "stationen": [
     {
       "nr": 1,
+      "typ": "schaetzfrage",
+      "titel": {
+        "standard": "Schätzt mal!",
+        "einfach": "Schätzt mal!"
+      },
+      "anleitung": {
+        "standard": "Stellt ein Jahr ein und drückt auf Abgeben.",
+        "einfach": "Wählt ein Jahr. Dann drückt auf Abgeben."
+      },
+      "config": {
+        "frage": {
+          "standard": "In welchem Jahr begann der Bau der Albrechtsburg?",
+          "einfach": "Wann hat man angefangen, die Albrechtsburg zu bauen?"
+        },
+        "min": 1300,
+        "max": 1700,
+        "schritt": 1,
+        "start": 1500,
+        "loesung": 1471,
+        "einheit": "",
+        "stufen": {
+          "ganz_nah": 10,
+          "nah_dran": 50
+        },
+        "erklaerung": {
+          "standard": "Der Bau begann 1471. Die Brüder Ernst und Albrecht regierten damals gemeinsam. Sie ließen den Baumeister Arnold von Westfalen anstelle der alten Burg ein Schloss bauen.",
+          "einfach": "Der Bau begann 1471. Zwei Brüder haben das Schloss bauen lassen. Vorher stand dort eine Burg."
+        }
+      },
+      "item": "sanduhr",
+      "pruefen": true
+    },
+    {
+      "nr": 2,
       "typ": "puzzle",
       "titel": {
         "standard": "Was geschah wann?",
@@ -86,40 +120,6 @@
       "pruefen": true
     },
     {
-      "nr": 2,
-      "typ": "schaetzfrage",
-      "titel": {
-        "standard": "Schätzt mal!",
-        "einfach": "Schätzt mal!"
-      },
-      "anleitung": {
-        "standard": "Stellt ein Jahr ein und drückt auf Abgeben.",
-        "einfach": "Wählt ein Jahr. Dann drückt auf Abgeben."
-      },
-      "config": {
-        "frage": {
-          "standard": "In welchem Jahr begann der Bau der Albrechtsburg?",
-          "einfach": "Wann hat man angefangen, die Albrechtsburg zu bauen?"
-        },
-        "min": 1300,
-        "max": 1700,
-        "schritt": 1,
-        "start": 1500,
-        "loesung": 1471,
-        "einheit": "",
-        "stufen": {
-          "ganz_nah": 10,
-          "nah_dran": 50
-        },
-        "erklaerung": {
-          "standard": "Der Bau begann 1471. Die Brüder Ernst und Albrecht regierten damals gemeinsam. Sie ließen den Baumeister Arnold von Westfalen anstelle der alten Burg ein Schloss bauen.",
-          "einfach": "Der Bau begann 1471. Zwei Brüder haben das Schloss bauen lassen. Vorher stand dort eine Burg."
-        }
-      },
-      "item": "sanduhr",
-      "pruefen": true
-    },
-    {
       "nr": 3,
       "typ": "dilemma",
       "titel": {
@@ -132,8 +132,8 @@
       },
       "config": {
         "lage": {
-          "standard": "Wir schreiben das Jahr 1712. Ihr arbeitet in der Porzellanwerkstatt in der Albrechtsburg. Nur wenige wissen, wie man Porzellan herstellt. Ein Händler aus einer anderen Stadt bietet euch viel Geld, wenn ihr ihm das Rezept verratet.",
-          "einfach": "Es ist das Jahr 1712. Ihr macht Porzellan in der Burg. Nur wenige wissen, wie das geht. Ein Händler will das Rezept. Er bietet euch viel Geld."
+          "standard": "Wir schreiben das Jahr 1712. Ihr arbeitet in der Porzellanwerkstatt in der Albrechtsburg. Nur wenige wissen, wie man Porzellan herstellt. Ihr habt versprochen, das Rezept niemandem zu verraten. Ein Händler bietet euch viel Geld dafür.",
+          "einfach": "Es ist das Jahr 1712. Ihr macht Porzellan in der Burg. Nur wenige wissen, wie das geht. Ihr habt versprochen: Ihr verratet das Rezept nicht. Ein Händler will das Rezept. Er bietet euch viel Geld."
         },
         "optionen": [
           {
@@ -169,21 +169,10 @@
         }
       },
       "item": "porzellantasse",
-      "pruefen": false
+      "pruefen": true
     }
   ],
   "items": [
-    {
-      "id": "baustein",
-      "name": {
-        "standard": "Baustein",
-        "einfach": "Baustein"
-      },
-      "satz": {
-        "standard": "Für die Station \"Was geschah wann?\". Aus vielen Steinen wurde ein Schloss.",
-        "einfach": "Aus vielen Steinen wird ein Schloss."
-      }
-    },
     {
       "id": "sanduhr",
       "name": {
@@ -193,6 +182,17 @@
       "satz": {
         "standard": "Für die Schätzfrage. Über 550 Jahre steht das Schloss schon.",
         "einfach": "Das Schloss ist schon sehr lange da."
+      }
+    },
+    {
+      "id": "baustein",
+      "name": {
+        "standard": "Baustein",
+        "einfach": "Baustein"
+      },
+      "satz": {
+        "standard": "Für die Station \"Was geschah wann?\". Aus vielen Steinen wurde ein Schloss.",
+        "einfach": "Aus vielen Steinen wird ein Schloss."
       }
     },
     {
@@ -209,10 +209,10 @@
   ],
   "quellen": [
     {
-      "titel": "Albrechtsburg, Wikipedia (englisch)",
-      "url": "https://en.wikipedia.org/wiki/Albrechtsburg",
-      "abgerufen": "2026-11-27",
-      "belegt": "929, 1471, Arnold von Westfalen, Ernst und Albrecht, 1710 Manufaktur, 1864 bis 1870 Umbau und Wandmalereien"
+      "titel": "Albrechtsburg, Wikipedia",
+      "url": "https://de.wikipedia.org/wiki/Albrechtsburg",
+      "abgerufen": "2026-12-14",
+      "belegt": "929 Heinrich I. und Burg auf dem Felsen, 1471 Ernst und Albrecht beauftragen Arnold von Westfalen, 1710 Porzellanmanufaktur durch August den Starken, 1864 bis 1870 Umbau mit Malereien an den Wänden"
     },
     {
       "titel": "Albrechtsburg Meissen, Schlösserland Sachsen",

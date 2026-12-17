@@ -13,17 +13,17 @@ import type { Page } from "@playwright/test";
 const STATIONEN = [
 	{
 		nr: 1,
-		titel: "Was geschah wann?",
-		item: "Baustein",
+		titel: "Schätzt mal!",
+		item: "Sanduhr",
 		rolle: "Navigation",
-		anleitung: "Bringt die vier",
+		anleitung: "Stellt ein Jahr ein",
 	},
 	{
 		nr: 2,
-		titel: "Schätzt mal!",
-		item: "Sanduhr",
+		titel: "Was geschah wann?",
+		item: "Baustein",
 		rolle: "Protokoll",
-		anleitung: "Stellt ein Jahr ein",
+		anleitung: "Bringt die vier",
 	},
 	{
 		nr: 3,
@@ -61,7 +61,7 @@ async function starteForschen(
 		localStorage.setItem(
 			"klassesachsen-demonstrator:stand",
 			JSON.stringify({
-				version: 1,
+				version: 2,
 				fortschritt: {
 					teamname: v.teamname ?? "",
 					erledigteStationen: v.erledigteStationen ?? [],
@@ -279,7 +279,7 @@ test.describe('Darstellung "forschen": Quest-Ablauf', () => {
 			bericht.locator(".bericht-stationen > li").nth(0),
 		).toContainText("nicht bearbeitet");
 		await expect(bericht.locator(".bericht-funde > li").nth(0)).toContainText(
-			"Baustein",
+			"Sanduhr",
 		);
 		await expect(bericht.locator(".bericht-funde > li").nth(0)).toContainText(
 			"noch nicht gesichert",
@@ -412,7 +412,7 @@ test.describe('Darstellung "forschen": Quest-Ablauf', () => {
 		await pruefeBarrierefreiheit(page);
 		await geheZu(page, "#/ort/albrechtsburg/station/1");
 		await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-			"Was war zuerst?",
+			"Schätzt mal!",
 		);
 		await pruefeBarrierefreiheit(page);
 		await stationLoesen(page, browserName, 1);

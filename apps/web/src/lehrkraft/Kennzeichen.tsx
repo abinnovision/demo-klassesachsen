@@ -28,10 +28,3 @@ export function Kennzeichen({ d }: { d: GruppeMitDaten }) {
 		</span>
 	);
 }
-
-/** Kleine Marke mit der Nummer der Funktion aus der Ausschreibung (F1 bis F8), für Bewertende. */
-export function FMarke({ nr }: { nr: string }) {
-	const l = useLkT();
-
-	return <span className="lk-f">{l("fMarke", { nr })}</span>;
-}

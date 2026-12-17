@@ -18,17 +18,17 @@ import type { Locator, Page } from "@playwright/test";
 const STATIONEN = [
 	{
 		nr: 1,
-		titel: "Was geschah wann?",
-		item: "Baustein",
+		titel: "Schätzt mal!",
+		item: "Sanduhr",
 		rolle: "Navigation",
-		anleitung: "Bringt die vier Ereignisse",
+		anleitung: "Stellt ein Jahr ein",
 	},
 	{
 		nr: 2,
-		titel: "Schätzt mal!",
-		item: "Sanduhr",
+		titel: "Was geschah wann?",
+		item: "Baustein",
 		rolle: "Protokoll",
-		anleitung: "Stellt ein Jahr ein",
+		anleitung: "Bringt die vier Ereignisse",
 	},
 	{
 		nr: 3,
@@ -227,7 +227,7 @@ test.describe("Quest-Ablauf", () => {
 			await expect(urkunde).toContainText(item);
 		}
 
-		await expect(main).not.toContainText("Station 1: Was geschah wann?");
+		await expect(main).not.toContainText("Station 1: Schätzt mal!");
 		await expect(
 			main.locator(':text("kein Produkt der Auftraggeberin"):visible'),
 		).toHaveCount(0);
@@ -267,6 +267,84 @@ test.describe("Quest-Ablauf", () => {
 
 		expect(fremd).toEqual([]);
 	});
+});
+
+test.describe("Reihenfolge der Stationen", () => {
+	/*
+	 * Die Schätzfrage (Baubeginn) ist Station 1, die Chronologie Station 2: Der Zeitstrahl des Puzzles zeigt die
+	 * Lösung der Schätzfrage. Bis zur Abgabe der Schätzung darf sie deshalb auf keiner Seite sichtbar sein.
+	 */
+	const LOESUNG = "1471";
+	const VARIANTEN = [
+		{ klasse: "Klasse 4 und 5", einfach: false },
+		{ klasse: "Klasse 6 bis 8", einfach: true },
+	] as const;
+
+	for (const { klasse, einfach } of VARIANTEN) {
+		test(`vor der Abgabe der Schätzung steht ${LOESUNG} nirgends (Start, Karte, Ort, Station 1): ${klasse}${einfach ? ", einfache Sprache" : ""}`, async ({
+			page,
+			browserName,
+		}) => {
+			const h1 = page.getByRole("heading", { level: 1 });
+			const main = page.getByRole("main");
+			const ohneLoesung = async (wo: string) => {
+				await expect(h1).toBeVisible();
+				expect(await page.locator("body").innerText(), wo).not.toContain(
+					LOESUNG,
+				);
+			};
+
+			await page.goto("./#/");
+			await main
+				.getByRole("radiogroup", { name: "Welche Klasse seid ihr?" })
+				.getByRole("radio", { name: klasse })
+				.check();
+			if (einfach) {
+				await main.getByLabel("Einfache Sprache").check();
+			}
+
+			await ohneLoesung("Start");
+			await main
+				.getByRole("link", { name: /^(Los geht's|Auftrag starten)$/ })
+				.click();
+
+			await expect(h1).toHaveText("Karte von Sachsen");
+			await ohneLoesung("Karte");
+			await page
+				.locator("ul.ortsliste")
+				.getByRole("link", { name: /^Albrechtsburg (in )?Meißen$/ })
+				.click();
+
+			// Ort mit Questpfad, in beiden Wegen
+			await expect(page).toHaveURL(/#\/ort\/albrechtsburg$/);
+			await ohneLoesung("Ort, im Klassenzimmer");
+			await main
+				.getByRole("button", { name: /^(Vor Ort|An der Burg)$/ })
+				.click();
+			await ohneLoesung("Ort, vor Ort");
+			await main
+				.getByRole("button", { name: /^(Im Klassenzimmer|In der Schule)$/ })
+				.click();
+			await main.getByRole("link", { name: "Station 1 starten" }).click();
+
+			// Station 1 ist die Schätzfrage: auch mit Rollenwahl und Hilfe kein Hinweis auf die Lösung
+			await expect(page).toHaveURL(/#\/ort\/albrechtsburg\/station\/1$/);
+			await expect(main.locator('[data-minigame="schaetzfrage"]')).toHaveCount(
+				1,
+			);
+			await ohneLoesung("Station 1");
+			await page.getByRole("button", { name: "Rolle ändern" }).click();
+			await main
+				.locator('[data-minigame="schaetzfrage"]')
+				.getByRole("button", { name: "Hilfe" })
+				.click();
+			await ohneLoesung("Station 1 mit Rollenwahl und Hilfe");
+
+			// Erst nach der Abgabe steht die Lösung da.
+			await stationLoesen(page, browserName, 1);
+			await expect(main).toContainText(LOESUNG);
+		});
+	}
 });
 
 test.describe("Karte", () => {
@@ -367,7 +445,7 @@ test.describe("Karte", () => {
 		await pruefeBarrierefreiheit(page);
 		await geheZu(page, "#/ort/albrechtsburg/station/1");
 		await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-			"Was war zuerst?",
+			"Schätzt mal!",
 		);
 		await expect(page.getByRole("main")).toContainText("Es tippt: Navigation");
 		await page.getByRole("button", { name: "Rolle ändern" }).click();
@@ -524,7 +602,7 @@ test.describe("Ort", () => {
 			await setzeCode(page, "KS-DEMO-ALBRECHTSBURG");
 			await expect(page).toHaveURL(/#\/ort\/albrechtsburg\/station\/1$/);
 			await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-				"Was geschah wann?",
+				"Schätzt mal!",
 			);
 			expect(await alleSpurenGestoppt(page)).toBe(true);
 		});
@@ -582,9 +660,9 @@ test.describe("Questpfad", () => {
 		await geheZu(page, "#/ort/albrechtsburg");
 		const pfad = page.locator("ol.questpfad > li");
 		await expect(pfad.nth(0)).toContainText("geschafft");
-		await expect(pfad.nth(0)).toContainText("Fundstück: Baustein");
+		await expect(pfad.nth(0)).toContainText("Fundstück: Sanduhr");
 		await expect(pfad.nth(1)).toContainText("offen");
-		await expect(pfad.nth(1)).toContainText("Fundstück: Sanduhr");
+		await expect(pfad.nth(1)).toContainText("Fundstück: Baustein");
 		await expect(page.getByRole("main").locator(".knopf-akzent")).toHaveCount(
 			1,
 		);
@@ -603,7 +681,8 @@ test.describe("Station", () => {
 		page.evaluate(() =>
 			(
 				JSON.parse(
-					localStorage.getItem("klassesachsen-demonstrator:ereignisse") ?? "[]",
+					localStorage.getItem("klassesachsen-demonstrator:ereignisse-2") ??
+						"[]",
 				) as {
 					nr: string;
 					status?: string;
@@ -621,16 +700,16 @@ test.describe("Station", () => {
 	test("erster Bildschirm (390 x 844): eine Zeile für Fund und Rolle, Aufgabe beginnt oben", async ({
 		page,
 	}) => {
-		// Oberkante des Anfangs der Aufgabe je Station: Kopfzeile des Puzzles, Fragekarte, Lage.
+		// Oberkante des Anfangs der Aufgabe je Station: Fragekarte, Kopfzeile des Puzzles, Lage.
 		const aufgabe = {
-			1: ".puzzle-kopf",
-			2: ".schaetzfrage-fragekarte",
+			1: ".schaetzfrage-fragekarte",
+			2: ".puzzle-kopf",
 			3: ".dilemma-szene",
 		} as const;
-		// Die Hilfe: neben "früher", in der Fragekarte, neben "Wie entscheidet ihr euch?".
+		// Die Hilfe: in der Fragekarte, neben "früher", neben "Wie entscheidet ihr euch?".
 		const hilfeOrt = {
-			1: ".puzzle-kopf",
-			2: ".schaetzfrage-fragekarte",
+			1: ".schaetzfrage-fragekarte",
+			2: ".puzzle-kopf",
 			3: ".dilemma > .dilemma-kopf",
 		} as const;
 		for (const { nr } of STATIONEN) {
@@ -649,11 +728,11 @@ test.describe("Station", () => {
 			expect(
 				await oben(page, aufgabe[nr]),
 				`Station ${String(nr)}`,
-			).toBeLessThan(nr === 1 ? 520 : 560);
+			).toBeLessThan(nr === 2 ? 520 : 560);
 		}
 
 		// Puzzle: erste Karte weit oben, "Prüfen" haftet am unteren Rand und ist ohne Scrollen zu sehen.
-		await page.goto("./#/ort/albrechtsburg/station/1");
+		await page.goto("./#/ort/albrechtsburg/station/2");
 		expect(await oben(page, ".puzzle-karte")).toBeLessThan(560);
 		await expect(
 			page.getByRole("button", { name: "Prüfen", exact: true }),
@@ -685,7 +764,7 @@ test.describe("Station", () => {
 		const navigation = gruppe.getByRole("radio", { name: "Navigation" });
 		await expect(navigation).toBeChecked();
 		await expect(navigation).toHaveAccessibleDescription(
-			"Lest die Anleitung laut vor und achtet darauf, dass alle mitkommen.",
+			"Lest die Frage laut vor und fragt alle nach ihrer Schätzung.",
 		);
 		await pruefeBarrierefreiheit(page);
 		await tabBis(page, browserName, navigation);
@@ -708,7 +787,7 @@ test.describe("Station", () => {
 		await expect(
 			page.getByRole("radio", { name: "Recherche" }),
 		).toHaveAccessibleDescription(
-			"Sucht in der Frage nach Hinweisen: Was genau ist gefragt?",
+			"Sucht in den Kartentexten nach Jahreszahlen und Hinweisen.",
 		);
 		await geheZu(page, "#/ort/albrechtsburg/station/3");
 		await expect(main).toContainText("Wer tippt: Recherche");
@@ -722,7 +801,7 @@ test.describe("Station", () => {
 	}) => {
 		await page.goto("./#/ort/albrechtsburg/station/1");
 		await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-			"Was geschah wann?",
+			"Schätzt mal!",
 		);
 		await expect.poll(() => ereignisse(page)).toEqual(["E1:1"]);
 		await stationLoesen(page, browserName, 1);
@@ -752,11 +831,11 @@ test.describe("Station", () => {
 		browserName,
 	}) => {
 		await page.emulateMedia({ reducedMotion: "reduce" });
-		await page.goto("./#/ort/albrechtsburg/station/2");
+		await page.goto("./#/ort/albrechtsburg/station/1");
 		await expect(page.locator(".station-fund")).toHaveText(
 			"Fundstück: Sanduhr",
 		);
-		await stationLoesen(page, browserName, 2);
+		await stationLoesen(page, browserName, 1);
 		const fund = page.getByRole("heading", {
 			level: 2,
 			name: "Ihr habt etwas gefunden! Sanduhr",
@@ -778,7 +857,7 @@ test.describe("Station", () => {
 		await expect(erklaerung).toContainText("Arnold von Westfalen");
 		expect(
 			await unterhalb(
-				page.getByRole("link", { name: "Weiter zu Station 3" }),
+				page.getByRole("link", { name: "Weiter zu Station 2" }),
 				erklaerung,
 			),
 		).toBe(true);
@@ -807,7 +886,7 @@ test.describe("Station", () => {
 		await pruefeBarrierefreiheit(page);
 
 		await geheZu(page, "#/karte");
-		await geheZu(page, "#/ort/albrechtsburg/station/2");
+		await geheZu(page, "#/ort/albrechtsburg/station/1");
 		await expect(page.locator(".station-fund")).toHaveText(
 			"Schon gefunden: Sanduhr",
 		);

@@ -266,9 +266,9 @@ export const strings = {
 	},
 	infoBildbeitrag: {
 		standard:
-			"Die Collage lässt sich als PNG mit 2.048 x 2.048 Pixeln speichern, dazu eine kleine Vorschau. Die Metadaten enthalten keine Namen.",
+			"Die Collage lässt sich als PNG mit 2.048 x 2.048 Pixeln speichern, dazu eine kleine Vorschau. Die Metadaten enthalten keine Namen. Die Lehrkraft gibt Bildbeiträge am Gerät frei (Für Lehrkräfte); eine Bewertung der Gruppen gibt es dort nicht.",
 		einfach:
-			"Ihr könnt die Collage als großes Bild speichern: 2.048 mal 2.048 Pixel. Dazu gibt es ein kleines Vorschau-Bild. Im Bild stehen keine Namen.",
+			"Ihr könnt die Collage als großes Bild speichern: 2.048 mal 2.048 Pixel. Dazu gibt es ein kleines Vorschau-Bild. Im Bild stehen keine Namen. Eure Lehrkraft gibt das Bild frei. Sie bewertet euch dabei nicht.",
 	},
 	infoQuellenTitel: {
 		standard: "Quellen der Inhalte",

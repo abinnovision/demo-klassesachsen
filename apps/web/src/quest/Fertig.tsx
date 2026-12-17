@@ -1,6 +1,7 @@
 /*
  * Abschluss (SPEC 2, Bildschirm 10), nach "Klarheit und Ruhe" (docs/GESTALTUNG.md): Überschrift nach Stand,
- * eine Doro, dann die Urkunde (Datum, Teamname nur wenn gesetzt, Fundstücke als Symbole, Siegel; druckbar)
+ * eine Doro, dann die Urkunde (Datum, Teamname nur wenn gesetzt, Klasse nur wenn gewählt, Ergebnisse der Gruppe
+ * aus Ergebnisse.tsx, Fundstücke als Symbole, Siegel; druckbar)
  * bzw. in "forschen" der Forschungsbericht (Forschungsbericht.tsx). Keine zweite Liste darunter.
  * Darunter genau eine Knopfreihe: Drucken (Hauptknopf), Album, Collage. Das Ende kippt nicht in Verwaltung:
  * "Daten auf diesem Gerät löschen" ist ein unauffälliger Text-Knopf ganz unten und fragt vorher nach.
@@ -12,13 +13,15 @@ import { useAltersstufe } from "../app/alter";
 import { Erzaehler } from "../app/Erzaehler";
 import { href } from "../app/router";
 import { Seite } from "../app/Seite";
+import { useGewaehlteKlasse } from "../app/seiten/klassenwahlMerken";
 import { useT } from "../app/strings";
 import { useFortschritt } from "../app/zustand";
 import { albrechtsburg } from "../content/quest";
 import { textIn, useSprache } from "../content/useText";
 import { ItemSymbol } from "../items";
-import { zusammenfassen } from "./ablauf";
+import { KLASSE_TITEL, zusammenfassen } from "./ablauf";
 import { Siegel } from "./Bilder";
+import { Ergebnisse } from "./Ergebnisse";
 import { Forschungsbericht } from "./Forschungsbericht";
 import "./quest.css";
 import { useQuestT } from "./strings";
@@ -41,6 +44,7 @@ export function FertigSeite() {
 	const loeschKnopfRef = useRef<HTMLButtonElement>(null);
 	const frageRef = useRef<HTMLParagraphElement>(null);
 	const z = zusammenfassen(albrechtsburg, fortschritt);
+	const klasse = useGewaehlteKlasse();
 	const ort = textIn(albrechtsburg.ort.name, sprache);
 	const [heute] = useState(() => new Date());
 	const datum = DATUM.format(heute);
@@ -108,6 +112,9 @@ export function FertigSeite() {
 							</h2>
 							<p className="urkunde-bestaetigt">{q("urkundeBestaetigt")}</p>
 							<p className="urkunde-team">{z.team ?? q("urkundeOhneName")}</p>
+							{klasse && (
+								<p className="urkunde-klasse">{t(KLASSE_TITEL[klasse])}</p>
+							)}
 							<p className="urkunde-satz">
 								{z.erledigt === z.gesamt
 									? q("urkundeAlles", { gesamt: z.gesamt, ort })
@@ -117,6 +124,11 @@ export function FertigSeite() {
 											ort,
 										})}
 							</p>
+							<Ergebnisse
+								quest={albrechtsburg}
+								fortschritt={fortschritt}
+								art="urkunde"
+							/>
 							<h3 className="urkunde-funde-titel">{q("urkundeFunde")}</h3>
 							<ul className="urkunde-funde">
 								{albrechtsburg.items.map((item) => {

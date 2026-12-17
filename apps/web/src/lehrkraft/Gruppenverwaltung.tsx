@@ -1,5 +1,5 @@
 /*
- * F1 Gruppenverwaltung und F2 Questfreigabe (Anlage 2, 2 und 4.1).
+ * Gruppenverwaltung und Questfreigabe.
  * - Vorschlagsliste neutraler Bezeichnungen (Tiere, Farben, Dinge).
  * - Bei freier Eingabe erscheint vor dem Speichern der Hinweis, keine Namen von Lernenden zu verwenden.
  * - Freigabe mit Lerngruppenzuordnung; außerhalb der Kernzielgruppe wird nichts erfasst.
@@ -121,7 +121,7 @@ export function Gruppenverwaltung({
 		}
 
 		setFehler("");
-		// Freie Bezeichnung: erst der Hinweis, dann das Speichern (Anlage 2, 4.1 Abs. 3).
+		// Freie Bezeichnung: erst der Hinweis, dann das Speichern.
 		if (!istVorschlag(bezeichnung)) {
 			setHinweisFuer(bezeichnung);
 
@@ -179,6 +179,7 @@ export function Gruppenverwaltung({
 						g.lerngruppe !== "" && !inKernzielgruppe(g.lerngruppe);
 					const lgId = `lk-lg-${g.id}`;
 					const fehlerId = `lk-lg-fehler-${g.id}`;
+					const vorbelegtId = `lk-lg-vorbelegt-${g.id}`;
 					// Auf diesem Gerät gilt die eingestellte Darstellung, sonst die aus der Klassenstufe.
 					const darstellung = geraet
 						? geraetAltersstufe
@@ -204,11 +205,13 @@ export function Gruppenverwaltung({
 									id={lgId}
 									className="eingabe"
 									value={g.lerngruppe}
-									aria-describedby={
-										freigabeFehler === g.id
-											? `${fehlerId} lk-lg-hilfe`
-											: "lk-lg-hilfe"
-									}
+									aria-describedby={[
+										freigabeFehler === g.id ? fehlerId : "",
+										d.lerngruppeVorbelegt ? vorbelegtId : "",
+										"lk-lg-hilfe",
+									]
+										.filter(Boolean)
+										.join(" ")}
 									onChange={(e) => {
 										aktionen.lerngruppe(
 											g.id,
@@ -226,6 +229,11 @@ export function Gruppenverwaltung({
 										</option>
 									))}
 								</select>
+								{d.lerngruppeVorbelegt && (
+									<p id={vorbelegtId} className="feld-hilfe">
+										{l("lerngruppeVorbelegt")}
+									</p>
+								)}
 							</div>
 
 							<p className="lk-freigabe-stand">

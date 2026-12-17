@@ -1,10 +1,26 @@
 // Bedienbeschriftungen der Schätzfrage, die in src/app/strings.ts fehlen. Format wie dort: { standard, einfach }.
 import { fuerAlter } from "../../app/alter";
-import { ersetze } from "../../app/strings";
+import { ersetze, uebersetze } from "../../app/strings";
+import { zahlText } from "./bewertung";
 
 import type { Altersstufe } from "../../app/alter";
 import type { Werte } from "../../app/strings";
 import type { Sprache, Text } from "../../content/types";
+import type { Bewertung, Stufe } from "./bewertung";
+
+/** Stufen in der Darstellung "entdecken" (Beschriftungen aus src/app/strings.ts). */
+const STUFEN_SCHLUESSEL = {
+	ganz_nah: "ganzNah",
+	nah_dran: "nahDran",
+	weit_weg: "nochWeitWeg",
+} as const satisfies Record<Stufe, string>;
+
+/** Sachliche Stufen für die Darstellung "forschen". */
+const STUFEN_FORSCHEN = {
+	ganz_nah: "stufeGanzNah",
+	nah_dran: "stufeNahDran",
+	weit_weg: "stufeWeitWeg",
+} as const satisfies Record<Stufe, SchaetzfrageSchluessel>;
 
 export const schaetzfrageStrings = {
 	eureSchaetzung: { standard: "Eure Schätzung", einfach: "Eure Schätzung" },
@@ -87,9 +103,9 @@ export const schaetzfrageStrings = {
 	},
 	toleranz: {
 		standard:
-			'Maßstab: bis {ganzNah} Abweichung "sehr genau", bis {nahDran} "gute Näherung".',
+			'Maßstab: bis {ganzNah} Abweichung "sehr genau", bis {nahDran} "gute Näherung". Beides liegt im Zielbereich.',
 		einfach:
-			"Bis {ganzNah} daneben: sehr nah dran. Bis {nahDran} daneben: nah dran.",
+			"Bis {ganzNah} daneben: sehr nah dran. Bis {nahDran} daneben: nah dran. Beides ist nah genug.",
 	},
 	jahr: { standard: "{anzahl} Jahr", einfach: "{anzahl} Jahr" },
 	jahre: { standard: "{anzahl} Jahre", einfach: "{anzahl} Jahre" },
@@ -120,4 +136,48 @@ export function ts({
 		],
 		werte,
 	);
+}
+
+/**
+ * Die Stufe in Worten, wie sie die Ergebnis-Karte zeigt ("Nah dran!" bzw. "Gute Näherung").
+ * Auch Forschungsbericht und Urkunde nutzen sie, damit überall dieselben Worte stehen.
+ */
+export function stufenText({
+	bewertung,
+	sprache,
+	alter = "entdecken",
+}: {
+	bewertung: Pick<Bewertung, "abstand" | "stufe">;
+	sprache: Sprache;
+	alter?: Altersstufe;
+}): string {
+	if (bewertung.abstand === 0) {
+		return ts({ schluessel: "genauGetroffen", sprache, alter });
+	}
+
+	return alter === "forschen"
+		? ts({ schluessel: STUFEN_FORSCHEN[bewertung.stufe], sprache, alter })
+		: uebersetze(STUFEN_SCHLUESSEL[bewertung.stufe], sprache);
+}
+
+/** Abstand mit Einheit. Ohne Einheit aus den Inhalten ist es eine Jahreszahl-Frage: "29 Jahre". */
+export function abstandWort({
+	abstand,
+	einheit,
+	sprache,
+	alter = "entdecken",
+}: {
+	abstand: number;
+	einheit?: string | undefined;
+	sprache: Sprache;
+	alter?: Altersstufe;
+}): string {
+	return einheit
+		? zahlText(abstand, einheit)
+		: ts({
+				schluessel: abstand === 1 ? "jahr" : "jahre",
+				sprache,
+				alter,
+				werte: { anzahl: zahlText(abstand) },
+			});
 }

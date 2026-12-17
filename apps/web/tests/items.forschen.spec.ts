@@ -12,7 +12,7 @@ import { tabBis } from "./items.helfer";
 
 import type { Locator, Page } from "@playwright/test";
 
-const ALLE = ["baustein", "sanduhr", "porzellantasse"];
+const ALLE = ["sanduhr", "baustein", "porzellantasse"];
 
 /** Gibt einen gespeicherten Stand vor, einmal je Tab (nach "Daten löschen" oder Neuladen nicht erneut). */
 async function standVorgeben(
@@ -24,7 +24,7 @@ async function standVorgeben(
 	} = {},
 ): Promise<void> {
 	const stand = {
-		version: 1,
+		version: 2,
 		fortschritt: {
 			teamname: "",
 			erledigteStationen: items.map((_, i) => i + 1),
@@ -118,7 +118,7 @@ test.describe("Fundstücke (forschen)", () => {
 		await expect(page.locator(".album-karte-offen")).toHaveCount(3);
 		await expect(main.getByText("offen", { exact: true })).toHaveCount(3);
 		await expect(
-			main.getByText("Fundort: Station 1, „Was geschah wann?“"),
+			main.getByText("Fundort: Station 2, „Was geschah wann?“"),
 		).toBeVisible();
 		for (const name of ["Baustein", "Sanduhr", "Porzellantasse"]) {
 			await expect(main.getByRole("heading", { level: 2, name })).toBeVisible();
@@ -168,7 +168,7 @@ test.describe("Fundstücke (forschen)", () => {
 	test("hoher Kontrast und 200 % Schrift ohne waagerechtes Scrollen", async ({
 		page,
 	}) => {
-		await standVorgeben(page, { items: ["baustein"], kontrast: "hoch" });
+		await standVorgeben(page, { items: ["sanduhr"], kontrast: "hoch" });
 		await page.goto("./#/album");
 		await expect(page.getByRole("heading", { level: 1 })).toHaveText(
 			"Fundstücke",

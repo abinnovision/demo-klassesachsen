@@ -13,7 +13,7 @@ import {
 	stationBeginnen,
 } from "./ereignisse";
 
-describe("ereignis-Mitschnitt (Anlage 2)", () => {
+describe("ereignis-Mitschnitt", () => {
 	beforeEach(() => {
 		erfassungSetzen({ lerngruppe: "", aktiv: true });
 		setzeRolle(null);

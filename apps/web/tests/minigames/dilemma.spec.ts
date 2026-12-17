@@ -192,7 +192,7 @@ test.describe("Minigame Dilemma", () => {
 		await expect(teil.abstimmenKnopf).toHaveAttribute("aria-expanded", "false");
 		await expect(teil.mehr(0)).toHaveCount(0);
 
-		// Die Abstimmung ist freiwillig und steht unter den Karten; die Zähler erscheinen oben an den Karten.
+		// Die Abstimmung ist freiwillig und steht unter den Karten; die Zähler erscheinen unter jeder Karte.
 		await fokussiere(page, browserName, teil.abstimmenKnopf);
 		await page.keyboard.press("Enter");
 		await expect(teil.abstimmenKnopf).toHaveAttribute("aria-expanded", "true");

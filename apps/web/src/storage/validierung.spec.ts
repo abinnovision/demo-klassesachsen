@@ -6,7 +6,7 @@ import { MAX_TEAMNAME, pruefeStand } from "./validierung";
 import type { GespeicherterStand } from "./types";
 
 const gueltig: GespeicherterStand = {
-	version: 1,
+	version: 2,
 	fortschritt: {
 		teamname: "Klasse 6b",
 		erledigteStationen: [1, 3],
@@ -14,6 +14,11 @@ const gueltig: GespeicherterStand = {
 		collage: [
 			{ id: "c1", itemId: "baustein", x: 40, y: 60, drehung: 15, groesse: 1.2 },
 		],
+		ergebnisse: {
+			"1": { typ: "schaetzfrage", schaetzung: 1500 },
+			"2": { typ: "puzzle", pruefungen: 3 },
+			"3": { typ: "dilemma", option: "bewahren", begruendung: "versprechen" },
+		},
 	},
 	einstellungen: {
 		sprache: "einfach",
@@ -37,13 +42,13 @@ describe("pruefeStand", () => {
 			"text",
 			[],
 			{},
-			{ version: 2, fortschritt: {}, einstellungen: {} },
+			{ version: 1, fortschritt: {}, einstellungen: {} },
 		]) {
 			expect(pruefeStand(roh)).toBeNull();
 		}
 
-		expect(pruefeStand({ version: 1 })).toBeNull();
-		expect(pruefeStand({ ...gueltig, version: "1" })).toBeNull();
+		expect(pruefeStand({ version: 2 })).toBeNull();
+		expect(pruefeStand({ ...gueltig, version: "2" })).toBeNull();
 	});
 
 	it("setzt kaputte Einstellungen auf den Standard", () => {
@@ -57,7 +62,7 @@ describe("pruefeStand", () => {
 
 	it("setzt einen fehlenden Fortschritt auf leer", () => {
 		const stand = pruefeStand({
-			version: 1,
+			version: 2,
 			einstellungen: gueltig.einstellungen,
 		});
 		expect(stand?.fortschritt).toEqual(LEERER_FORTSCHRITT);
@@ -65,7 +70,7 @@ describe("pruefeStand", () => {
 
 	it("verwirft kaputte Listeneinträge und Doppelte", () => {
 		const stand = pruefeStand({
-			version: 1,
+			version: 2,
 			fortschritt: {
 				teamname: 7,
 				erledigteStationen: [3, "zwei", 1, 1.5, -1, 0, 3],
@@ -94,7 +99,44 @@ describe("pruefeStand", () => {
 			collage: [
 				{ id: "a", itemId: "baustein", x: 10, y: 10, drehung: 0, groesse: 1 },
 			],
+			ergebnisse: {},
 		});
+	});
+
+	it("lässt ältere Stände ohne Ergebnisse gültig (dann leer)", () => {
+		const { ergebnisse: _weg, ...alt } = gueltig.fortschritt;
+		const stand = pruefeStand({ ...gueltig, fortschritt: alt });
+		expect(stand?.fortschritt).toEqual({ ...alt, ergebnisse: {} });
+	});
+
+	it("verwirft kaputte Ergebnisse einzeln", () => {
+		const stand = pruefeStand({
+			...gueltig,
+			fortschritt: {
+				...gueltig.fortschritt,
+				ergebnisse: {
+					"1": { typ: "schaetzfrage", schaetzung: "1500" },
+					"2": { typ: "puzzle", pruefungen: 0 },
+					"3": { typ: "dilemma", option: "bewahren", begruendung: "" },
+					"4": { typ: "puzzle", pruefungen: 1e9 },
+					"5": { typ: "lootbox" },
+					"6": "kein Objekt",
+					"0": { typ: "puzzle", pruefungen: 1 },
+					"01": { typ: "puzzle", pruefungen: 1 },
+					zwei: { typ: "puzzle", pruefungen: 1 },
+				},
+			},
+		});
+		expect(stand?.fortschritt.ergebnisse).toEqual({
+			"3": { typ: "dilemma", option: "bewahren" },
+			"4": { typ: "puzzle", pruefungen: 1000 },
+		});
+		expect(
+			pruefeStand({
+				...gueltig,
+				fortschritt: { ...gueltig.fortschritt, ergebnisse: [1, 2] },
+			})?.fortschritt.ergebnisse,
+		).toEqual({});
 	});
 
 	it("begrenzt Werte auf sinnvolle Bereiche", () => {
@@ -137,6 +179,7 @@ describe("pruefeStand", () => {
 			"erledigteStationen",
 			"items",
 			"collage",
+			"ergebnisse",
 		]);
 	});
 });

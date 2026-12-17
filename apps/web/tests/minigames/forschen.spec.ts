@@ -36,7 +36,7 @@ async function oeffneInForschen(
 	await page.evaluate(
 		([praefix, o]) => {
 			const stand = {
-				version: 1,
+				version: 2,
 				einstellungen: {
 					sprache: o.einfach ? "einfach" : "standard",
 					kontrast: o.kontrast ? "hoch" : "normal",
@@ -67,7 +67,7 @@ async function meldungen(page: Page): Promise<Array<Record<string, unknown>>> {
 			JSON.parse(localStorage.getItem(s) ?? "[]") as Array<
 				Record<string, unknown>
 			>,
-		`${PRAEFIX}:ereignisse`,
+		`${PRAEFIX}:ereignisse-2`,
 	);
 
 	return liste
@@ -80,7 +80,7 @@ test.describe('Minigames in der Darstellung "forschen"', () => {
 		page,
 		browserName,
 	}) => {
-		await oeffneInForschen(page, 1);
+		await oeffneInForschen(page, 2);
 		const puzzle = page.locator(".puzzle");
 		// Keine Doro im Minigame; der Tipp steckt sachlich in der Hilfe.
 		await expect(puzzle.getByRole("complementary")).toHaveCount(0);
@@ -121,7 +121,7 @@ test.describe('Minigames in der Darstellung "forschen"', () => {
 		page,
 		browserName,
 	}) => {
-		await oeffneInForschen(page, 2);
+		await oeffneInForschen(page, 1);
 		const spiel = schaetzfrage(page);
 		await expect(
 			spiel.getByRole("heading", {
@@ -168,7 +168,7 @@ test.describe('Minigames in der Darstellung "forschen"', () => {
 		page,
 		browserName,
 	}) => {
-		await oeffneInForschen(page, 2);
+		await oeffneInForschen(page, 1);
 		await loeseSchaetzfrage(page, browserName, 1300);
 	});
 
@@ -331,7 +331,7 @@ test.describe('Minigames in der Darstellung "forschen"', () => {
 	}) => {
 		// Ohne Bewegung: Mitten in einer Einblend-Animation kann axe zu wenig Kontrast messen.
 		await page.emulateMedia({ reducedMotion: "reduce" });
-		await oeffneInForschen(page, 1, { einfach: true, kontrast: true });
+		await oeffneInForschen(page, 2, { einfach: true, kontrast: true });
 		await expect(page.locator("html")).toHaveAttribute("data-kontrast", "hoch");
 		await pruefeBarrierefreiheit(page);
 		await loesePuzzle(page, browserName);
@@ -340,7 +340,7 @@ test.describe('Minigames in der Darstellung "forschen"', () => {
 		);
 		await pruefeBarrierefreiheit(page);
 
-		await page.goto("./#/ort/albrechtsburg/station/2");
+		await page.goto("./#/ort/albrechtsburg/station/1");
 		await schaetzungAbgeben(page, browserName, 1400);
 		await expect(page.locator('[data-minigame="schaetzfrage"]')).toContainText(
 			"Unterschied: 71 Jahre.",

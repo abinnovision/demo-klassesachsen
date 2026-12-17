@@ -13,7 +13,7 @@ import {
 
 import type { Page } from "@playwright/test";
 
-const STATION = "./#/ort/albrechtsburg/station/1";
+const STATION = "./#/ort/albrechtsburg/station/2";
 const ansage = (page: Page) => page.locator('.puzzle [aria-live="polite"]');
 
 /** onFertig wurde beim Lösen ausgelöst: kein eigenes "Weiter", die Station zählt im Fortschritt (Kopfzeile). */
@@ -275,7 +275,7 @@ test.describe("Minigame Puzzle", () => {
 		]);
 		const loesung = await page.locator(".puzzle-geloest").boundingBox();
 		const weiter = await page
-			.getByRole("link", { name: "Weiter zu Station 2" })
+			.getByRole("link", { name: "Weiter zu Station 3" })
 			.boundingBox();
 		expect(weiter && loesung && weiter.y >= loesung.y + loesung.height).toBe(
 			true,

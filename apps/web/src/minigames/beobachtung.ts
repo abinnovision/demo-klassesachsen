@@ -5,7 +5,8 @@
  *
  * Was die Minigames melden:
  *   E3 versuch               Puzzle: jedes "Prüfen" (richtig = gelöst).
- *                            Schätzfrage: "Abgeben" (richtig = Stufe "ganz nah", also innerhalb der Toleranz).
+ *                            Schätzfrage: "Abgeben" (richtig = im Zielbereich, also Stufe "ganz nah" oder
+ *                            "nah dran"; gemeinsamer Maßstab mit der Ergebnis-Karte, siehe imZielbereich()).
  *   E4 loesungsweg           Bedienart je Eingabe: Puzzle 'ziehen' | 'knoepfe' | 'pfeiltasten',
  *                            Schätzfrage 'regler' | 'zahlenfeld', Dilemma die ID der gewählten Option.
  *   E5 hilfe                 'hilfe-text' (Hilfe aufgeklappt), 'loesungshilfe' (Puzzle legt eine Karte richtig).

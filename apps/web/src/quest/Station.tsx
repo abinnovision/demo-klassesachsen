@@ -7,7 +7,7 @@
  * Zeile und Anleitung: oben kompakt (Symbol, Überschrift mit Namen, ohne Knopf), der Fokus springt auf ihre
  * Überschrift. Darunter bleibt das Ergebnis des Minigames mit dem Lerninhalt stehen (Zeitstrahl, Erklärung) und
  * erst danach kommt der eine Hauptknopf (nächste Station bzw. Abschluss): erst lernen, dann weiter.
- * Mitschnitt nach Anlage 2: E1 beim Öffnen, E2/E9 nach onFertig oder beim Verlassen (siehe mitschnitt.ts).
+ * Mitschnitt: E1 beim Öffnen, E2/E9 nach onFertig oder beim Verlassen (siehe mitschnitt.ts).
  */
 import { useEffect, useId, useRef, useState } from "react";
 
@@ -34,6 +34,7 @@ import { RollenKarte } from "./RollenKarte";
 import { useQuestT } from "./strings";
 
 import type { Quest, Station } from "../content/types";
+import type { MinigameErgebnis } from "../minigames/types";
 
 export function StationSeite({
 	quest,
@@ -47,7 +48,8 @@ export function StationSeite({
 	const sprache = useSprache();
 	const forschen = useAltersstufe() === "forschen";
 	const id = useId();
-	const { fortschritt, stationAbschliessen, itemSammeln } = useFortschritt();
+	const { fortschritt, stationAbschliessen, itemSammeln, ergebnisMerken } =
+		useFortschritt();
 	const [fertig, setFertig] = useState(false);
 	const schonGesammelt = fortschritt.items.includes(station.item);
 	const belohnungUeberschriftRef = useRef<HTMLHeadingElement>(null);
@@ -66,9 +68,14 @@ export function StationSeite({
 		};
 	}, [station.nr]);
 
-	const beiFertig = () => {
+	const beiFertig = ({ ergebnis }: MinigameErgebnis) => {
 		if (fertig) {
 			return;
+		}
+
+		// Ergebnis der Gruppe für Forschungsbericht und Urkunde, nur wenn es zum Typ der Station passt.
+		if (ergebnis?.typ === station.typ) {
+			ergebnisMerken(station.nr, ergebnis);
 		}
 
 		// Feste Belohnung: genau das Fundstück, das in den Inhalten an dieser Station steht.

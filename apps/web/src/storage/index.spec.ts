@@ -11,12 +11,13 @@ import type { Ablage } from "./index";
 import type { GespeicherterStand } from "./types";
 
 const stand: GespeicherterStand = {
-	version: 1,
+	version: 2,
 	fortschritt: {
 		teamname: "Die Burgfüchse",
 		erledigteStationen: [1],
 		items: ["baustein"],
 		collage: [],
+		ergebnisse: {},
 	},
 	einstellungen: {
 		sprache: "standard",

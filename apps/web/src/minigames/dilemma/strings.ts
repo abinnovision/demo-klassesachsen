@@ -67,9 +67,9 @@ export const dilemmaStrings = {
 	},
 	abstimmenText: {
 		standard:
-			'Wer mag, zählt vor der Entscheidung die Handzeichen: Hebt die Hand und zählt oben an den Karten mit "+" und "−". Es zählt nur die Anzahl, keine Namen.',
+			'Wer mag, zählt vor der Entscheidung die Handzeichen: Hebt die Hand und zählt unter den Karten mit "+" und "−". Es zählt nur die Anzahl, keine Namen.',
 		einfach:
-			'Ihr könnt vorher Hände zählen. Hebt die Hand. Zählt oben an den Karten mit "+" und "−". Nur zählen, keine Namen.',
+			'Ihr könnt vorher Hände zählen. Hebt die Hand. Zählt unter den Karten mit "+" und "−". Nur zählen, keine Namen.',
 	},
 	handzeichenGruppe: {
 		standard: "Handzeichen für: {option}",
@@ -137,6 +137,11 @@ export const dilemmaStrings = {
 	begruendungAbgeben: {
 		standard: "Begründung abgeben",
 		einfach: "Grund abgeben",
+	},
+	// Ersetzt nach dem Abgeben die Ansage "Gebt sie ab, wenn ihr euch einig seid." in der Live-Region.
+	ansageBegruendungAbgegeben: {
+		standard: "Begründung abgegeben.",
+		einfach: "Grund abgegeben.",
 	},
 
 	// Darstellung "forschen" (Klasse 6 bis 8): sachlich, ohne Doro.

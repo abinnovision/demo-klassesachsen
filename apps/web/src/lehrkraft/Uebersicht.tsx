@@ -1,9 +1,8 @@
 /* eslint-disable jsx-a11y/no-redundant-roles, jsx-a11y/no-interactive-element-to-noninteractive-role --
    Die Rollen bleiben erhalten, wenn CSS die Tabelle bei schmaler Breite stapelt (display: block). */
 /*
- * Reiter Übersicht. F3 Laufende Übersicht: Bearbeitungsstand aller Gruppen (Station, Status), ohne Niveaustufen.
- * Reihenfolge wie angelegt, nie nach Fortschritt sortiert (keine Rangfolge, G3).
- * Je Gruppe ein Sprung in die Auswertung (Jury-Pfad). Wo F1 bis F8 liegen, sagen die Reiter selbst.
+ * Reiter Übersicht: Bearbeitungsstand aller Gruppen (Station, Status), ohne Niveaustufen und ohne Bewertung.
+ * Reihenfolge wie angelegt, nie nach Fortschritt sortiert (keine Rangfolge).
  */
 import { albrechtsburg } from "../content/quest";
 import { useSprache } from "../content/useText";
@@ -50,13 +49,7 @@ export function stand(
 	return { station, status: statusText(a.status, sprache) };
 }
 
-export function Uebersicht({
-	daten,
-	onAnsehen,
-}: {
-	daten: GruppeMitDaten[];
-	onAnsehen: (id: string) => void;
-}) {
+export function Uebersicht({ daten }: { daten: GruppeMitDaten[] }) {
 	const l = useLkT();
 	const sprache = useSprache();
 
@@ -85,9 +78,6 @@ export function Uebersicht({
 						</th>
 						<th scope="col" role="columnheader">
 							{l("spalteStatus")}
-						</th>
-						<th scope="col" role="columnheader">
-							<span className="visuell-versteckt">{l("spalteAktion")}</span>
 						</th>
 					</tr>
 				</thead>
@@ -118,18 +108,6 @@ export function Uebersicht({
 										{l("spalteStatus")}:{" "}
 									</span>
 									{s.status}
-								</td>
-								<td role="cell" className="lk-zelle-aktion">
-									<button
-										type="button"
-										className="knopf lk-knopf-klein"
-										aria-label={`${l("auswertungAnsehen")}: ${d.name}`}
-										onClick={() => {
-											onAnsehen(d.gruppe.id);
-										}}
-									>
-										{l("auswertungAnsehen")}
-									</button>
 								</td>
 							</tr>
 						);

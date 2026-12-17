@@ -1,13 +1,15 @@
 /*
  * Forschungsbericht: Abschluss in der Darstellung "forschen" (Klasse 6 bis 8) statt der Urkunde.
- * Sachliches Dokument mit Auftrag, Datum, Team (nur wenn gesetzt), Stand, bearbeiteten Stationen,
- * Fundstücken und den Quellen der Inhalte. Ohne Siegel; druckbar wie die Urkunde (quest.css, @media print).
+ * Sachliches Dokument mit Auftrag, Datum, Team (nur wenn gesetzt), Klassenstufe (nur wenn gewählt), Stand,
+ * bearbeiteten Stationen, Ergebnissen der Gruppe (Ergebnisse.tsx), Fundstücken und den Quellen der Inhalte. Ohne Siegel; druckbar wie die Urkunde (quest.css, @media print).
  * Die Kennzeichnung als Demonstrator erscheint wie bei der Urkunde nur im Druck (auf dem Bildschirm steht sie darunter).
  */
+import { useGewaehlteKlasse } from "../app/seiten/klassenwahlMerken";
 import { useT } from "../app/strings";
 import { textIn, useSprache } from "../content/useText";
 import { ItemSymbol } from "../items";
-import { ART_SCHLUESSEL } from "./ablauf";
+import { ART_SCHLUESSEL, KLASSE_TITEL } from "./ablauf";
+import { Ergebnisse } from "./Ergebnisse";
 import { useQuestT } from "./strings";
 
 import type { Quest } from "../content/types";
@@ -31,6 +33,7 @@ export function Forschungsbericht({
 	const q = useQuestT();
 	const sprache = useSprache();
 	const ort = textIn(quest.ort.name, sprache);
+	const klasse = useGewaehlteKlasse();
 
 	return (
 		<section className="bericht" aria-labelledby={titelId}>
@@ -54,6 +57,12 @@ export function Forschungsbericht({
 					<div>
 						<dt>{q("berichtTeam")}</dt>
 						<dd className="bericht-team">{z.team}</dd>
+					</div>
+				)}
+				{klasse && (
+					<div>
+						<dt>{q("berichtKlasse")}</dt>
+						<dd>{t(KLASSE_TITEL[klasse])}</dd>
 					</div>
 				)}
 				<div>
@@ -94,6 +103,8 @@ export function Forschungsbericht({
 					</li>
 				))}
 			</ul>
+
+			<Ergebnisse quest={quest} fortschritt={fortschritt} art="bericht" />
 
 			<h3 className="bericht-abschnitt">{q("berichtFundeTitel")}</h3>
 			<ul className="bericht-funde">

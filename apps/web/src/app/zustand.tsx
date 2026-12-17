@@ -69,7 +69,7 @@ export function ZustandProvider({ children }: { children: ReactNode }) {
 		}
 
 		speicher
-			.speichern({ version: 1, einstellungen, fortschritt })
+			.speichern({ version: 2, einstellungen, fortschritt })
 			.catch(() => undefined);
 	}, [einstellungen, fortschritt]);
 
@@ -111,6 +111,12 @@ export function ZustandProvider({ children }: { children: ReactNode }) {
 					erledigteStationen: ohneDoppelte(alt.erledigteStationen, nr).sort(
 						(a, b) => a - b,
 					),
+				}));
+			},
+			ergebnisMerken: (nr, ergebnis) => {
+				aendereFortschritt((alt) => ({
+					...alt,
+					ergebnisse: { ...alt.ergebnisse, [String(nr)]: ergebnis },
 				}));
 			},
 			itemSammeln: (itemId) => {

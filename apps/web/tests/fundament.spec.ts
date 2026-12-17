@@ -275,7 +275,7 @@ test.describe("Info", () => {
 		await expect(main).toContainText("EUPL-1.2");
 		await expect(main).toContainText("CC BY-SA 4.0");
 		await expect(
-			page.getByRole("link", { name: "Albrechtsburg, Wikipedia (englisch)" }),
+			page.getByRole("link", { name: "Albrechtsburg, Wikipedia" }),
 		).toBeVisible();
 		await pruefeBarrierefreiheit(page);
 	});
@@ -286,8 +286,8 @@ test.describe("Routen", () => {
 		["#/", "Die Quest an der Albrechtsburg"],
 		["#/karte", "Karte von Sachsen"],
 		["#/ort/albrechtsburg", "Albrechtsburg Meißen"],
-		["#/ort/albrechtsburg/station/1", "Was geschah wann?"],
-		["#/ort/albrechtsburg/station/2", "Schätzt mal!"],
+		["#/ort/albrechtsburg/station/1", "Schätzt mal!"],
+		["#/ort/albrechtsburg/station/2", "Was geschah wann?"],
 		["#/ort/albrechtsburg/station/3", "Das Geheimnis des Porzellans"],
 		["#/album", "Album"],
 		["#/collage", "Collage"],

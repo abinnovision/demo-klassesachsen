@@ -169,6 +169,7 @@ describe("export: Metadaten und Dateinamen", () => {
 		erledigteStationen: [1, 2, 3],
 		items: ["baustein", "sanduhr", "porzellantasse"],
 		collage: hinzufuegen(hinzufuegen([], "baustein"), "porzellantasse"),
+		ergebnisse: {},
 	};
 	const kennung = "3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b";
 	const erstellt = new Date("2026-11-29T10:15:00.000Z");

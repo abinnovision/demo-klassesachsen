@@ -7,8 +7,9 @@ import { fuerAlter, useAltersstufe } from "../app/alter";
 import { ersetze } from "../app/strings";
 import { useSprache } from "../content/useText";
 
+import type { Altersstufe } from "../app/alter";
 import type { Werte } from "../app/strings";
-import type { Text } from "../content/types";
+import type { Sprache, Text } from "../content/types";
 
 export const questStrings = {
 	// Karte
@@ -407,6 +408,32 @@ export const questStrings = {
 		einfach: "Woher die Infos kommen",
 	},
 	berichtDrucken: { standard: "Bericht drucken", einfach: "Bericht drucken" },
+	berichtKlasse: { standard: "Klassenstufe", einfach: "Klasse" },
+
+	/*
+	 * Ergebnisse der Gruppe auf Urkunde und Forschungsbericht: nur was die Gruppe gewählt bzw. geschätzt hat,
+	 * keine Punkte, keine Noten. Die Stufe der Schätzfrage steht in denselben Worten wie im Minigame.
+	 */
+	ergebnisseTitel: { standard: "Eure Ergebnisse", einfach: "Eure Ergebnisse" },
+	ergebnisseTitelForschen: {
+		standard: "Ergebnisse der Gruppe",
+		einfach: "Eure Ergebnisse",
+	},
+	ergebnisSchaetzung: { standard: "Eure Schätzung", einfach: "Eure Schätzung" },
+	ergebnisLoesung: { standard: "Lösung", einfach: "Richtig ist" },
+	ergebnisStufe: { standard: "So nah wart ihr", einfach: "So nah wart ihr" },
+	ergebnisStufeForschen: { standard: "Einordnung", einfach: "So nah wart ihr" },
+	ergebnisEntscheidung: {
+		standard: "Eure Entscheidung",
+		einfach: "Eure Wahl",
+	},
+	ergebnisBegruendung: { standard: "Eure Begründung", einfach: "Euer Grund" },
+	ergebnisPuzzle: { standard: "Ergebnis", einfach: "Ergebnis" },
+	ergebnisReihenfolgeStimmt: {
+		standard: "Reihenfolge stimmt",
+		einfach: "Reihenfolge stimmt",
+	},
+	ergebnisPruefungen: { standard: "Prüfversuche", einfach: "So oft geprüft" },
 } satisfies Record<string, Text>;
 
 export type QuestStringSchluessel = keyof typeof questStrings;
@@ -419,9 +446,14 @@ export function useQuestT(): (
 	schluessel: QuestStringSchluessel,
 	werte?: Werte,
 ) => string {
-	const sprache = useSprache();
-	const alter = useAltersstufe();
+	return questText(useSprache(), useAltersstufe());
+}
 
+/** Wie useQuestT(), ohne Hook (für reine Funktionen und Tests). */
+export function questText(
+	sprache: Sprache,
+	alter: Altersstufe,
+): (schluessel: QuestStringSchluessel, werte?: Werte) => string {
 	return (schluessel, werte) =>
 		ersetze(
 			questStrings[fuerAlter(questStrings, schluessel, alter)][sprache],

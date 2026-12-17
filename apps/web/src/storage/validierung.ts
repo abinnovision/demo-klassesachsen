@@ -16,6 +16,7 @@ import type {
 	Einstellungen,
 	Fortschritt,
 	GespeicherterStand,
+	StationErgebnis,
 } from "./types";
 /** Obergrenzen gegen unsinnig große Datenmengen. */
 const MAX_LISTE = 100;
@@ -102,6 +103,69 @@ function pruefeCollageElement(roh: unknown): CollageElement | null {
 	};
 }
 
+/** Obergrenze für die Zahl der Prüfungen im Puzzle (gegen unsinnige Werte). */
+const MAX_PRUEFUNGEN = 1000;
+
+function pruefeErgebnis(roh: unknown): StationErgebnis | null {
+	if (!istObjekt(roh)) {
+		return null;
+	}
+
+	switch (roh["typ"]) {
+		case "puzzle": {
+			const n = roh["pruefungen"];
+
+			return Number.isInteger(n) && (n as number) >= 1
+				? { typ: "puzzle", pruefungen: Math.min(n as number, MAX_PRUEFUNGEN) }
+				: null;
+		}
+
+		case "schaetzfrage": {
+			const schaetzung = roh["schaetzung"];
+
+			return istZahl(schaetzung) ? { typ: "schaetzfrage", schaetzung } : null;
+		}
+
+		case "dilemma": {
+			const { option, begruendung } = roh;
+			if (!istId(option)) {
+				return null;
+			}
+
+			// Eine kaputte Begründung fällt weg, die Entscheidung bleibt.
+			return istId(begruendung)
+				? { typ: "dilemma", option, begruendung }
+				: { typ: "dilemma", option };
+		}
+
+		default:
+			return null;
+	}
+}
+
+/** Ergebnisse je Station: nur positive ganze Stationsnummern als Schlüssel, kaputte Einträge fallen weg. */
+function pruefeErgebnisse(roh: unknown): Record<string, StationErgebnis> {
+	const ergebnisse: Record<string, StationErgebnis> = {};
+	if (!istObjekt(roh)) {
+		return ergebnisse;
+	}
+
+	for (const [schluessel, wert] of Object.entries(roh).slice(0, MAX_LISTE)) {
+		const nr = Number(schluessel);
+		const ergebnis = pruefeErgebnis(wert);
+		if (
+			Number.isInteger(nr) &&
+			nr > 0 &&
+			String(nr) === schluessel &&
+			ergebnis
+		) {
+			ergebnisse[schluessel] = ergebnis;
+		}
+	}
+
+	return ergebnisse;
+}
+
 function ohneDoppelte<T>(liste: T[]): T[] {
 	return [...new Set(liste)];
 }
@@ -140,6 +204,8 @@ function pruefeFortschritt(roh: unknown): Fortschritt {
 		).sort((a, b) => a - b),
 		items: ohneDoppelte(items.slice(0, MAX_LISTE).filter(istId)),
 		collage: elemente,
+		// Ältere Stände ohne Ergebnisse bleiben gültig: dann leer.
+		ergebnisse: pruefeErgebnisse(roh["ergebnisse"]),
 	};
 }
 
@@ -151,7 +217,7 @@ export const MAX_TEAMNAME = 40;
  * `null` heißt: nichts Brauchbares gespeichert, die App startet leer.
  */
 export function pruefeStand(roh: unknown): GespeicherterStand | null {
-	if (!istObjekt(roh) || roh["version"] !== 1) {
+	if (!istObjekt(roh) || roh["version"] !== 2) {
 		return null;
 	}
 
@@ -160,7 +226,7 @@ export function pruefeStand(roh: unknown): GespeicherterStand | null {
 	}
 
 	return {
-		version: 1,
+		version: 2,
 		fortschritt: pruefeFortschritt(roh["fortschritt"]),
 		einstellungen: pruefeEinstellungen(roh["einstellungen"]),
 	};

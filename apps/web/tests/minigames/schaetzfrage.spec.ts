@@ -18,7 +18,7 @@ import type { Page } from "@playwright/test";
 /** Das Minigame auch nach onFertig (die Ergebnis-Karte bleibt unter dem Fund stehen). */
 const ergebnis = (page: Page) => page.locator('[data-minigame="schaetzfrage"]');
 
-const STATION = "./#/ort/albrechtsburg/station/2";
+const STATION = "./#/ort/albrechtsburg/station/1";
 
 test.describe("Schätzfrage", () => {
 	test("zeigt die Frage, Regler und Zahlenfeld mit gemeinsamer Beschriftung, ohne axe-Verstöße", async ({
@@ -137,12 +137,12 @@ test.describe("Schätzfrage", () => {
 		await expect(fundUeberschrift(page)).toBeFocused();
 		await expect(page.getByRole("button", { name: "Weiter" })).toHaveCount(0);
 		await expect(
-			page.getByRole("link", { name: "Weiter zu Station 3" }),
+			page.getByRole("link", { name: "Weiter zu Station 2" }),
 		).toHaveClass(/knopf-akzent/);
 		// Erst die Erklärung, dann "Weiter": Der Hauptknopf steht unter der Ergebnis-Karte.
 		const karte = await spiel.locator(".schaetzfrage-ergebnis").boundingBox();
 		const weiter = await page
-			.getByRole("link", { name: "Weiter zu Station 3" })
+			.getByRole("link", { name: "Weiter zu Station 2" })
 			.boundingBox();
 		expect(karte && weiter && weiter.y >= karte.y + karte.height).toBe(true);
 		// Darunter bleibt die Ergebnis-Karte stehen: Rückmeldung, Auflösung und Erklärung zusammen.
